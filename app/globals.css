@@ -970,7 +970,19 @@ h1 {
   font-weight: 800;
 }
 
+/* Keep Inter's variable rupee glyph without fetching the entire Latin
+   Extended font for IPO prices. See public/fonts/ep-inr/OFL.txt. */
+@font-face {
+  font-family: "EPINR";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../public/fonts/ep-inr/rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+
 .dashboard-main {
+  font-family: "EPINR", var(--font-inter), sans-serif;
   min-height: 100vh;
   background: var(--background);
 }

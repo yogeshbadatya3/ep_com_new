@@ -154,12 +154,12 @@ function preloadHomeHero(src) {
 }
 
 // These feeds use fixed public queries and no visitor-specific data.
-const loadLatestNews = createHomeNewsLoader(() =>
+const loadLatestNews = createHomeNewsLoader((onHeroImage) =>
   getLatestNews({
     perPage: 5,
     timeoutMs: HOME_DATA_TIMEOUT_MS,
     homeCards: true,
-    onHeroImage: preloadHomeHero,
+    onHeroImage,
   }),
 );
 const loadMustReads = createHomeNewsLoader(() =>
@@ -411,7 +411,7 @@ async function getHomeDashboardSection(section) {
     case "market-news":
       return safelyLoadHomeData(
         "all news",
-        loadLatestNews(),
+        loadLatestNews(preloadHomeHero),
         [],
       );
     case "market-indices": {
