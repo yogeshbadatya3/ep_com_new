@@ -170,6 +170,7 @@ const portfolioSlides = [
 export function CommonSidebar({
   ariaLabel = "Related links",
   groups = defaultSidebarGroups,
+  prefetch,
   excludeGroups = [],
   titleOverrides = {},
   showPortfolioPromo = false,
@@ -192,6 +193,7 @@ export function CommonSidebar({
         <div className="d-grid gap-3" key={group.title}>
           <CommonSidebarPanel
             group={group}
+            prefetch={prefetch}
             titleOverride={titleOverrides[group.title]}
           />
         </div>
@@ -453,14 +455,15 @@ function PremiumAdvisoryPanel() {
     </section>
   );
 }
-export function CommonSidebarPanel({ group, titleOverride }) {
+export function CommonSidebarPanel({ group, titleOverride, prefetch }) {
+  const title = titleOverride || group.title;
   if (group.title === "Index Composition") {
-    return <IndexCompositionPanel title={titleOverride || group.title} />;
+    return <IndexCompositionPanel title={title} prefetch={prefetch} />;
   }
 
   if (group.title === "Stocks by Price") {
     return (
-      <StocksByPricePanel group={group} title={titleOverride || group.title} />
+      <StocksByPricePanel group={group} title={title} prefetch={prefetch} />
     );
   }
 
@@ -468,7 +471,8 @@ export function CommonSidebarPanel({ group, titleOverride }) {
     return (
       <IconLinkGridPanel
         group={group}
-        title={titleOverride || group.title}
+        title={title}
+        prefetch={prefetch}
         iconMap={
           group.title === "News" ? defaultNewsIcons : defaultMarketTodayIcons
         }
@@ -479,6 +483,7 @@ export function CommonSidebarPanel({ group, titleOverride }) {
   return (
     <LinkListPanel
       group={group}
+      prefetch={prefetch}
       showChevron={
         group.title === "Screener" ||
         group.title === "Download Historical Data" ||
@@ -493,7 +498,7 @@ export function CommonSidebarPanel({ group, titleOverride }) {
   );
 }
 
-function StocksByPricePanel({ group, title }) {
+function StocksByPricePanel({ group, title, prefetch }) {
   return (
     <div
       className="dashboard-card seo-link-panel overflow-hidden border rounded-2 bg-body shadow-none p-0"
@@ -509,6 +514,7 @@ function StocksByPricePanel({ group, title }) {
             <Link
               className="d-flex h-100 align-items-center justify-content-center border rounded-3 px-2 py-2 small text-decoration-none text-body"
               href={href}
+              prefetch={prefetch}
             >
               {label}
             </Link>
@@ -530,6 +536,7 @@ export function SidebarPanelHeader({ title }) {
 export function IndexCompositionPanel({
   title,
   rows = defaultIndexCompositionRows,
+  prefetch,
 }) {
   return (
     <div
@@ -543,6 +550,7 @@ export function IndexCompositionPanel({
           <Link
             className="fii-index-row text-body text-decoration-none"
             href={row.href}
+            prefetch={prefetch}
             key={`${row.label}-${index}`}
             style={sidebarLinkTextStyle}
           >
@@ -560,6 +568,7 @@ export function IconLinkGridPanel({
   group,
   title = group.title,
   iconMap = defaultMarketTodayIcons,
+  prefetch,
 }) {
   return (
     <div
@@ -578,6 +587,7 @@ export function IconLinkGridPanel({
               <Link
                 className="d-flex w-100 h-100 flex-column align-items-center justify-content-start gap-2 text-center text-decoration-none text-body"
                 href={href}
+                prefetch={prefetch}
               >
                 {svgIcon ? (
                   <img
@@ -615,6 +625,7 @@ export function IconLinkGridPanel({
 export function LinkListPanel({
   group,
   showChevron = false,
+  prefetch,
   linkClassName = "fii-index-row text-body text-decoration-none",
 }) {
   return (
@@ -630,6 +641,7 @@ export function LinkListPanel({
             <Link
               className={linkClassName}
               href={href}
+              prefetch={prefetch}
               style={sidebarLinkTextStyle}
             >
               <span className="text-truncate">{label}</span>

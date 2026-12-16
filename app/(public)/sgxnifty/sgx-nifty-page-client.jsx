@@ -10,7 +10,7 @@ import { getBreadcrumbs } from "../../../lib/page-data";
 import LeadForm from "../../../components/LeadForm";
 import { sgxNiftyFaqItems as faqs } from "./sgx-nifty-faqs";
 
-const image = "/images/markets/sgx-nifty/sgx-nifty.png";
+const image = "/images/markets/sgx-nifty/sgx-nifty.webp";
 const breadcrumbs = getBreadcrumbs("/sgxnifty");
 
 export default function SgxNiftyPageClient({
@@ -67,7 +67,7 @@ export default function SgxNiftyPageClient({
 
                 <div className="bg-body border border-light-subtle rounded-3 p-2 px-3 d-flex justify-content-center align-items-center gap-2">
                   <img
-                    src="/images/partners/dhan.png"
+                    src="/images/partners/dhan.webp"
                     width="60"
                     height="16"
                     alt="Dhan Logo"
@@ -144,7 +144,7 @@ export default function SgxNiftyPageClient({
           </div>
 
           <div className="col-xl-3">
-            <CommonSidebar ariaLabel="SGX Nifty related links" />
+            <CommonSidebar ariaLabel="SGX Nifty related links" prefetch={false} />
           </div>
         </div>
       </BootstrapPageShell>
@@ -251,7 +251,8 @@ function SgxArticle({ price, tradeTimeLabel }) {
           <img
             className="rounded-3 img-fluid"
             decoding="async"
-            loading="lazy"
+            loading="eager"
+            fetchPriority="high"
             src={image}
             alt="SGX Nifty logo"
             width={186}
