@@ -1567,6 +1567,26 @@ h1 {
     pointer-events: none;
     transform: translateY(6px);
   }
+
+  /* The closed Screener menu's rupee labels would load another Inter font
+     before the SGX page paints. Keep the existing fade and keyboard access. */
+  @supports (transition-behavior: allow-discrete) {
+    body:has(.sgx-page) .topbar .nav-item > .nav-menu.w-100 {
+      transition-property: opacity, transform, visibility, display;
+      transition-behavior: allow-discrete;
+    }
+
+    body:has(.sgx-page) .topbar .nav-item:not(:hover, :focus-within, [open]) > .nav-menu.w-100 {
+      display: none;
+    }
+
+    @starting-style {
+      body:has(.sgx-page) .topbar .nav-item > .nav-menu.w-100 {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+    }
+  }
 }
 
 @media (min-width: 992px) and (max-width: 1199px) {

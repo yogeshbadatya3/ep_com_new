@@ -171,6 +171,7 @@ export function CommonSidebar({
   ariaLabel = "Related links",
   groups = defaultSidebarGroups,
   prefetch,
+  deferIcons = false,
   excludeGroups = [],
   titleOverrides = {},
   showPortfolioPromo = false,
@@ -194,6 +195,7 @@ export function CommonSidebar({
           <CommonSidebarPanel
             group={group}
             prefetch={prefetch}
+            deferIcons={deferIcons}
             titleOverride={titleOverrides[group.title]}
           />
         </div>
@@ -455,7 +457,7 @@ function PremiumAdvisoryPanel() {
     </section>
   );
 }
-export function CommonSidebarPanel({ group, titleOverride, prefetch }) {
+export function CommonSidebarPanel({ group, titleOverride, prefetch, deferIcons }) {
   const title = titleOverride || group.title;
   if (group.title === "Index Composition") {
     return <IndexCompositionPanel title={title} prefetch={prefetch} />;
@@ -473,6 +475,7 @@ export function CommonSidebarPanel({ group, titleOverride, prefetch }) {
         group={group}
         title={title}
         prefetch={prefetch}
+        deferIcons={deferIcons}
         iconMap={
           group.title === "News" ? defaultNewsIcons : defaultMarketTodayIcons
         }
@@ -569,6 +572,7 @@ export function IconLinkGridPanel({
   title = group.title,
   iconMap = defaultMarketTodayIcons,
   prefetch,
+  deferIcons,
 }) {
   return (
     <div
@@ -593,6 +597,8 @@ export function IconLinkGridPanel({
                   <img
                     className="sidebar-grid-icon object-fit-contain img-fluid"
                     src={`/images/sidebar/${svgIcon}.svg`}
+                    loading={deferIcons ? "lazy" : undefined}
+                    fetchPriority={deferIcons ? "low" : undefined}
                     alt=""
                     width="25"
                     height="25"

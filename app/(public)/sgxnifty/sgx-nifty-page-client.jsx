@@ -10,7 +10,8 @@ import { getBreadcrumbs } from "../../../lib/page-data";
 import LeadForm from "../../../components/LeadForm";
 import { sgxNiftyFaqItems as faqs } from "./sgx-nifty-faqs";
 
-const image = "/images/markets/sgx-nifty/sgx-nifty.webp";
+const sgxLogo = "/images/markets/sgx-nifty/sgx-nifty";
+const dhanLogo = "/images/partners/dhan";
 const breadcrumbs = getBreadcrumbs("/sgxnifty");
 
 export default function SgxNiftyPageClient({
@@ -42,7 +43,9 @@ export default function SgxNiftyPageClient({
 
                 <div className="bg-body border border-light-subtle rounded-3 p-2 px-3 d-flex justify-content-center align-items-center gap-2">
                   <img
-                    src="/images/partners/dhan.webp"
+                    src={`${dhanLogo}-60.webp`}
+                    srcSet={`${dhanLogo}-60.webp 1x, ${dhanLogo}-120.webp 2x, ${dhanLogo}.webp 3x`}
+                    style={{ aspectRatio: "320 / 95" }}
                     width="60"
                     height="16"
                     alt="Dhan Logo"
@@ -89,7 +92,12 @@ export default function SgxNiftyPageClient({
           </div>
 
           <div className="col-xl-3">
-            <CommonSidebar ariaLabel="SGX Nifty related links" prefetch={false} />
+            {/* Keep the sidebar icons out of the preload queue ahead of CSS. */}
+            <CommonSidebar
+              ariaLabel="SGX Nifty related links"
+              prefetch={false}
+              deferIcons
+            />
           </div>
         </div>
       </BootstrapPageShell>
@@ -282,7 +290,9 @@ function SgxArticle({ quotePromise }) {
             decoding="async"
             loading="eager"
             fetchPriority="high"
-            src={image}
+            src={`${sgxLogo}-186.webp`}
+            srcSet={`${sgxLogo}-186.webp 1x, ${sgxLogo}-372.webp 2x, ${sgxLogo}.webp 3x`}
+            style={{ aspectRatio: "542 / 320" }}
             alt="SGX Nifty logo"
             width={186}
             height={109}
