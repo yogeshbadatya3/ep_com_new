@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, use, useState } from "react";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { CommonSidebar } from "../../../components/common/common-sidebar";
@@ -14,17 +14,11 @@ const image = "/images/markets/sgx-nifty/sgx-nifty.webp";
 const breadcrumbs = getBreadcrumbs("/sgxnifty");
 
 export default function SgxNiftyPageClient({
-  sgx,
-  prediction,
+  quotePromise,
+  predictionPromise,
   showMarketPrediction,
   description,
 }) {
-  const quoteData = { sgx, prediction };
-  const hasSgxData = Boolean(quoteData.sgx);
-  const tradeTime = hasSgxData
-    ? formatApiDate(quoteData.sgx.TradeTime)
-    : { label: "-", iso: undefined };
-
   return (
     <main className="sgx-page">
       <BootstrapPageShell>
@@ -41,28 +35,9 @@ export default function SgxNiftyPageClient({
                     </h1>
                     <InfoPopover description={description} />
                   </div>
-                  {hasSgxData ? (
-                    <>
-                      <div className="d-flex flex-wrap align-items-end gap-2">
-                        <span className="fs-2 fw-bold lh-1 text-body-emphasis">
-                          {formatNumber(quoteData.sgx.Price)}
-                        </span>
-                        <span
-                          className={`${getChangeClass(quoteData.sgx.PriceDiff)} fs-6`}
-                        >
-                          {formatChange(
-                            quoteData.sgx.PriceDiff,
-                            quoteData.sgx.PerChange,
-                          )}
-                        </span>
-                      </div>
-
-                      <p className="d-flex align-items-center gap-1 mt-1 mb-0 text-secondary small">
-                        Last Updated At:{" "}
-                        <time dateTime={tradeTime.iso}>{tradeTime.label}</time>
-                      </p>
-                    </>
-                  ) : null}
+                  <Suspense fallback={<QuotePrice />}>
+                    <QuotePrice quotePromise={quotePromise} />
+                  </Suspense>
                 </div>
 
                 <div className="bg-body border border-light-subtle rounded-3 p-2 px-3 d-flex justify-content-center align-items-center gap-2">
@@ -95,49 +70,19 @@ export default function SgxNiftyPageClient({
                 </div>
               </div>
 
-              {hasSgxData ? (
-                <>
-                  <section className="border rounded-3 p-3 mb-3">
-                    <h2 className="fs-6 fw-bold mb-2 text-body-emphasis">
-                      Performance
-                    </h2>
-                    <div className="row g-2">
-                      <Metric
-                        label="Today's High"
-                        value={formatNumber(quoteData.sgx.DayHigh)}
-                        className="text-success"
-                      />
-                      <Metric
-                        label="Today's Low"
-                        value={formatNumber(quoteData.sgx.DayLow)}
-                        className="text-danger"
-                      />
-                      <Metric
-                        label="Today's Open"
-                        value={formatNumber(quoteData.sgx.DayOpen)}
-                      />
-                      <Metric
-                        label="Previous Close"
-                        value={formatNumber(quoteData.sgx.PrevPrice)}
-                      />
-                    </div>
-                  </section>
+              <Suspense fallback={<QuotePerformance />}>
+                <QuotePerformance quotePromise={quotePromise} />
+              </Suspense>
+              <Suspense
+                fallback={<Futures showMarketPrediction={showMarketPrediction} />}
+              >
+                <Futures
+                  predictionPromise={predictionPromise}
+                  showMarketPrediction={showMarketPrediction}
+                />
+              </Suspense>
 
-                  <PredictionMessage
-                    prediction={quoteData.prediction}
-                    showMarketPrediction={showMarketPrediction}
-                  />
-                </>
-              ) : (
-                <NoDataMessage title="No SGX Nifty data found" />
-              )}
-
-              <NiftyFutureBlock future={quoteData.prediction?.future} />
-
-              <SgxArticle
-                price={quoteData.sgx?.Price}
-                tradeTimeLabel={tradeTime.label}
-              />
+              <SgxArticle quotePromise={quotePromise} />
 
               <LeadForm source="SGXNIFTY" page="sgxnifty" />
             </div>
@@ -152,9 +97,90 @@ export default function SgxNiftyPageClient({
   );
 }
 
-function PredictionMessage({ prediction, showMarketPrediction }) {
-  if (!prediction || !showMarketPrediction) {
-    return null;
+// Reuse the quote rows for the loading state so the article stays in place.
+// A resolved null is a missing quote, distinct from a pending request.
+function QuotePrice({ quotePromise }) {
+  const sgx = quotePromise ? use(quotePromise) : null;
+  if (quotePromise && !sgx) return null;
+
+  const tradeTime = sgx ? formatApiDate(sgx.TradeTime) : null;
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-end gap-2">
+        <span className="fs-2 fw-bold lh-1 text-body-emphasis">
+          {formatNumber(sgx?.Price)}
+        </span>
+        {sgx && (
+          <span className={`${getChangeClass(sgx.PriceDiff)} fs-6`}>
+            {formatChange(sgx.PriceDiff, sgx.PerChange)}
+          </span>
+        )}
+      </div>
+      <p className="d-flex align-items-center gap-1 mt-1 mb-0 text-secondary small">
+        {tradeTime ? (
+          <>
+            Last Updated At:{" "}
+            <time dateTime={tradeTime.iso}>{tradeTime.label}</time>
+          </>
+        ) : (
+          <span role="status">Loading live price…</span>
+        )}
+      </p>
+    </>
+  );
+}
+
+function QuotePerformance({ quotePromise }) {
+  const sgx = quotePromise ? use(quotePromise) : null;
+  if (quotePromise && !sgx) {
+    return <NoDataMessage title="No SGX Nifty data found" />;
+  }
+
+  return (
+    <section className="border rounded-3 p-3 mb-3">
+      <h2 className="fs-6 fw-bold mb-2 text-body-emphasis">Performance</h2>
+      <div className="row g-2">
+        <Metric
+          label="Today's High"
+          value={formatNumber(sgx?.DayHigh)}
+          className="text-success"
+        />
+        <Metric
+          label="Today's Low"
+          value={formatNumber(sgx?.DayLow)}
+          className="text-danger"
+        />
+        <Metric label="Today's Open" value={formatNumber(sgx?.DayOpen)} />
+        <Metric label="Previous Close" value={formatNumber(sgx?.PrevPrice)} />
+      </div>
+    </section>
+  );
+}
+
+function Futures({ predictionPromise, showMarketPrediction }) {
+  const prediction = predictionPromise ? use(predictionPromise) : null;
+  if (predictionPromise && !prediction?.future) {
+    return <NoDataMessage title="No Nifty futures data found" />;
+  }
+
+  return (
+    <>
+      {showMarketPrediction && <PredictionMessage prediction={prediction} />}
+      <NiftyFutureBlock future={prediction?.future} />
+    </>
+  );
+}
+
+function PredictionMessage({ prediction }) {
+  if (!prediction) {
+    return (
+      <p className="h2 fs-5 fw-semibold my-3 p-3 rounded-3 text-secondary">
+        <i>
+          Checking GIFT Nifty and Nifty futures for the next trading session’s
+          opening outlook…
+        </i>
+      </p>
+    );
   }
 
   // A sentence, not a section title: <p> styled as a heading
@@ -191,13 +217,9 @@ function Metric({ label, value, className = "text-body-emphasis" }) {
 }
 
 function NiftyFutureBlock({ future }) {
-  if (!future) {
-    return <NoDataMessage title="No Nifty futures data found" />;
-  }
-
-  const data = future;
-  const expiry = formatApiDate(data.EXPDATE, { dateOnly: true });
-  const updated = formatApiDate(data.UPDTIME);
+  const data = future ?? {};
+  const expiry = future ? formatApiDate(data.EXPDATE, { dateOnly: true }) : null;
+  const updated = future ? formatApiDate(data.UPDTIME) : null;
 
   return (
     <section className="border rounded-3 p-3 mb-3">
@@ -206,7 +228,7 @@ function NiftyFutureBlock({ future }) {
           Nifty 50 Futures
         </h2>
         <span className="badge rounded-3 bg-secondary bg-opacity-10 text-body-emphasis fw-normal">
-          Expiry {expiry.label}
+          Expiry {expiry?.label ?? "-"}
         </span>
       </div>
       <div className="d-flex align-items-baseline gap-2 flex-wrap">
@@ -214,11 +236,12 @@ function NiftyFutureBlock({ future }) {
           {formatNumber(data.LTP)}
         </p>
         <p className={`${getChangeClass(data.FaOdiff)} mb-0 small fw-semibold`}>
-          {formatChange(data.FaOdiff, data.FaOchange)}
+          {future ? formatChange(data.FaOdiff, data.FaOchange) : "-"}
         </p>
       </div>
       <p className="d-block mt-1 mb-2 small text-secondary">
-        Last Updated at <time dateTime={updated.iso}>{updated.label}</time>
+        Last Updated at{" "}
+        <time dateTime={updated?.iso}>{updated?.label ?? "-"}</time>
       </p>
       <div className="row g-2">
         <Metric
@@ -238,7 +261,13 @@ function NiftyFutureBlock({ future }) {
   );
 }
 
-function SgxArticle({ price, tradeTimeLabel }) {
+function ArticlePrice({ quotePromise }) {
+  const sgx = use(quotePromise);
+  const tradeTime = sgx ? formatApiDate(sgx.TradeTime).label : "-";
+  return <>SGX Nifty Live price is {formatNumber(sgx?.Price)} as on {tradeTime}</>;
+}
+
+function SgxArticle({ quotePromise }) {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   return (
@@ -287,7 +316,9 @@ function SgxArticle({ price, tradeTimeLabel }) {
           What is the current price of SGX Nifty?
         </h3>
         <p className="text-body-secondary">
-          SGX Nifty Live price is {formatNumber(price)} as on {tradeTimeLabel}
+          <Suspense fallback="Loading the latest SGX Nifty price and update time…">
+            <ArticlePrice quotePromise={quotePromise} />
+          </Suspense>
         </p>
 
         <h3 className="fs-4 fw-bold mt-4 mb-3 text-body-emphasis">

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getRobots } from "../../../lib/seo-env";
 import { siteUrl } from "../../../lib/routes";
 import { createRouteMetadata } from "../../route-metadata";
@@ -74,20 +75,20 @@ export const metadata = {
   },
 };
 
-export default async function SgxNiftyPage() {
-  const { sgx, prediction, modifiedTime } = await getSgxPageData();
-  const structuredData = getStructuredData(modifiedTime);
+export default function SgxNiftyPage() {
+  // Start both feeds now. Only the prediction needs to wait for both.
+  const quote = getGiftNiftyQuote(0);
+  const prediction = Promise.all([quote, getNiftyFutureQuote(0)]).then(
+    ([sgx, future]) => (sgx ? createNiftyPrediction(sgx.Price, future) : null),
+  );
   const faqStructuredData = getFaqStructuredData();
   const showMarketPrediction = !isWithinMarketHours();
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <Suspense fallback={null}>
+        <QuoteStructuredData quote={quote} />
+      </Suspense>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -95,8 +96,8 @@ export default async function SgxNiftyPage() {
         }}
       />
       <SgxNiftyPageClient
-        sgx={sgx}
-        prediction={prediction}
+        quotePromise={quote}
+        predictionPromise={prediction}
         showMarketPrediction={showMarketPrediction}
         description={description}
       />
@@ -104,26 +105,17 @@ export default async function SgxNiftyPage() {
   );
 }
 
-async function getSgxPageData() {
-  const [sgx, future] = await Promise.all([
-    fetchSgxNiftyData(),
-    getNiftyFutureQuote(0),
-  ]);
-  const prediction = sgx ? createNiftyPrediction(sgx.Price, future) : null;
-
-  return {
-    sgx,
-    prediction,
-    modifiedTime: sgx
-      ? toIsoDate(sgx.TradeTime)
-      : "2026-08-04T06:03:00.000Z",
-  };
-}
-
-async function fetchSgxNiftyData() {
-  const row = await getGiftNiftyQuote(0);
-
-  return row ?? null;
+async function QuoteStructuredData({ quote }) {
+  const sgx = await quote;
+  const structuredData = getStructuredData(toIsoDate(sgx?.TradeTime));
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
 }
 
 function createNiftyPrediction(sgxPrice, future) {
