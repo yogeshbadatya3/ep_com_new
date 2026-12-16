@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getRobots } from "../../../lib/seo-env";
 import { siteUrl } from "../../../lib/routes";
 import { createRouteMetadata } from "../../route-metadata";
@@ -72,22 +73,23 @@ export const metadata = {
   },
 };
 
-export default async function GiftNiftyPage() {
-  const { gift, future, prediction } = await getGiftNiftyPageData();
-  const modifiedTime = gift
-    ? toIsoDate(gift.TradeTime)
-    : "2026-08-04T06:03:00.000Z";
-  const structuredData = getStructuredData(modifiedTime);
+export default function GiftNiftyPage() {
+  // Each quote can render independently. Only the prediction needs both.
+  const quotePromise = getGiftNiftyQuote(0);
+  const futurePromise = getNiftyFutureQuote(0);
+  const predictionPromise = Promise.all([quotePromise, futurePromise]).then(
+    ([gift, future]) =>
+      gift && future
+        ? generatePredictionMessage(Number(gift.Price), Number(future.LTP))
+        : null,
+  );
   const faqStructuredData = getFaqStructuredData();
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <Suspense fallback={null}>
+        <QuoteStructuredData quotePromise={quotePromise} />
+      </Suspense>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -95,37 +97,26 @@ export default async function GiftNiftyPage() {
         }}
       />
       <GiftNiftyPageClient
-        gift={gift}
-        future={future}
-        prediction={prediction}
+        quotePromise={quotePromise}
+        futurePromise={futurePromise}
+        predictionPromise={predictionPromise}
         description={description}
       />
     </>
   );
 }
 
-async function getGiftNiftyPageData() {
-  const [gift, future] = await Promise.all([
-    fetchGiftNiftyData(),
-    fetchNiftyFuture(),
-  ]);
-
-  return {
-    gift,
-    future,
-    prediction:
-      gift && future
-        ? generatePredictionMessage(Number(gift.Price), Number(future.LTP))
-        : null,
-  };
-}
-
-async function fetchGiftNiftyData() {
-  return getGiftNiftyQuote(0);
-}
-
-async function fetchNiftyFuture() {
-  return getNiftyFutureQuote(0);
+async function QuoteStructuredData({ quotePromise }) {
+  const gift = await quotePromise;
+  const structuredData = getStructuredData(toIsoDate(gift?.TradeTime));
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
 }
 
 function generatePredictionMessage(giftPrice, niftyFuturePrice) {

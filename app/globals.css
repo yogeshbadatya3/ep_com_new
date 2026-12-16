@@ -1569,19 +1569,19 @@ h1 {
   }
 
   /* The closed Screener menu's rupee labels would load another Inter font
-     before the SGX page paints. Keep the existing fade and keyboard access. */
+     before the Nifty pages paint. Keep the existing fade and keyboard access. */
   @supports (transition-behavior: allow-discrete) {
-    body:has(.sgx-page) .topbar .nav-item > .nav-menu.w-100 {
+    body:has(.sgx-page, .gift-nifty-page) .topbar .nav-item > .nav-menu.w-100 {
       transition-property: opacity, transform, visibility, display;
       transition-behavior: allow-discrete;
     }
 
-    body:has(.sgx-page) .topbar .nav-item:not(:hover, :focus-within, [open]) > .nav-menu.w-100 {
+    body:has(.sgx-page, .gift-nifty-page) .topbar .nav-item:not(:hover, :focus-within, [open]) > .nav-menu.w-100 {
       display: none;
     }
 
     @starting-style {
-      body:has(.sgx-page) .topbar .nav-item > .nav-menu.w-100 {
+      body:has(.sgx-page, .gift-nifty-page) .topbar .nav-item > .nav-menu.w-100 {
         opacity: 0;
         transform: translateY(6px);
       }
@@ -2687,6 +2687,20 @@ h1 {
   background: var(--background) !important;
   color: var(--foreground) !important;
   box-shadow: none !important;
+}
+
+/* The outlook is streamed into an existing paragraph. Hide it if a quote
+   is unavailable and match the highlight to the reported direction. */
+.gift-nifty-page .gift-outlook:empty {
+  display: none;
+}
+
+.gift-nifty-page .gift-outlook:has(.text-success) {
+  background-color: rgba(var(--bs-success-rgb), 0.1);
+}
+
+.gift-nifty-page .gift-outlook:has(.text-danger) {
+  background-color: rgba(var(--bs-danger-rgb), 0.1);
 }
 
 .screener-stock-table thead th {
