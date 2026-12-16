@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,12 +16,15 @@ import { MarketIndexStrip } from "../components/market-index-strip";
 import DhanIndexActions from "./DhanIndexActions";
 import { StickySidebar } from "./common/sticky-sidebar";
 import { PortfolioPromoCarousel } from "./common/common-sidebar";
+import { homeHeroImageProps, isHomeHeroPhoto } from "../lib/page-data/home-hero.mjs";
 
-const StockMarketJournal = dynamic(
-  () => import("./home-stock-market-journal"),
-  {
+// Unrelated feed updates shouldn't rebuild the index polylines or the promos.
+const HomeIndexStrip = memo(MarketIndexStrip);
+const HomePortfolioPromo = memo(PortfolioPromoCarousel);
+const StockMarketJournal = memo(
+  dynamic(() => import("./home-stock-market-journal"), {
     loading: () => <div className="py-4" aria-hidden="true" />,
-  },
+  }),
 );
 
 const numberFormatter = new Intl.NumberFormat("en-IN", {
@@ -73,6 +76,23 @@ function formatBreadthCount(value) {
   return Number.isFinite(value)
     ? breadthFormatter.format(value)
     : "—";
+}
+
+function HeroPhoto({ src, alt }) {
+  const [failed, setFailed] = useState(false);
+  const optimize = !failed && isHomeHeroPhoto(src);
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      className="w-100 h-100 d-block border rounded-2 object-fit-cover"
+      {...homeHeroImageProps}
+      unoptimized={!optimize}
+      priority
+      fetchPriority="high"
+      onError={optimize ? () => setFailed(true) : undefined}
+    />
+  );
 }
 
 function PressableLink({ className = "", ...props }) {
@@ -1193,7 +1213,9 @@ export function HomeDashboard({
   );
   const [marketActionLoading, setMarketActionLoading] = useState({});
   const [fiiDiiData, setFiiDiiData] = useState(initialFiiDiiData);
-  const [fiiDiiLoaded] = useState(Boolean(initialFiiDiiData));
+  const [fiiDiiLoading, setFiiDiiLoading] = useState(
+    !initialFiiDiiData && Boolean(getHomeDashboardSectionAction),
+  );
   const fiiDiiLoadRef = useRef(false);
   const lastFiiDiiLoadAtRef = useRef(0);
   const [openIpoRows, setOpenIpoRows] = useState(initialOpenIpoRows);
@@ -1282,6 +1304,8 @@ export function HomeDashboard({
       });
     } catch (error) {
       logLoadError("Failed to load homepage FII/DII data:", error);
+    } finally {
+      if (isDashboardMountedRef.current) setFiiDiiLoading(false);
     }
   }, []);
 
@@ -2322,6 +2346,7 @@ export function HomeDashboard({
       render: (ipo) => (
         <Link
           href={ipo.link}
+          prefetch={false}
           className="d-block text-truncate text-uppercase text-decoration-none screener-stock-link primary-hover"
           style={{ maxWidth: "120px" }}
           title={ipo.name}
@@ -2380,7 +2405,7 @@ export function HomeDashboard({
       ============================================================ */}
       <section className="home-index-band">
         <div className="container-fluid px-2 px-xl-4 py-2">
-          <MarketIndexStrip
+          <HomeIndexStrip
             indexes={marketIndexDefinitions}
             quotes={marketIndexQuotes}
             oneDayCharts={loadedMarketIndexCharts}
@@ -2507,15 +2532,10 @@ export function HomeDashboard({
                             <div className="pe-md-4">
                               <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body">
                                 {heroNews.image ? (
-                                  <Image
+                                  <HeroPhoto
+                                    key={heroNews.image}
                                     src={heroNews.image}
                                     alt={heroNews.title}
-                                    className="w-100 h-100 d-block border rounded-2 object-fit-cover"
-                                    fill
-                                    unoptimized
-                                    priority
-                                    fetchPriority="high"
-                                    sizes="(max-width: 767px) 100vw, 370px"
                                   />
                                 ) : (
                                   <div className="w-100 h-100 bg-body-secondary d-flex align-items-center justify-content-center">
@@ -2694,6 +2714,7 @@ export function HomeDashboard({
                   <h2 className="fs-4 fw-semibold mb-1 mb-0 text-nowrap">
                     <Link
                       href="/ipo/open"
+                      prefetch={false}
                       className="text-decoration-none text-body-emphasis title-link"
                     >
                       Today&apos;s IPO
@@ -3139,7 +3160,15 @@ export function HomeDashboard({
           <StickySidebar as="aside" className="col-12 col-xl-3">
             <DhanIndexActions />
             {/* FII / DII */}
-            {(fiiDii || fiiDiiLoaded) && (
+            {/* Reserve the six activity rows until both requests settle. */}
+            {fiiDiiLoading && !fiiDii && (
+              <div
+                aria-hidden="true"
+                className="mt-3"
+                style={{ height: "24.375rem" }}
+              />
+            )}
+            {(fiiDii || initialFiiDiiData) && (
               <div className="mb-3 mt-3 rounded-4 border p-3">
                 {fiiDii ? (
                   <>
@@ -3320,7 +3349,10 @@ export function HomeDashboard({
 
               {/* Events for the selected day */}
               {calendarLoading ? (
-                <div className="small text-secondary text-center py-3">
+                <div
+                  className="small text-secondary text-center py-3"
+                  style={{ minHeight: "11.5625rem" }} // Five calendar rows
+                >
                   Loading events...
                 </div>
               ) : latestCalendarEvents.length === 0 ? (
@@ -3339,6 +3371,7 @@ export function HomeDashboard({
                       >
                         <Link
                           href={`/share-price/${stockSlug(symbol || company)}`}
+                          prefetch={false}
                           className="small text-decoration-none text-body-emphasis text-truncate primary-hover"
                           style={{ minWidth: 0 }}
                           title={company}
@@ -3373,7 +3406,7 @@ export function HomeDashboard({
             </div>
 
             <div className="mt-3">
-              <PortfolioPromoCarousel initialIndex={1} />
+              <HomePortfolioPromo initialIndex={1} />
             </div>
 
             {/* Tools & Screeners: in the sidebar, below Market Calendar */}

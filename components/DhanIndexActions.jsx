@@ -13,7 +13,8 @@ export default function DhanIndexActions() {
           Explore On
         </small>
         <img
-          src="/images/partners/dhan.png"
+          src="/images/partners/dhan-60.webp"
+          srcSet="/images/partners/dhan-60.webp 1x, /images/partners/dhan-120.webp 2x, /images/partners/dhan.webp 3x"
           alt="dhan"
           width="64"
           height="19"

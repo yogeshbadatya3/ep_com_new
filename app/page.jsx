@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { preload } from "react-dom";
+import { getImageProps } from "next/image";
+import { homeHeroImageProps, isHomeHeroPhoto } from "../lib/page-data/home-hero.mjs";
 import { HomeDashboard } from "../components/home-dashboard";
 import { MarketIndexStrip } from "../components/market-index-strip";
 import { BootstrapPageShell } from "../components/bootstrap-page-shell";
@@ -138,9 +141,26 @@ const HOME_MARKET_CALENDAR_ACTION_TIMEOUT_MS = 8000;
 const HOME_DATA_TIMEOUT_MS = 8000;
 const HOME_IPO_TIMEOUT_MS = HOME_DATA_TIMEOUT_MS;
 
+// Start the lead photo while WordPress resolves media and category details.
+function preloadHomeHero(src) {
+  if (!isHomeHeroPhoto(src)) return;
+  const { props } = getImageProps({ src, alt: "", ...homeHeroImageProps });
+  preload(props.src, {
+    as: "image",
+    imageSrcSet: props.srcSet,
+    imageSizes: props.sizes,
+    fetchPriority: "high",
+  });
+}
+
 // These feeds use fixed public queries and no visitor-specific data.
 const loadLatestNews = createHomeNewsLoader(() =>
-  getLatestNews({ perPage: 5, timeoutMs: HOME_DATA_TIMEOUT_MS, homeCards: true }),
+  getLatestNews({
+    perPage: 5,
+    timeoutMs: HOME_DATA_TIMEOUT_MS,
+    homeCards: true,
+    onHeroImage: preloadHomeHero,
+  }),
 );
 const loadMustReads = createHomeNewsLoader(() =>
   getLatestNews({
@@ -506,19 +526,41 @@ const asOfFormatter = new Intl.DateTimeFormat("en-IN", {
 const homeIndexCodes = new Set(HOME_MARKET_INDICES.map((index) => index.coCode));
 
 export default function HomePage() {
+  // Show quotes during a slow news response, reusing the same requests for
+  // the finished dashboard and its chart interactions.
+  const indices = getHomeDashboardSection("market-indices");
+  const gift = getHomeDashboardSection("gift-nifty");
+  const sections = loadHomeSections((section) => {
+    if (section === "market-indices") return indices;
+    if (section === "gift-nifty") return gift;
+    return getHomeDashboardSection(section);
+  });
   return (
-    <Suspense fallback={<HomeLoading />}>
-      <DashboardContent />
+    <Suspense fallback={<HomeLoading indices={indices} gift={gift} />}>
+      <DashboardContent sections={sections} />
     </Suspense>
   );
 }
 
-function HomeLoading() {
+async function LoadingIndexStrip({ indices, gift }) {
+  const [quotes, giftNifty] = await Promise.all([indices, gift]);
+  return (
+    <MarketIndexStrip
+      indexes={HOME_MARKET_INDICES}
+      quotes={quotes ?? []}
+      giftNifty={giftNifty}
+    />
+  );
+}
+
+function HomeLoading({ indices, gift }) {
   return (
     <main className="dashboard-main min-vh-100" aria-busy="true">
       <section className="home-index-band">
         <div className="container-fluid px-2 px-xl-4 py-2">
-          <MarketIndexStrip indexes={HOME_MARKET_INDICES} />
+          <Suspense fallback={<MarketIndexStrip indexes={HOME_MARKET_INDICES} />}>
+            <LoadingIndexStrip indices={indices} gift={gift} />
+          </Suspense>
         </div>
       </section>
       <BootstrapPageShell>
@@ -543,8 +585,7 @@ function HomeLoading() {
   );
 }
 
-async function DashboardContent() {
-  const sections = loadHomeSections(getHomeDashboardSection);
+async function DashboardContent({ sections }) {
   const marketCalendarDate = calendarFormatter.format(new Date());
   const marketCalendarLatest = safelyLoadHomeData(
     "market calendar latest events",

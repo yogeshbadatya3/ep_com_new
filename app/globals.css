@@ -1568,20 +1568,19 @@ h1 {
     transform: translateY(6px);
   }
 
-  /* The closed Screener menu's rupee labels would load another Inter font
-     before the Nifty pages paint. Keep the existing fade and keyboard access. */
+  /* Load the rupee font when the Screener menu opens. */
   @supports (transition-behavior: allow-discrete) {
-    body:has(.sgx-page, .gift-nifty-page) .topbar .nav-item > .nav-menu.w-100 {
+    body:has(.sgx-page, .gift-nifty-page, .dashboard-main) .topbar .nav-item > .nav-menu.w-100 {
       transition-property: opacity, transform, visibility, display;
       transition-behavior: allow-discrete;
     }
 
-    body:has(.sgx-page, .gift-nifty-page) .topbar .nav-item:not(:hover, :focus-within, [open]) > .nav-menu.w-100 {
+    body:has(.sgx-page, .gift-nifty-page, .dashboard-main) .topbar .nav-item:not(:hover, :focus-within, [open]) > .nav-menu.w-100 {
       display: none;
     }
 
     @starting-style {
-      body:has(.sgx-page, .gift-nifty-page) .topbar .nav-item > .nav-menu.w-100 {
+      body:has(.sgx-page, .gift-nifty-page, .dashboard-main) .topbar .nav-item > .nav-menu.w-100 {
         opacity: 0;
         transform: translateY(6px);
       }
