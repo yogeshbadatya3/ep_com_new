@@ -14,6 +14,8 @@ import { RangeCell } from "./market-mover-data-table";
 import { WatchlistButton } from "./watchlist-button";
 import { MarketIndexStrip } from "../components/market-index-strip";
 import DhanIndexActions from "./DhanIndexActions";
+import { ScreenerIcon } from "./home-screener-icon";
+import { HomeSectionImage, useHomeSectionImages } from "./home-section-images";
 import { StickySidebar } from "./common/sticky-sidebar";
 import { PortfolioPromoCarousel } from "./common/common-sidebar";
 import { homeHeroImageProps, isHomeHeroPhoto } from "../lib/page-data/home-hero.mjs";
@@ -618,71 +620,61 @@ const screenerPills = [
   {
     name: "Penny Stocks",
     link: "/screener/penny-stocks-list-in-india",
-    image: "/images/home/t1.svg",
-    icon: "fa-solid fa-chart-simple text-danger",
+    icon: "trend",
     color: "danger",
   },
   {
     name: "Bullish / Bearish Stocks",
     link: "/screener/bullish-stocks",
-    image: "/images/home/t2.svg",
-    icon: "fa-solid fa-sun text-warning",
+    icon: "market",
     color: "warning",
   },
   {
     name: "Gap Up / Down",
     link: "/screener/gap-up-stocks",
-    image: "/images/home/t3.svg",
-    icon: "fa-solid fa-arrows-up-down",
+    icon: "gap",
     color: "primary",
   },
   {
     name: "Continuous Trend",
     link: "/screener/up-trend-stocks",
-    image: "/images/home/t4.svg",
-    icon: "fa-solid fa-arrow-trend-up text-success",
+    icon: "trend",
     color: "success",
   },
   {
     name: "Market Prediction",
     link: "/prediction",
-    image: "/images/home/t5.svg",
-    icon: "fa-solid fa-wand-magic-sparkles text-info",
+    icon: "target",
     color: "info",
   },
   {
     name: "Market Calendar",
     link: "/market-calendar",
-    image: "/images/home/t6.svg",
-    icon: "fa-solid fa-calendar-days",
+    icon: "calendar",
     color: "primary",
   },
   {
     name: "Upper / Lower Circuit",
     link: "/screener/upper-circuit",
-    image: "/images/home/t7.svg",
-    icon: "fa-solid fa-bolt text-warning",
+    icon: "gap",
     color: "warning",
   },
   {
     name: "Out / Under Performers",
     link: "screener/out-performers",
-    image: "/images/home/t8.svg",
-    icon: "fa-solid fa-ranking-star text-success",
+    icon: "market",
     color: "success",
   },
   {
     name: "Advance Decline Heat Map",
     link: "/advance-decline-ratio",
-    image: "/images/home/t9.svg",
-    icon: "fa-solid fa-table-cells text-info",
+    icon: "chart",
     color: "info",
   },
   {
     name: "IPO",
-    image: "/images/home/t10.svg",
+    icon: "flag",
     link: "/ipo",
-    icon: "fa-solid fa-rocket text-danger",
     color: "danger",
   },
 ];
@@ -989,7 +981,7 @@ function NewsListItem({ item, sectionCategory }) {
   );
 }
 
-function MustReadMobileStory({ item }) {
+function MustReadMobileStory({ item, nearby }) {
   return (
     <article className="row g-3 align-items-start py-3 border-bottom">
       <div className="col-4">
@@ -1000,7 +992,8 @@ function MustReadMobileStory({ item }) {
         >
           <div className="ratio ratio-16x9 overflow-hidden bg-body">
             {item.image ? (
-              <Image
+              <HomeSectionImage
+                nearby={nearby}
                 src={item.image}
                 alt=""
                 className="w-100 h-100 object-fit-cover"
@@ -1500,6 +1493,7 @@ export function HomeDashboard({
   const gridNews = displayNews.slice(1);
   const visibleNews = gridNews;
   const readsItems = Array.isArray(mustReadsNews) ? mustReadsNews : [];
+  const [readsRef, showReadImages] = useHomeSectionImages();
 
   const viewMoreNewsHref =
     activeNewsTab === "all" ? "/news" : `/news/${activeNewsTab}`;
@@ -3455,17 +3449,7 @@ export function HomeDashboard({
                               fontSize: "18px",
                             }}
                           >
-                            {pill.image ? (
-                              <Image
-                                src={pill.image}
-                                alt=""
-                                width={24}
-                                height={24}
-                                unoptimized
-                              />
-                            ) : (
-                              <i className={pill.icon} />
-                            )}
+                            <ScreenerIcon name={pill.icon} size={24} />
                           </span>
 
                           <span
@@ -3503,17 +3487,7 @@ export function HomeDashboard({
                             fontSize: "16px",
                           }}
                         >
-                          {pill.image ? (
-                            <Image
-                              src={pill.image}
-                              alt=""
-                              width={22}
-                              height={22}
-                              unoptimized
-                            />
-                          ) : (
-                            <i className={pill.icon} aria-hidden="true" />
-                          )}
+                          <ScreenerIcon name={pill.icon} size={22} />
                         </span>
 
                         <span
@@ -3536,7 +3510,7 @@ export function HomeDashboard({
       <StockMarketJournal />
 
       {/* MUST READS (outside the page shell; same side padding as it) */}
-      <section className="container-fluid px-2 px-xl-4">
+      <section ref={readsRef} className="container-fluid px-2 px-xl-4">
         <div className="">
           <div className="d-flex align-items-center justify-content-between mb-2 pb-1 mt-3">
             <PressableLink
@@ -3561,6 +3535,7 @@ export function HomeDashboard({
                   <MustReadMobileStory
                     key={`mobile-${item.id ?? item.slug}`}
                     item={item}
+                    nearby={showReadImages}
                   />
                 ))}
               </div>
@@ -3587,7 +3562,8 @@ export function HomeDashboard({
                           style={{ height: 190 }}
                         >
                           {item.image ? (
-                            <Image
+                            <HomeSectionImage
+                              nearby={showReadImages}
                               src={item.image}
                               alt={item.title}
                               className="w-100 h-100 rounded-3 object-fit-cover"

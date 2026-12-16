@@ -1,3 +1,25 @@
+/* Homepage subsets from Font Awesome Free 7.3.1, licensed in
+   public/fonts/ep-icons/OFL.txt. Keep the full fonts as glyph fallbacks. */
+@font-face {
+  font-family: "EP Icons";
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  src: url("../public/fonts/ep-icons/solid-900.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "EP Icons";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../public/fonts/ep-icons/regular-400.woff2") format("woff2");
+}
+
+body:has(.dashboard-main) :is(.fa-solid, .fa-regular, .fas, .far) {
+  --fa-family: "EP Icons", var(--fa-family-classic);
+}
+
 :root {
   /* --font-sans: var(--font-poppins), Arial, sans-serif;
   --bs-font-sans-serif: var(--font-sans);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import { HomeSectionImage, useHomeSectionImages } from "./home-section-images";
 
 // Issues live in /public/ismj. Newest first.
 const stockMarketJournals = [
@@ -56,6 +56,7 @@ const stockMarketJournals = [
 ];
 
 export default function StockMarketJournal() {
+  const [journalRef, showCovers] = useHomeSectionImages();
   const [journalPageIndex, setJournalPageIndex] = useState(0);
   const journalPageSize = 6;
   const journalTotalPages = Math.max(
@@ -82,7 +83,7 @@ export default function StockMarketJournal() {
   };
 
   return (
-    <section className="bg-light">
+    <section ref={journalRef} className="bg-light">
       {/* Same side padding as the page shell, so content lines up with it */}
       <div
         className="container-fluid px-2 px-xl-4 py-3 py-md-4"
@@ -152,7 +153,8 @@ export default function StockMarketJournal() {
                     height: 96,
                   }}
                 >
-                  <Image
+                  <HomeSectionImage
+                    nearby={showCovers}
                     src={journal.image}
                     alt={journal.alt}
                     className="object-fit-contain"
@@ -200,7 +202,8 @@ export default function StockMarketJournal() {
                 className="position-relative rounded-2 overflow-hidden bg-body-secondary"
                 style={{ aspectRatio: "3 / 4" }}
               >
-                <Image
+                <HomeSectionImage
+                  nearby={showCovers}
                   src={journal.image}
                   alt={journal.alt}
                   className="object-fit-contain rounded-2 shadow-sm"

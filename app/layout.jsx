@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LayoutLink as Link } from "../components/layout-link";
 import { Inter } from "next/font/google";
 import {
   AccessibilityControls,

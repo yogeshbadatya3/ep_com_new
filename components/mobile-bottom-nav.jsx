@@ -143,6 +143,7 @@ export function MobileBottomNav() {
       <Link
         key={href}
         href={href}
+        prefetch={pathname === "/" ? false : undefined}
         className={`col d-flex flex-column align-items-center gap-1 py-2 text-decoration-none ${isActive ? "text-primary-emphasis" : "text-muted"}`}
         aria-current={isActive ? "page" : undefined}
       >
@@ -378,6 +379,7 @@ export function MobileNavDrawer({ items, screenerGroups, premium }) {
                         <div className="d-flex">
                           <Link
                             href={href}
+                            prefetch={pathname === "/" ? false : undefined}
                             className={`${rowClass} flex-grow-1${fade(href)}`}
                             {...pressProps(href)}
                             aria-current={isActive(href) ? "page" : undefined}
