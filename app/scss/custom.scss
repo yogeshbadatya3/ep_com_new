@@ -1,0 +1,66 @@
+// Optional: change Bootstrap's primary color.
+// This must be declared before importing Bootstrap.
+$primary: #0d6efd;
+
+// @import "../bootstrap/scss/bootstrap";
+@import "../../node_modules/bootstrap/scss/bootstrap.scss";
+
+// Bootstrap's $grays map uses keys like "100", not "gray-100",
+// so create class-friendly names.
+$gray-shades: (
+  "gray-100": $gray-100,
+  "gray-200": $gray-200,
+  "gray-300": $gray-300,
+  "gray-400": $gray-400,
+  "gray-500": $gray-500,
+  "gray-600": $gray-600,
+  "gray-700": $gray-700,
+  "gray-800": $gray-800,
+  "gray-900": $gray-900,
+);
+
+// Optional: generate primary-100 through primary-900
+// from whichever color you assigned to $primary.
+$primary-shades: (
+  "primary-100": tint-color($primary, 80%),
+  "primary-200": tint-color($primary, 60%),
+  "primary-300": tint-color($primary, 40%),
+  "primary-400": tint-color($primary, 20%),
+  "primary-500": $primary,
+  "primary-600": shade-color($primary, 20%),
+  "primary-700": shade-color($primary, 40%),
+  "primary-800": shade-color($primary, 60%),
+  "primary-900": shade-color($primary, 80%),
+);
+
+// Combine base colors and every numbered shade.
+$all-color-shades: map-merge-multiple(
+  $colors,
+  $blues,
+  $indigos,
+  $purples,
+  $pinks,
+  $reds,
+  $oranges,
+  $yellows,
+  $greens,
+  $teals,
+  $cyans,
+  $gray-shades,
+  $primary-shades
+);
+
+// Generate text, background and border utilities.
+@each $name, $value in $all-color-shades {
+  .text-#{$name} {
+    color: $value !important;
+  }
+
+  .bg-#{$name} {
+    background-color: $value !important;
+  }
+
+  .border-#{$name} {
+    border-color: $value !important;
+  }
+}

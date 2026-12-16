@@ -1,0 +1,484 @@
+EquityPandit | Project structure
+124 folders, 336 files (excluding the project root from the folder count)
+Excluded folders  .git/  .next/  .next-dev/  node_modules/  project-comparison/
+Only paths are shown. No environment values or source code are included.
+
+Folder guide
+  app/          Next.js routes, layouts, API handlers and styles
+    (public)/   Public pages
+    (auth)/     Pages requiring sign-in
+    (premium)/  Pages requiring a premium subscription
+    api/        HTTP endpoints
+  components/   Shared UI, navigation, charts and forms
+  lib/          Request manager, service clients, page data, state and utilities
+  pages/        Custom document
+  public/       Static files, images and documents
+  tests/        Request manager tests
+
+Run from this project folder to compare against a second project
+  node project-comparison/compare-project.mjs "D:\OtherProject"
+The comparison checks the current files on disk. Paths are case-sensitive.
+File contents are checked byte for byte, including line endings.
+Environment files (.env and .env.*) and links are compared by path and type only.
+
+ep.com-website-development/
+|-- app/
+|   |-- (auth)/
+|   |   |-- user/
+|   |   |   |-- portfolio/
+|   |   |   |   \-- page.jsx
+|   |   |   |-- preferences/
+|   |   |   |   \-- page.jsx
+|   |   |   |-- profile/
+|   |   |   |   \-- page.jsx
+|   |   |   \-- watchlist/
+|   |   |       \-- page.jsx
+|   |   \-- layout.jsx
+|   |-- (premium)/
+|   |   |-- ask-the-analyst/
+|   |   |   |-- ask-the-analyst.jsx
+|   |   |   \-- page.jsx
+|   |   |-- prediction/
+|   |   |   |-- page.jsx
+|   |   |   |-- prediction-sidebar.jsx
+|   |   |   \-- prediction.jsx
+|   |   |-- weekly-outlook/
+|   |   |   |-- [slug]/
+|   |   |   |   |-- page.jsx
+|   |   |   |   \-- weekly-outlook-detail.jsx
+|   |   |   |-- page.jsx
+|   |   |   \-- weekly-outlook.jsx
+|   |   \-- layout.jsx
+|   |-- (public)/
+|   |   |-- [...slug]/
+|   |   |   \-- page.jsx
+|   |   |-- about-us/
+|   |   |   |-- about-us.jsx
+|   |   |   \-- page.jsx
+|   |   |-- advance-decline-ratio/
+|   |   |   |-- advance-decline-heatmap.jsx
+|   |   |   \-- page.jsx
+|   |   |-- advertise-with-us/
+|   |   |   |-- advertising-rate-table.jsx
+|   |   |   \-- page.jsx
+|   |   |-- companies/
+|   |   |   |-- [letter]/
+|   |   |   |   \-- page.jsx
+|   |   |   |-- company-row.jsx
+|   |   |   |-- deferred-company-rows.jsx
+|   |   |   \-- page.jsx
+|   |   |-- contact-us/
+|   |   |   |-- contact-us.jsx
+|   |   |   \-- page.jsx
+|   |   |-- corporate-events/
+|   |   |   \-- page.jsx
+|   |   |-- disclaimer/
+|   |   |   |-- disclaimer.jsx
+|   |   |   \-- page.jsx
+|   |   |-- fii-dii-data/
+|   |   |   |-- fii-dii-page-client.jsx
+|   |   |   |-- fii-dii-sidebar.jsx
+|   |   |   \-- page.jsx
+|   |   |-- giftnifty/
+|   |   |   |-- gift-nifty-faqs.js
+|   |   |   |-- gift-nifty-page-client.jsx
+|   |   |   \-- page.jsx
+|   |   |-- historical-data/
+|   |   |   |-- [slug]/
+|   |   |   |   |-- HistoricalDataTable.jsx
+|   |   |   |   \-- page.jsx
+|   |   |   |-- ExchangeQuote.jsx
+|   |   |   \-- page.jsx
+|   |   |-- indices/
+|   |   |   |-- [slug]/
+|   |   |   |   |-- constituents-table.jsx
+|   |   |   |   |-- index-faqs.jsx
+|   |   |   |   \-- page.jsx
+|   |   |   |-- indices-table.jsx
+|   |   |   \-- page.jsx
+|   |   |-- ipo/
+|   |   |   |-- [slug]/
+|   |   |   |   \-- page.jsx
+|   |   |   |-- closed/
+|   |   |   |   |-- closed-ipo.jsx
+|   |   |   |   \-- page.jsx
+|   |   |   |-- open/
+|   |   |   |   |-- open-ipo.jsx
+|   |   |   |   \-- page.jsx
+|   |   |   |-- upcoming/
+|   |   |   |   |-- page.jsx
+|   |   |   |   \-- upcoming-ipo.jsx
+|   |   |   |-- DhanIpoActions.jsx
+|   |   |   |-- ipo.jsx
+|   |   |   |-- IpoTable.jsx
+|   |   |   |-- latest-ipo-news.jsx
+|   |   |   \-- page.jsx
+|   |   |-- market-calendar/
+|   |   |   |-- event-types.js
+|   |   |   |-- market-calendar-details.jsx
+|   |   |   \-- page.jsx
+|   |   |-- market-today/
+|   |   |   |-- MarketScanTables.jsx
+|   |   |   |-- MarketTodayMoversTable.jsx
+|   |   |   |-- page.jsx
+|   |   |   \-- WorldIndicesTable.jsx
+|   |   |-- news/
+|   |   |   |-- [category]/
+|   |   |   |   \-- [slug]/
+|   |   |   |       |-- news-article-stream.jsx
+|   |   |   |       \-- page.jsx
+|   |   |   |-- news-landing.jsx
+|   |   |   |-- news-sidebar.jsx
+|   |   |   \-- page.jsx
+|   |   |-- option-strategies/
+|   |   |   \-- page.jsx
+|   |   |-- privacy-policy/
+|   |   |   |-- page.jsx
+|   |   |   \-- privacy-policy.jsx
+|   |   |-- scans/
+|   |   |   |-- technical/
+|   |   |   |   \-- page.jsx
+|   |   |   \-- page.jsx
+|   |   |-- screener/
+|   |   |   |-- [slug]/
+|   |   |   |   \-- page/
+|   |   |   |       \-- [page]/
+|   |   |   |           \-- page.jsx
+|   |   |   |-- 52-week-high-stocks/
+|   |   |   |   \-- page.jsx
+|   |   |   |-- 52-week-low-stocks/
+|   |   |   |   \-- page.jsx
+|   |   |   |-- most-active-stocks/
+|   |   |   |   \-- page.jsx
+|   |   |   |-- top-gainers/
+|   |   |   |   |-- page/
+|   |   |   |   |   \-- [page]/
+|   |   |   |   |       \-- page.jsx
+|   |   |   |   \-- page.jsx
+|   |   |   |-- top-losers/
+|   |   |   |   |-- page/
+|   |   |   |   |   \-- [page]/
+|   |   |   |   |       \-- page.jsx
+|   |   |   |   \-- page.jsx
+|   |   |   |-- page.jsx
+|   |   |   \-- screener-landing-page.jsx
+|   |   |-- sgxnifty/
+|   |   |   |-- page.jsx
+|   |   |   |-- sgx-nifty-faqs.js
+|   |   |   \-- sgx-nifty-page-client.jsx
+|   |   |-- share-price/
+|   |   |   |-- [slug]/
+|   |   |   |   |-- corporate-actions-section.jsx
+|   |   |   |   |-- deferred-sections-client.jsx
+|   |   |   |   |-- financials-section.jsx
+|   |   |   |   |-- historical-data-view-toggle.jsx
+|   |   |   |   |-- loading.jsx
+|   |   |   |   |-- mutual-fund-holdings-section.jsx
+|   |   |   |   |-- page.jsx
+|   |   |   |   |-- price-history-chart.jsx
+|   |   |   |   |-- rating-breakdown-tabs.jsx
+|   |   |   |   |-- RatingCard.jsx
+|   |   |   |   |-- section-loading-card.jsx
+|   |   |   |   |-- share-price-faq.jsx
+|   |   |   |   |-- shareholding-section.jsx
+|   |   |   |   |-- stock-analysis-client.jsx
+|   |   |   |   |-- stock-events-actions.js
+|   |   |   |   |-- stock-exchange-context.jsx
+|   |   |   |   |-- stock-return-calculator.jsx
+|   |   |   |   |-- stock-section-nav.jsx
+|   |   |   |   |-- stock-zone-chart.jsx
+|   |   |   |   \-- technical-summary.js
+|   |   |   |-- page.jsx
+|   |   |   \-- share-price.jsx
+|   |   |-- stockfact/
+|   |   |   |-- page.jsx
+|   |   |   \-- stockfact.jsx
+|   |   |-- tag/
+|   |   |   \-- [slug]/
+|   |   |       \-- page.jsx
+|   |   |-- terms-and-conditions/
+|   |   |   |-- page.jsx
+|   |   |   \-- terms-and-conditions.jsx
+|   |   \-- layout.jsx
+|   |-- api/
+|   |   |-- ask-the-analyst/
+|   |   |   \-- details/
+|   |   |       \-- route.js
+|   |   |-- fii-dii/
+|   |   |   \-- route.js
+|   |   |-- firebase/
+|   |   |   |-- subscribe-topic/
+|   |   |   |   \-- route.js
+|   |   |   \-- topics/
+|   |   |       \-- route.js
+|   |   |-- giftnifty/
+|   |   |   \-- route.js
+|   |   |-- indices/
+|   |   |   |-- chart/
+|   |   |   |   \-- route.js
+|   |   |   \-- route.js
+|   |   |-- ipo/
+|   |   |   |-- basis-of-allotment/
+|   |   |   |   \-- route.js
+|   |   |   |-- closed/
+|   |   |   |   \-- route.js
+|   |   |   |-- new-listings/
+|   |   |   |   \-- route.js
+|   |   |   |-- news/
+|   |   |   |   \-- route.js
+|   |   |   |-- open/
+|   |   |   |   \-- route.js
+|   |   |   |-- performance/
+|   |   |   |   \-- route.js
+|   |   |   \-- upcoming/
+|   |   |       \-- route.js
+|   |   |-- market-scans/
+|   |   |   \-- route.js
+|   |   |-- market-today/
+|   |   |   \-- movers/
+|   |   |       \-- route.js
+|   |   |-- news/
+|   |   |   \-- route.js
+|   |   |-- screeners/
+|   |   |   \-- route.js
+|   |   |-- sgxnifty/
+|   |   |   \-- route.js
+|   |   \-- stocks/
+|   |       |-- chart/
+|   |       |   \-- route.js
+|   |       |-- details/
+|   |       |   \-- route.js
+|   |       |-- historical/
+|   |       |   \-- route.js
+|   |       |-- quotes/
+|   |       |   \-- route.js
+|   |       |-- ratings/
+|   |       |   \-- route.js
+|   |       |-- ratios/
+|   |       |   \-- route.js
+|   |       |-- search/
+|   |       |   \-- route.js
+|   |       \-- stock-chart/
+|   |           \-- route.js
+|   |-- css/
+|   |   |-- bootstrap-custom.min.css
+|   |   \-- bootstrap-custom.min.css.map
+|   |-- login/
+|   |   |-- layout.jsx
+|   |   \-- page.jsx
+|   |-- scss/
+|   |   \-- custom.scss
+|   |-- globals.css
+|   |-- layout.jsx
+|   |-- not-found.jsx
+|   |-- page.jsx
+|   |-- providers.jsx
+|   |-- robots.js
+|   |-- route-metadata.js
+|   |-- sitemap.js
+|   |-- static-route-page.jsx
+|   \-- tracking-scripts.jsx
+|-- components/
+|   |-- auth/
+|   |   |-- AuthToast.jsx
+|   |   |-- GoogleSignInPrompt.jsx
+|   |   |-- HeaderAuthButton.jsx
+|   |   |-- HeaderAuthClientOnly.jsx
+|   |   |-- LoginModal.jsx
+|   |   |-- LoginRequiredPage.jsx
+|   |   |-- LoginRequiredSection.jsx
+|   |   |-- ProfileAccessFallback.jsx
+|   |   |-- ProfilePage.jsx
+|   |   \-- ServerLoginRequiredSection.jsx
+|   |-- common/
+|   |   |-- common-aside.jsx
+|   |   |-- common-sidebar.jsx
+|   |   |-- market-pulse-card.jsx
+|   |   \-- sticky-sidebar.jsx
+|   |-- accessibility-controls.jsx
+|   |-- AccountMenu.jsx
+|   |-- bootstrap-page-shell-fluid.jsx
+|   |-- bootstrap-page-shell-xl.jsx
+|   |-- bootstrap-page-shell.jsx
+|   |-- breadcrumbs.jsx
+|   |-- CommonTable.jsx
+|   |-- DhanActions.jsx
+|   |-- DhanIndexActions.jsx
+|   |-- DhanScanxActions.jsx
+|   |-- DhanStockActions.jsx
+|   |-- FirebaseTest.jsx
+|   |-- GiftNiftyWidget.jsx
+|   |-- header-market-ticker.jsx
+|   |-- header-scroll-controller.jsx
+|   |-- header-search.jsx
+|   |-- home-dashboard.jsx
+|   |-- home-stock-market-journal.jsx
+|   |-- InfoPopover.jsx
+|   |-- IpoTabs.jsx
+|   |-- LeadForm.jsx
+|   |-- market-index-strip.jsx
+|   |-- market-mover-content.jsx
+|   |-- market-mover-data-table.jsx
+|   |-- market-mover-filters.jsx
+|   |-- market-movers-client-page.jsx
+|   |-- market-movers-footer-visibility.jsx
+|   |-- market-movers-page.jsx
+|   |-- market-overview.jsx
+|   |-- market-scan-client-page.jsx
+|   |-- market-scan-page.jsx
+|   |-- market-today-index-chart.jsx
+|   |-- market-today-tabs.jsx
+|   |-- mini-return-chart.jsx
+|   |-- mobile-bottom-nav.jsx
+|   |-- nav-menu-closer.jsx
+|   |-- option-strategies-explorer.jsx
+|   |-- page-header.jsx
+|   |-- Pagination.jsx
+|   |-- route-content.jsx
+|   |-- route-progress-bar.jsx
+|   |-- StockPerformanceChart.jsx
+|   |-- tab-nav.jsx
+|   |-- UserProfile.jsx
+|   |-- UserWatchlist.jsx
+|   |-- watchlist-button.jsx
+|   \-- watchlist-sidebar.jsx
+|-- lib/
+|   |-- api/
+|   |   \-- request-manager.mjs
+|   |-- auth/
+|   |   \-- server-session.js
+|   |-- page-data/
+|   |   |-- home-weekly-outlook.js
+|   |   \-- market-today.js
+|   |-- services/
+|   |   |-- clients/
+|   |   |   |-- accord-client.js
+|   |   |   |-- api-timeout.js
+|   |   |   |-- auth-origin-client.js
+|   |   |   |-- cmots-client.js
+|   |   |   |-- ep-origin-client.js
+|   |   |   |-- equitypandit-client.js
+|   |   |   \-- wordpress-client.js
+|   |   |-- auth-service.js
+|   |   |-- derivatives.js
+|   |   |-- fii-dii.js
+|   |   |-- header-search-actions.js
+|   |   |-- header-ticker.js
+|   |   |-- indices.js
+|   |   |-- ipo.js
+|   |   |-- news.js
+|   |   |-- partners.js
+|   |   |-- predictions.js
+|   |   |-- screeners.js
+|   |   \-- stocks.js
+|   |-- store/
+|   |   |-- auth-slice.js
+|   |   \-- store.js
+|   |-- utils/
+|   |   \-- market-format.js
+|   |-- access.js
+|   |-- firebase-topics.js
+|   |-- firebase.js
+|   |-- market-mover-content.js
+|   |-- market-movers.js
+|   |-- market-scan-content.js
+|   |-- market-scan-pages.js
+|   |-- page-data.js
+|   |-- routes.js
+|   |-- seo-env.js
+|   |-- seo-keywords.js
+|   |-- server-api-config.js
+|   |-- stock-exchange.js
+|   |-- use-fast-initial-data.js
+|   \-- weekly-outlook.js
+|-- pages/
+|   \-- _document.jsx
+|-- public/
+|   |-- images/
+|   |   |-- ask-the-analyst/
+|   |   |   \-- ask1.png
+|   |   |-- brand/
+|   |   |   |-- apple-touch-icon.png
+|   |   |   |-- ep-logo.png
+|   |   |   |-- favicon-192x192.png
+|   |   |   |-- favicon-32x32.png
+|   |   |   |-- logo-black.png
+|   |   |   |-- logo-white.png
+|   |   |   \-- og-image.png
+|   |   |-- home/
+|   |   |   |-- services/
+|   |   |   |   |-- service-1.png
+|   |   |   |   |-- service-2.png
+|   |   |   |   \-- service-3.png
+|   |   |   |-- april-1.png
+|   |   |   |-- dfdfs.jpg
+|   |   |   |-- EP.svg
+|   |   |   |-- jan-1.png
+|   |   |   |-- july-1.png
+|   |   |   |-- june-1.png
+|   |   |   |-- march-1.png
+|   |   |   |-- market_calender_image.png
+|   |   |   |-- oct-1.png
+|   |   |   |-- t1.svg
+|   |   |   |-- t10.svg
+|   |   |   |-- t2.svg
+|   |   |   |-- t3.svg
+|   |   |   |-- t4.svg
+|   |   |   |-- t5.svg
+|   |   |   |-- t6.svg
+|   |   |   |-- t7.svg
+|   |   |   |-- t8.svg
+|   |   |   \-- t9.svg
+|   |   |-- markets/
+|   |   |   |-- gift-nifty/
+|   |   |   |   |-- gift-nifty-og.png
+|   |   |   |   |-- gift-nifty.png
+|   |   |   |   \-- gift-nifty.webp
+|   |   |   \-- sgx-nifty/
+|   |   |       |-- sgx-nifty-og.png
+|   |   |       |-- sgx-nifty-thumbnail.png
+|   |   |       \-- sgx-nifty.png
+|   |   |-- partners/
+|   |   |   \-- dhan.png
+|   |   |-- sidebar/
+|   |   |   |-- Business.svg
+|   |   |   |-- DII.svg
+|   |   |   |-- Economy.svg
+|   |   |   |-- GIFT.svg
+|   |   |   |-- idt-favicon.png
+|   |   |   |-- India.svg
+|   |   |   |-- Nifty.svg
+|   |   |   |-- Sensex.svg
+|   |   |   |-- SGX.svg
+|   |   |   |-- Startup.svg
+|   |   |   |-- Tech.svg
+|   |   |   |-- Today.svg
+|   |   |   \-- World.svg
+|   |   |-- stockfact/
+|   |   |   |-- stockfact1.png
+|   |   |   \-- stockfact2.png
+|   |   \-- EquityPandit.svg
+|   |-- ismj/
+|   |   |-- april-2026.pdf
+|   |   |-- jan-2026.pdf
+|   |   |-- july-2026.pdf
+|   |   |-- june-2026.pdf
+|   |   |-- march2026.pdf
+|   |   \-- october-2026.pdf
+|   |-- favicon.ico
+|   |-- firebase-messaging-sw.js
+|   \-- loaderio-043c611aeee10c973604b1dd695f2702.txt
+|-- tests/
+|   \-- request-manager.test.mjs
+|-- .env
+|-- .env.example
+|-- .gitignore
+|-- .htaccess
+|-- API-PERFORMANCE.md
+|-- INSPECTION-CHECKLIST.md
+|-- next.config.js
+|-- package-lock.json
+|-- package.json
+|-- PROJECT-SOP.md
+|-- ROUTE-ACCESS-STRUCTURE.md
+\-- SEO-WORKFLOW.md

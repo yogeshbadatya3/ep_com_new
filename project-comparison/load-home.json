@@ -1,0 +1,34 @@
+{
+  "route": "/",
+  "users": 300,
+  "seconds": 60,
+  "timeoutMs": 30000,
+  "delayMs": 100,
+  "peak": 300,
+  "started": 2222,
+  "completedInWindow": 1922,
+  "okInWindow": 1922,
+  "pagesWithNews": 348,
+  "successfulRps": 32.03,
+  "drainMs": 6410.97,
+  "totals": {
+    "ok": 2222
+  },
+  "failed": 0,
+  "requestsPerUser": {
+    "min": 5,
+    "max": 9
+  },
+  "successfulLatencyMs": {
+    "mean": 8654.41,
+    "median": 7294.16,
+    "p95": 13249.46,
+    "p99": 13831.72,
+    "max": 14152.66
+  },
+  "mockProviderCalls": 2948,
+  "serverConsoleErrors": 0,
+  "peakProcessMiB": 763,
+  "scenario": "Local production build, single server and load worker on same machine. Closed loop GET, no pause on success. One warm-up excluded. End-to-end HTTP, no browser assets or JS. Synthetic fetch responses.",
+  "fixtures": "Small IPO and news fixtures, other feeds empty"
+}

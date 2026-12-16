@@ -1,0 +1,382 @@
+import Link from "next/link";
+import nextDynamic from "next/dynamic";
+import { BootstrapPageShellFluid } from "../../../components/bootstrap-page-shell-fluid";
+import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { getBreadcrumbs } from "../../../lib/page-data";
+import { siteUrl } from "../../../lib/routes";
+import { formatMarketDate } from "../../../lib/utils/market-format";
+import { getMarketTodayData } from "../../../lib/page-data/market-today";
+import { createRouteMetadata } from "../../route-metadata";
+import {
+  MarketOverview,
+  MarketRefreshButton,
+  MarketRefreshProvider,
+} from "../../../components/market-overview";
+import InfoPopover from "../../../components/InfoPopover";
+import {
+  WatchlistLayout,
+  WatchlistPhoneButton,
+  WatchlistPopupButton,
+} from "../../../components/watchlist-sidebar";
+
+const MarketTodayMoversTable = nextDynamic(() =>
+  import("./MarketTodayMoversTable").then((mod) => mod.MarketTodayMoversTable),
+);
+const MarketScanTables = nextDynamic(() =>
+  import("./MarketScanTables").then((mod) => mod.MarketScanTables),
+);
+
+export const metadata = createRouteMetadata("/market-today");
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+export const revalidate = 0;
+
+const breadcrumbs = getBreadcrumbs("/market-today");
+const pageUrl = `${siteUrl}/market-today`;
+const pageTitle = "Stock Market Today: Nifty, Sensex, Gainers & Market Breadth";
+const pageDescription =
+  "Track Indian stock market today with Nifty, Sensex, Bank Nifty, market breadth, top gainers, losers, 52-week highs/lows and world market cues.";
+
+export default async function MarketTodayPage() {
+  const market = await getMarketTodayData();
+  const updatedAt = market.updatedAt || new Date().toISOString();
+  const updatedAtLabel = formatMarketDate(updatedAt);
+  const totalRecords = countMarketRows(market);
+  const structuredData = getStructuredData(market, totalRecords);
+
+  return (
+    <main className="route-main bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+      <BootstrapPageShellFluid>
+        <MarketRefreshProvider>
+          <WatchlistLayout offsetSelectors={[".site-header"]}>
+          <div className="row g-4 align-items-start seo-layout">
+            <div className="col-xl-12">
+              <div className="d-flex align-items-start justify-content-between gap-2">
+                <div className="overflow-hidden" style={{ minWidth: 0 }}>
+                  <Breadcrumbs breadcrumbs={breadcrumbs} />
+                </div>
+                <WatchlistPhoneButton />
+              </div>
+
+              <div className="d-flex">
+                <WatchlistPopupButton />
+              </div>
+
+              <div className="d-flex align-items-center gap-2">
+                <h1 className="fs-3 fw-bold lh-sm text-body-emphasis mb-0">
+                  Market Today
+                </h1>
+                <InfoPopover
+                  description={`Live Indian market snapshot with indices, breadth, movers, highs, lows and global cues.`}
+                />
+              </div>
+              <div className="">
+                <p className="small text-secondary mb-0 d-inline-flex align-items-center gap-2">
+                  <small>
+                    Last Updated:{" "}
+                    <span>
+                      {updatedAtLabel === "--" ? "Just now" : updatedAtLabel}
+                    </span>
+                  </small>
+                  <MarketRefreshButton />
+                </p>
+              </div>
+              <MarketOverview
+                aside={<SectorBreadth rows={market.breadth.nseRows} />}
+              />
+            </div>
+
+            <div className="">
+              <MarketTodayMoversTable
+                gainers={market.movers.gainers}
+                losers={market.movers.losers}
+                weekHigh={market.ranges.weekHigh}
+                weekLow={market.ranges.weekLow}
+                mostActive={market.movers.mostActive}
+                worldRows={market.world}
+              >
+                <MarketScanTables />
+              </MarketTodayMoversTable>
+              <section className="border rounded-3 bg-body p-3 p-md-4 mb-4">
+                <h2 className="h5 fw-bold mb-2 text-body-emphasis">
+                  How to Read Market Today
+                </h2>
+                <p className="text-secondary mb-3">
+                  Start with Nifty, Sensex and Bank Nifty to understand the
+                  broad market direction, then compare market breadth with top
+                  gainers, losers, 52-week highs and 52-week lows for
+                  stock-level action.
+                </p>
+                <div className="d-flex flex-wrap gap-2">
+                  <Link
+                    className="btn btn-sm btn-outline-primary"
+                    href="/fii-dii-data"
+                  >
+                    FII DII Data
+                  </Link>
+                  <Link
+                    className="btn btn-sm btn-outline-primary"
+                    href="/screener/top-gainers"
+                  >
+                    Top Gainers
+                  </Link>
+                  <Link
+                    className="btn btn-sm btn-outline-primary"
+                    href="/screener/top-losers"
+                  >
+                    Top Losers
+                  </Link>
+                  <Link
+                    className="btn btn-sm btn-outline-primary"
+                    href="/news/markets"
+                  >
+                    Market News
+                  </Link>
+                </div>
+              </section>
+            </div>
+          </div>
+          </WatchlistLayout>
+        </MarketRefreshProvider>
+      </BootstrapPageShellFluid>
+    </main>
+  );
+}
+
+function SectorBreadth({ rows }) {
+  const sectors = (rows || [])
+    .filter((row) =>
+      /nifty\s+(it|pharma|auto|fmcg|realty|metal)/i.test(row.name),
+    )
+    .slice(0, 6);
+
+  return (
+    <div className="mt-3" aria-label="Sector advance decline ratio">
+      <h2 className="h5 fw-bold mb-1 mb-0 text-nowrap">
+        <Link
+          href="/news"
+          className="text-decoration-none text-body-emphasis title-link"
+        >
+          Advance decline ratio
+          <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
+        </Link>
+      </h2>
+
+      <section className="mt-2">
+        {sectors.map((sector) => {
+          const total = sector.advances + sector.declines;
+          const advancingWidth =
+            total > 0 ? (sector.advances / total) * 100 : 0;
+          return (
+            <div
+              className="d-flex align-items-center gap-2 py-2"
+              key={sector.name}
+            >
+              <span
+                className="small text-body flex-shrink-0"
+                style={{ width: "36%" }}
+              >
+                {sector.name}
+              </span>
+              <span
+                className="small text-success text-end"
+                style={{ width: "8%" }}
+              >
+                {sector.advances}
+              </span>
+              <div
+                className="d-flex overflow-hidden rounded-pill flex-grow-1"
+                style={{ height: 6 }}
+                role="img"
+                aria-label={`${sector.name}: ${sector.advances} advances, ${sector.declines} declines`}
+              >
+                <span
+                  className="bg-success"
+                  style={{ width: `${advancingWidth}%` }}
+                />
+                <span className="bg-danger flex-grow-1" />
+              </div>
+              <span className="small text-danger" style={{ width: "8%" }}>
+                {sector.declines}
+              </span>
+            </div>
+          );
+        })}
+        {!sectors.length && (
+          <p className="small text-secondary mb-0 p-2">
+            Sector breadth is currently unavailable.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function countMarketRows(market) {
+  return [
+    market.majorIndices,
+    market.breadth.nseRows,
+    market.breadth.bseRows,
+    market.movers.gainers,
+    market.movers.losers,
+    market.movers.mostActive,
+    market.ranges.weekHigh,
+    market.ranges.weekLow,
+    market.ranges.allHigh,
+    market.ranges.allLow,
+    market.demand.buyers,
+    market.demand.sellers,
+    market.performance.outperformers,
+    market.performance.underperformers,
+    market.world,
+  ].reduce((total, rows) => total + rows.length, 0);
+}
+
+function getStructuredData(market, totalRecords) {
+  const modifiedAt = toIsoDate(market.updatedAt);
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${pageUrl}#webpage`,
+      name: pageTitle,
+      description: pageDescription,
+      url: pageUrl,
+      inLanguage: "en-IN",
+      dateModified: modifiedAt,
+      isPartOf: {
+        "@type": "WebSite",
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      breadcrumb: {
+        "@id": `${pageUrl}#breadcrumb`,
+      },
+      mainEntity: {
+        "@id": `${pageUrl}#dataset`,
+      },
+      about: [
+        { "@type": "Thing", name: "Indian stock market" },
+        { "@type": "Thing", name: "Nifty 50" },
+        { "@type": "Thing", name: "Sensex" },
+        { "@type": "Thing", name: "Market breadth" },
+        { "@type": "Thing", name: "Top gainers and losers" },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: siteUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Market Today",
+          item: pageUrl,
+        },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "@id": `${pageUrl}#dataset`,
+      name: "Indian Stock Market Today Data",
+      description:
+        "Indian stock market snapshot covering headline indices, market breadth, top movers, high-low stocks and global market cues.",
+      url: pageUrl,
+      creator: {
+        "@type": "Organization",
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      dateModified: modifiedAt,
+      temporalCoverage: modifiedAt.slice(0, 10),
+      spatialCoverage: {
+        "@type": "Country",
+        name: "India",
+      },
+      keywords: [
+        "stock market today",
+        "nifty today",
+        "sensex today",
+        "market breadth",
+        "top gainers",
+        "top losers",
+      ],
+      variableMeasured: [
+        "Index level",
+        "Price change",
+        "Market breadth",
+        "Top gainers",
+        "Top losers",
+        "52 week high low",
+      ],
+      distribution: {
+        "@type": "DataDownload",
+        encodingFormat: "text/html",
+        contentUrl: pageUrl,
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "@id": `${pageUrl}#headline-indices`,
+      name: "Headline Indian Market Indices",
+      numberOfItems: market.majorIndices.length,
+      itemListElement: market.majorIndices.map((index, position) => ({
+        "@type": "ListItem",
+        position: position + 1,
+        item: {
+          "@type": "Observation",
+          name: `${index.displayName || index.name} index snapshot`,
+          observationDate: toIsoDate(index.updatedAt || market.updatedAt),
+          measuredValue: {
+            "@type": "PropertyValue",
+            name: "Last price",
+            value: cleanNumber(index.last),
+          },
+          additionalProperty: [
+            {
+              "@type": "PropertyValue",
+              name: "Price change",
+              value: cleanNumber(index.change),
+            },
+            {
+              "@type": "PropertyValue",
+              name: "Percentage change",
+              value: cleanNumber(index.percent),
+            },
+          ],
+        },
+      })),
+    },
+  ];
+}
+
+function cleanNumber(value) {
+  const numericValue = Number(value);
+  return Number.isFinite(numericValue) ? numericValue : undefined;
+}
+
+function toIsoDate(value) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.valueOf())) {
+    return new Date().toISOString();
+  }
+
+  return date.toISOString();
+}

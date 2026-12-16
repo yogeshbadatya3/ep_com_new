@@ -1,0 +1,33 @@
+{
+  "route": "/api/ipo/open",
+  "users": 300,
+  "seconds": 60,
+  "timeoutMs": 30000,
+  "delayMs": 500,
+  "peak": 300,
+  "started": 24976,
+  "completedInWindow": 24676,
+  "okInWindow": 24676,
+  "successfulRps": 411.27,
+  "drainMs": 693.32,
+  "totals": {
+    "ok": 24976
+  },
+  "failed": 0,
+  "requestsPerUser": {
+    "min": 83,
+    "max": 84
+  },
+  "successfulLatencyMs": {
+    "mean": 723.73,
+    "median": 607.37,
+    "p95": 1418.83,
+    "p99": 2035.68,
+    "max": 2856.35
+  },
+  "mockProviderCalls": 91,
+  "serverConsoleErrors": 0,
+  "peakProcessMiB": 404,
+  "scenario": "Local production build, single server and load worker on same machine. Closed loop GET, no pause on success. One warm-up excluded. End-to-end HTTP, no browser assets or JS. Synthetic fetch responses.",
+  "fixtures": "9 IPO rows"
+}

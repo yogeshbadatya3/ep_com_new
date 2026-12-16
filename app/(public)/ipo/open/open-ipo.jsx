@@ -1,0 +1,76 @@
+import {
+  formatIpoPriceBand,
+  NOT_ANNOUNCED,
+  getIpoSlug,
+  getIpoCompanyName,
+} from "../../../../lib/services/ipo";
+import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
+import IpoTable from "../IpoTable";
+import { CommonSidebar } from "../../../../components/common/common-sidebar";
+import { getBreadcrumbs } from "../../../../lib/page-data";
+import { Breadcrumbs } from "../../../../components/breadcrumbs";
+import InfoPopover from "../../../../components/InfoPopover";
+import { LatestIpoNews } from "../latest-ipo-news";
+import DhanIpoActions from "../DhanIpoActions";
+
+const pageBreadcrumbs = getBreadcrumbs("/ipo/open");
+
+export function OpenIpos({
+  initialRows = [],
+  initialNews,
+  loadIpoNews,
+  pagination,
+  description,
+}) {
+  const ipoData = initialRows.map((item) => {
+    const companyName = getIpoCompanyName(item);
+
+    return {
+      id: item.CO_CODE,
+      companyName,
+      slug: companyName ? getIpoSlug(companyName) : null,
+      issueType: item.ISSUETYPE || item.IssueType || NOT_ANNOUNCED,
+      issueSize: item.IssueSize || NOT_ANNOUNCED,
+      minOfferPrice: item.ISSUEPRICE,
+      lotSize: item.MinQty ?? item.MINQTY ?? item.MIN_APPLN ?? item.MULTIPLES,
+      openDate: item.OPENDATE || NOT_ANNOUNCED,
+      closeDate: item.CLOSDATE || NOT_ANNOUNCED,
+      offerPrice: formatIpoPriceBand(
+        item.ISSUEPRICE,
+        item.ISSUEPRI2 ?? item.ISSUEPRICE,
+      ),
+    };
+  });
+
+  return (
+    <BootstrapPageShell>
+      <div className="row g-4 align-items-start seo-layout">
+        <div className="col-12 col-xl-9">
+          {/* <Breadcrumbs breadcrumbs={pageBreadcrumbs} /> */}
+          <div className="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3 mb-xl-0">
+            <div className="min-w-0">
+              <Breadcrumbs breadcrumbs={pageBreadcrumbs} />
+            </div>
+            <div className="flex-shrink-0">
+              <DhanIpoActions />
+            </div>
+          </div>
+          <div className="d-flex align-items-center gap-2 mb-3">
+            <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
+              Open IPOs
+            </h1>
+            <InfoPopover description={description} />
+          </div>
+
+          <div>
+            <IpoTable data={ipoData} type="open" pagination={pagination} />
+          </div>
+          <LatestIpoNews initialNews={initialNews} loadNews={loadIpoNews} />
+        </div>
+        <div className="col-12 col-xl-3 sticky-top top-0">
+            <CommonSidebar ariaLabel="IPO related market links" excludeGroups={["Index Composition", "News", "Download Historical Data", "Screener"]} titleOverrides={{ "Market Today": "Investor Tools" }} showPortfolioPromo />
+        </div>
+      </div>
+    </BootstrapPageShell>
+  );
+}

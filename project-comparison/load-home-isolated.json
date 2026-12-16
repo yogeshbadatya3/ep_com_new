@@ -1,0 +1,40 @@
+{
+  "route": "/",
+  "users": 300,
+  "seconds": 60,
+  "timeoutMs": 30000,
+  "delayMs": 100,
+  "peak": 300,
+  "started": 2369,
+  "completedInWindow": 2069,
+  "okInWindow": 2069,
+  "pagesWithNews": 2369,
+  "successfulRps": 34.48,
+  "drainMs": 3484.33,
+  "totals": {
+    "ok": 2369
+  },
+  "failed": 0,
+  "requestsPerUser": {
+    "min": 7,
+    "max": 8
+  },
+  "successfulLatencyMs": {
+    "mean": 7941.09,
+    "median": 8120.8,
+    "p95": 9415.53,
+    "p99": 9666.83,
+    "max": 12893.92
+  },
+  "isolatedWordPress": {
+    "posts": 42,
+    "categories": 15,
+    "finished": 58,
+    "aborted": 0
+  },
+  "mockProviderCalls": 473,
+  "serverConsoleErrors": 0,
+  "peakProcessMiB": 806,
+  "scenario": "Local production build, single server and load worker on same machine. Closed loop GET, no pause on success. One warm-up excluded. End-to-end HTTP, no browser assets or JS. Synthetic fetch responses.",
+  "fixtures": "Small IPO and news fixtures, other feeds empty"
+}
