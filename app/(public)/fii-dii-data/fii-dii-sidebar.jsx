@@ -206,7 +206,8 @@ function IntradayTradersCard() {
             "Research history",
           ].map((item) => (
             <span
-              className="badge rounded-pill bg-white bg-opacity-25 fw-normal"
+              className="badge rounded-pill text-white fw-normal"
+              style={{ backgroundColor: "rgba(255, 255, 255, 0.25)" }}
               key={item}
             >
               {item}
