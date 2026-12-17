@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getDhanScrip } from "../lib/services/partners";
 
 function getHistoricalDhanUrl(redirectLink) {
@@ -151,10 +152,10 @@ export default async function DhanActions({ isin, variant = "stock" }) {
 
 function DhanLogo() {
   return (
-    <img
+    <Image
       src="/images/partners/dhan.png"
-      width="52"
-      height="14"
+      width={52}
+      height={15}
       alt="Dhan Logo"
       className="img-fluid"
       loading="lazy"

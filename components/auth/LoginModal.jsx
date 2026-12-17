@@ -214,7 +214,7 @@ const GoogleButtonContainer = memo(
   () => true,
 );
 
-export function LoginModal() {
+export function LoginModal({ GoogleAuth }) {
   const dispatch = useDispatch();
   const { isLoginDone, user: currentUser } = useSelector(selectAuth);
   const pathname = usePathname();
@@ -646,7 +646,7 @@ export function LoginModal() {
   }
 
   if (!isModalOpen) {
-    return null;
+    return <GoogleAuth />;
   }
 
   const changeMobile = () => {
@@ -712,7 +712,7 @@ export function LoginModal() {
     </p>
   );
 
-  return (
+  const modal = (
     <div
       className="modal fade show d-block position-fixed top-0 start-0 w-100 h-100 overflow-y-auto bg-dark bg-opacity-50"
       style={{
@@ -1284,4 +1284,5 @@ export function LoginModal() {
       </div>
     </div>
   );
+  return <GoogleAuth>{modal}</GoogleAuth>;
 }

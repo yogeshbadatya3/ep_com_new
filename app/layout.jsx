@@ -22,11 +22,9 @@ import { marketScanTabs } from "../lib/market-scan-pages";
 import { getRobots } from "../lib/seo-env";
 import { defaultSeoKeywords } from "../lib/seo-keywords";
 import { TrackingScripts } from "./tracking-scripts";
-import "@fortawesome/fontawesome-free/css/fontawesome.min.css";
-import "@fortawesome/fontawesome-free/css/solid.min.css";
-import "@fortawesome/fontawesome-free/css/regular.min.css";
+import "./scss/icons.scss";
 import "./globals.css";
-// custom.scss already includes the full Bootstrap stylesheet.
+// Keep Bootstrap last so existing overrides retain their precedence.
 import "./css/bootstrap-custom.min.css";
 import { BootstrapPageShell } from "../components/bootstrap-page-shell";
 import {

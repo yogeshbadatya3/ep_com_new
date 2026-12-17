@@ -73,10 +73,10 @@ async function getStockCoreData(coCode) {
   );
   // Technical scan and market prediction are the slowest calls; their
   // sections fetch them in the browser so they do not delay this HTML.
-  const [{ quote, bseQuote }, ratings, ratios] = await Promise.all([
+  const ratiosPromise = settle(getKeyFinancialRatios(coCode, "S"), []).then(buildRatioRows);
+  const [{ quote, bseQuote }, ratings] = await Promise.all([
     quotesPromise,
     settle(getStockRatings(coCode), []),
-    settle(getKeyFinancialRatios(coCode, "S"), []),
   ]);
 
   return {
@@ -84,7 +84,7 @@ async function getStockCoreData(coCode) {
     bseQuote,
     ratings,
     historyPromise,
-    ratios,
+    ratiosPromise,
   };
 }
 
@@ -256,8 +256,9 @@ export default async function SharePriceDetailPage({ params }) {
   const changePercent = getNumber(quote, ["change", "Change"]);
   const isPositive = (priceDiff ?? changePercent ?? 0) >= 0;
   const lastUpdated = getValue(quote, ["Upd_Time", "upd_Time", "date"]);
-  const ratios = buildRatioRows(coreData.ratios);
-  const faq = buildFaq({ companyName, price, ratios, quote, lastUpdated });
+  const faqPromise = coreData.ratiosPromise.then((ratios) =>
+    buildFaq({ companyName, price, ratios, quote, lastUpdated }),
+  );
   const breadcrumbs = buildSharePriceBreadcrumbs(slug, symbol);
   const companyUrl = `${siteUrl}/share-price/${slug}`;
   const ratings = normalizeRatings(coreData.ratings);
@@ -312,18 +313,6 @@ export default async function SharePriceDetailPage({ params }) {
         },
       ],
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faq.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: item.answer,
-        },
-      })),
-    },
   ];
 
   return (
@@ -348,14 +337,18 @@ export default async function SharePriceDetailPage({ params }) {
               style={{ minWidth: 0 }}
             >
               <div className="overflow-hidden" style={{ minWidth: 0 }}>
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
+                <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
               </div>
               {/* Phones: watchlist button in the breadcrumb row */}
               <WatchlistPhoneButton />
             </div>
-            <div className="flex-shrink-0 col-12 col-md-auto">
-              <DhanActions isin={isin || ""} />
-            </div>
+            {isin ? (
+              <div className="flex-shrink-0 col-12 col-md-auto" style={{ minHeight: 41 }}>
+                <Suspense fallback={null}>
+                  <DhanActions isin={isin} />
+                </Suspense>
+              </div>
+            ) : null}
           </div>
 
           {/* Tablet and up: tab on the left edge of the screen, just above
@@ -413,7 +406,9 @@ export default async function SharePriceDetailPage({ params }) {
             <section id="chart" className="mt-3 mt-lg-4">
               <div className="row gy-3 gx-3">
                 <div className="col-lg-4 d-flex">
-                  <KeyRatiosCard ratios={ratios} symbol={symbol} />
+                  <Suspense fallback={<KeyRatiosCard ratios={buildRatioRows([])} loading />}>
+                    <StockRatios ratiosPromise={coreData.ratiosPromise} />
+                  </Suspense>
                 </div>
                 <div className="col-lg-8 d-flex">
                   <div className="border rounded-3 bg-body p-2 p-md-3 h-100 w-100">
@@ -457,7 +452,9 @@ export default async function SharePriceDetailPage({ params }) {
             <DeferredRelatedStocks stocksPromise={relatedStocks} sector={sector} />
           </Suspense>
 
-          <SharePriceFaq id="faqs" faqs={faq} />
+          <Suspense fallback={<div id="faqs" aria-busy="true" />}>
+            <StockFaq faqPromise={faqPromise} />
+          </Suspense>
 
           {/* <aside className="col-xl-3">
             <CommonSidebar ariaLabel={`${companyName} related market links`} />
@@ -465,6 +462,29 @@ export default async function SharePriceDetailPage({ params }) {
         </WatchlistLayout>
       </BootstrapPageShellFluid>
     </main>
+  );
+}
+
+async function StockFaq({ faqPromise }) {
+  const faq = await faqPromise;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
+      />
+      <SharePriceFaq id="faqs" faqs={faq} />
+    </>
   );
 }
 
@@ -652,7 +672,11 @@ function StockOverviewCard({
   );
 }
 
-function KeyRatiosCard({ ratios, symbol }) {
+async function StockRatios({ ratiosPromise }) {
+  return <KeyRatiosCard ratios={await ratiosPromise} />;
+}
+
+function KeyRatiosCard({ ratios, loading = false }) {
   return (
     <article className="border rounded-3 bg-body h-100 overflow-hidden d-flex flex-column">
       <div className="d-flex align-items-start justify-content-between gap-3 px-3 pt-3 pb-2 flex-shrink-0">
@@ -660,11 +684,8 @@ function KeyRatiosCard({ ratios, symbol }) {
           <h2 className="fs-6 fw-bold mb-1 text-body-emphasis">Key Ratios</h2>
           <p className="small text-secondary mb-0">Latest available values</p>
         </div>
-        {/* <span className="badge text-secondary border bg-body rounded-2 px-2 py-1">
-          {symbol || "Stock"}
-        </span> */}
       </div>
-      <div className="border-top flex-grow-1">
+      <div className="border-top flex-grow-1" aria-busy={loading}>
         <div className="row g-0 h-100 align-content-stretch">
           {ratios.map((row, index) => (
             <div className="col-6" key={row.label}>
@@ -680,7 +701,7 @@ function KeyRatiosCard({ ratios, symbol }) {
                   {row.displayLabel || row.label}
                 </small>
                 <strong className="fw-normal text-body-emphasis text-nowrap">
-                  {row.value}
+                  {loading ? <span className="skeleton d-block w-50">&nbsp;</span> : row.value}
                 </strong>
               </div>
             </div>

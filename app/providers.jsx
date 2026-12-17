@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { Provider as ReduxProvider, useDispatch } from "react-redux";
@@ -41,17 +41,41 @@ function SessionRestorer() {
   return null;
 }
 
+// The Google SDK inserts its own script on mount. Keep it off the initial
+// stock page download, but start immediately if someone opens sign-in.
+function GoogleAuth({ children }) {
+  const pathname = usePathname();
+  const [ready, setReady] = useState(() => !pathname?.startsWith("/share-price/"));
+  const modalOpen = Boolean(children);
+
+  useEffect(() => {
+    if (ready) return;
+    const start = () => setReady(true);
+    if (modalOpen || document.readyState === "complete") {
+      start();
+      return;
+    }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
+  }, [ready, modalOpen]);
+
+  if (!ready && !modalOpen) return null;
+  return (
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      {children}
+      <GoogleSignInPrompt />
+    </GoogleOAuthProvider>
+  );
+}
+
 export function Providers({ children }) {
   return (
     <ReduxProvider store={store}>
-      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-        <SessionRestorer />
-        {/* <RefreshOnNavigation /> */}
-        {children}
-        <LoginModal />
-        <GoogleSignInPrompt />
-        <AuthToast />
-      </GoogleOAuthProvider>
+      <SessionRestorer />
+      {/* <RefreshOnNavigation /> */}
+      {children}
+      <LoginModal GoogleAuth={GoogleAuth} />
+      <AuthToast />
     </ReduxProvider>
   );
 }

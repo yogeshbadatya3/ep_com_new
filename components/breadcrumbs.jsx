@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export function Breadcrumbs({ breadcrumbs, light = false, className = "" }) {
+export function Breadcrumbs({ breadcrumbs, light = false, className = "", prefetch }) {
   if (!breadcrumbs?.length) {
     return null;
   }
@@ -43,6 +43,7 @@ export function Breadcrumbs({ breadcrumbs, light = false, className = "" }) {
                 </>
               ) : (
                 <Link
+                  prefetch={prefetch}
                   className={`d-inline-block py-1${light ? " text-white-50" : ""}`}
                   href={crumb.href}
                 >

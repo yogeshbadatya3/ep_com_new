@@ -1,3 +1,6 @@
+@import "@fortawesome/fontawesome-free/css/solid.min.css";
+@import "@fortawesome/fontawesome-free/css/regular.min.css";
+
 /* Homepage subsets from Font Awesome Free 7.3.1, licensed in
    public/fonts/ep-icons/OFL.txt. Keep the full fonts as glyph fallbacks. */
 @font-face {
@@ -632,6 +635,21 @@ h1 {
     rgba(255, 255, 255, 0.06) 100%
   );
   background-size: 220% 100%;
+}
+
+/* The stock loading screen has many placeholders. Fade them together
+   without repainting every gradient on each frame. */
+.share-price-detail-page .skeleton {
+  animation: stock-placeholder 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes stock-placeholder {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-price-detail-page .skeleton { animation: none; }
 }
 
 .skeleton-title {

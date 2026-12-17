@@ -1,0 +1,48 @@
+/*!
+ * Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com
+ * License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)
+ * Copyright 2026 Fonticons, Inc.
+ */
+@use "sass:map";
+@use "sass:string";
+@use "@fortawesome/fontawesome-free/scss/variables" as fa;
+@use "@fortawesome/fontawesome-free/scss/core";
+@use "@fortawesome/fontawesome-free/scss/sizing";
+@use "@fortawesome/fontawesome-free/scss/widths";
+@use "@fortawesome/fontawesome-free/scss/animated";
+
+// Include only the icon selectors used in the site. Keep the library's glyph
+// values and aliases so both the small EP fonts and full fonts work.
+$site-icons: (
+  "angles-down", "angles-up", "arrow-down-long", "arrow-down-wide-short",
+  "arrow-right", "arrow-right-from-bracket", "arrow-trend-down", "arrow-trend-up",
+  "arrow-up-from-bracket", "arrow-up-right-from-square", "arrows-rotate", "bars",
+  "bell", "bolt", "bookmark", "briefcase",
+  "building-columns", "bullseye", "calendar", "calendar-days",
+  "caret-down", "caret-up", "chart-bar", "chart-column",
+  "chart-line", "chart-simple", "check", "chevron-down",
+  "chevron-left", "chevron-right", "chevron-up", "circle",
+  "circle-arrow-down", "circle-arrow-up", "circle-check", "circle-info",
+  "clock", "clock-rotate-left", "coins", "download",
+  "droplet", "earth-asia", "envelope", "envelope-circle-check",
+  "file-pdf", "filter", "flag", "gem",
+  "gift", "grip-vertical", "heart", "image",
+  "indian-rupee-sign", "industry", "landmark", "layer-group",
+  "leaf", "list", "location-dot", "lock",
+  "magnifying-glass", "magnifying-glass-chart", "microchip", "mobile",
+  "mobile-screen-button", "mountain-sun", "newspaper", "pen-to-square",
+  "person-falling", "phone", "plus", "ranking-star",
+  "right-from-bracket", "right-left", "rocket", "sack-dollar",
+  "scale-balanced", "search", "seedling", "share-nodes",
+  "shield-alt", "shield-halved", "sliders", "sort",
+  "square", "square-check", "star", "tag",
+  "trash-can", "triangle-exclamation", "trophy", "turn-down",
+  "turn-up", "universal-access", "user", "water",
+  "xmark",
+);
+
+@each $name in $site-icons {
+  .fa-#{$name} {
+    #{fa.$icon-property}: string.quote(map.get(fa.$icons, $name));
+  }
+}
