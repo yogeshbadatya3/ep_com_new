@@ -8,6 +8,7 @@ import {
 } from "../../../lib/services/derivatives";
 import GiftNiftyPageClient from "./gift-nifty-page-client";
 import { giftNiftyFaqItems } from "./gift-nifty-faqs";
+import { getMarketPredictions } from "../../../lib/services/predictions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -77,6 +78,9 @@ export default function GiftNiftyPage() {
   // Each quote can render independently. Only the prediction needs both.
   const quotePromise = getGiftNiftyQuote(0);
   const futurePromise = getNiftyFutureQuote(0);
+  const marketPredictionsPromise = getMarketPredictions(undefined, {
+    symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
+  }).catch(() => []);
   const predictionPromise = Promise.all([quotePromise, futurePromise]).then(
     ([gift, future]) =>
       gift && future
@@ -100,6 +104,7 @@ export default function GiftNiftyPage() {
         quotePromise={quotePromise}
         futurePromise={futurePromise}
         predictionPromise={predictionPromise}
+        marketPredictionsPromise={marketPredictionsPromise}
         description={description}
       />
     </>

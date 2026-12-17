@@ -4,7 +4,9 @@ import Link from "next/link";
 import { Suspense, use, useState } from "react";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
-import { CommonSidebar } from "../../../components/common/common-sidebar";
+import { TopIndexPerformers } from "../../../components/common/top-index-performers";
+import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
+import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
 import LeadForm from "../../../components/LeadForm";
@@ -19,6 +21,7 @@ export default function GiftNiftyPageClient({
   quotePromise,
   futurePromise,
   predictionPromise,
+  marketPredictionsPromise,
   description,
 }) {
   return (
@@ -103,15 +106,28 @@ export default function GiftNiftyPageClient({
           </div>
 
           <div className="col-xl-3">
-            <CommonSidebar
-              ariaLabel="GIFT Nifty related links"
-              prefetch={false}
-              deferIcons
-            />
+            <div className="d-grid gap-3">
+              <TopIndexPerformers />
+              <IntradayTradersCard />
+              <Suspense fallback={<MarketPredictionCardFallback />}>
+                <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
+              </Suspense>
+            </div>
           </div>
         </div>
       </BootstrapPageShell>
     </main>
+  );
+}
+
+function MarketPredictionCardFallback() {
+  return (
+    <section className="rounded-3 border bg-body p-3" aria-busy="true">
+      <h2 className="h6 fw-bold mb-0">Market Prediction</h2>
+      <p className="small text-secondary mb-0 mt-2" role="status">
+        Loading prediction…
+      </p>
+    </section>
   );
 }
 

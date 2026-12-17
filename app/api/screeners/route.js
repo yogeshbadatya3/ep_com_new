@@ -51,6 +51,7 @@ async function getIndexTopPerformers(indexKey) {
     "nifty-50": (name) => /nifty\s*50/i.test(name),
     "nifty-bank": (name) => /nifty\s*bank|bank\s*nifty/i.test(name),
     "bse-sensex": (name) => /sensex/i.test(name),
+    "nifty-pharma": (name) => /nifty\s*pharma/i.test(name),
   };
   const matchesIndex = supportedIndices[indexKey];
 
@@ -75,9 +76,10 @@ async function getIndexTopPerformers(indexKey) {
       .filter((row) => Number.isFinite(row.percent))
       .sort((first, second) => second.percent - first.percent)
       .slice(0, 5)
-      .map(({ name, symbol, nseSymbol, bseCode, percent }) => ({
+      .map(({ name, symbol, nseSymbol, bseCode, price, percent }) => ({
         name,
         symbol: symbol || nseSymbol || bseCode || "",
+        price,
         percent,
       }));
 

@@ -1,0 +1,6 @@
+{
+  "/api/screeners/route": "app/api/screeners/route.js",
+  "/api/stocks/stock-chart/route": "app/api/stocks/stock-chart/route.js",
+  "/(public)/giftnifty/page": "app/(public)/giftnifty/page.js",
+  "/(public)/indices/[slug]/page": "app/(public)/indices/[slug]/page.js"
+}
