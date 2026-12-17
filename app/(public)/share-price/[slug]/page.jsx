@@ -61,7 +61,9 @@ async function getStockCoreData(coCode) {
         : await settle(getStockQuote(coCode, "bse"), null),
     }),
   );
-  const chartPromise = quotesPromise.then(({ quote, bseQuote }) =>
+  // Start five-year history once the exchange is known. Only the historical
+  // section needs it, so let the quote and the interactive chart render first.
+  const historyPromise = quotesPromise.then(({ quote, bseQuote }) =>
     settle(
       getPriceChartData(coCode, {
         exchange: getPrimaryExchange(quote, bseQuote),
@@ -71,10 +73,9 @@ async function getStockCoreData(coCode) {
   );
   // Technical scan and market prediction are the slowest calls; their
   // sections fetch them in the browser so they do not delay this HTML.
-  const [{ quote, bseQuote }, ratings, chart, ratios] = await Promise.all([
+  const [{ quote, bseQuote }, ratings, ratios] = await Promise.all([
     quotesPromise,
     settle(getStockRatings(coCode), []),
-    chartPromise,
     settle(getKeyFinancialRatios(coCode, "S"), []),
   ]);
 
@@ -82,7 +83,7 @@ async function getStockCoreData(coCode) {
     quote,
     bseQuote,
     ratings,
-    chart,
+    historyPromise,
     ratios,
   };
 }
@@ -227,8 +228,6 @@ export default async function SharePriceDetailPage({ params }) {
     : hasUsableQuote(coreData.bseQuote)
       ? coreData.bseQuote
       : coreData.quote || coreData.bseQuote;
-  // Already the BSE chart when BSE is the primary exchange
-  const chartSource = coreData.chart;
   const companyName =
     asDisplayText(getHistoricalDataCompanyName(company)) ||
     asDisplayText(getQuoteCompanyName(quote));
@@ -258,7 +257,6 @@ export default async function SharePriceDetailPage({ params }) {
   const isPositive = (priceDiff ?? changePercent ?? 0) >= 0;
   const lastUpdated = getValue(quote, ["Upd_Time", "upd_Time", "date"]);
   const ratios = buildRatioRows(coreData.ratios);
-  const priceHistory = buildPriceHistoryRows(chartSource);
   const faq = buildFaq({ companyName, price, ratios, quote, lastUpdated });
   const breadcrumbs = buildSharePriceBreadcrumbs(slug, symbol);
   const companyUrl = `${siteUrl}/share-price/${slug}`;
@@ -434,12 +432,18 @@ export default async function SharePriceDetailPage({ params }) {
             quote={quote}
             symbol={symbol}
           />
-          <PriceHistorySection
-            companyName={companyName}
-            rows={priceHistory}
-            slug={slug}
-            symbol={symbol}
-          />
+          <section id="historical-data" className="mt-3 mt-lg-4">
+            <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
+              {symbol || companyName} Historical Data
+            </h2>
+            <Suspense fallback={<HistoryPlaceholder />}>
+              <PriceHistorySection
+                historyPromise={coreData.historyPromise}
+                slug={slug}
+                symbol={symbol}
+              />
+            </Suspense>
+          </section>
           <DeferredSectionsClient
             key={coCode}
             coCode={coCode}
@@ -901,9 +905,25 @@ function StockAnalysisSection({
 
 
 
-function PriceHistorySection({ companyName, rows, slug, symbol }) {
+function HistoryPlaceholder() {
+  return (
+    <div className="row gy-3 gx-3" data-section-placeholder="true" aria-busy="true">
+      <div className="col-12 col-lg-6">
+        <div className="skeleton rounded-3" style={{ height: 530 }} />
+      </div>
+      <div className="col-12 col-lg-6">
+        <div className="skeleton rounded-3" style={{ height: 550 }} />
+      </div>
+    </div>
+  );
+}
+
+async function PriceHistorySection({ historyPromise, slug, symbol }) {
+  const rows = buildPriceHistoryRows(await historyPromise);
   const tableRows = rows.slice(0, 10).map((row) => ({
     ...row,
+    date: formatDate(row.dateValue),
+    shortDate: formatShortTileDate(row.dateValue),
     changeClass: `px-3 py-2 text-end text-nowrap ${getSignalClass(row.changePercent)}`,
     changeDisplay: formatSignedPercent(row.changePercent),
     highDisplay: formatNumber(row.highValue),
@@ -913,12 +933,9 @@ function PriceHistorySection({ companyName, rows, slug, symbol }) {
     volumeDisplay: formatNumber(row.volumeValue),
   }));
   const returnCards = buildHistoricalReturnCards(rows);
-  // The calculator is a client component and only reads these two fields;
-  // sending whole rows put ~500 KB of unused history into the page HTML.
-  const calculatorRows = rows.map(({ dateValue, priceValue }) => ({
-    dateValue,
-    price: priceValue,
-  }));
+  // The range slider runs oldest to newest. Keep the original date strings
+  // for local display and avoid sorting or copying five years of data on mount.
+  const calculatorRows = rows.map(({ dateValue, priceValue }) => [dateValue, priceValue]).reverse();
   const historyColumns = [
     {
       key: "date",
@@ -965,10 +982,6 @@ function PriceHistorySection({ companyName, rows, slug, symbol }) {
   ];
 
   return (
-    <section id="historical-data" className="mt-3 mt-lg-4">
-      <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
-        {symbol || companyName} Historical Data
-      </h2>
       <div className="row gy-3 gx-3">
         <div className="col-12 col-lg-6 d-flex">
           <div className="border rounded-3 bg-body h-100 overflow-hidden w-100">
@@ -1056,7 +1069,6 @@ function PriceHistorySection({ companyName, rows, slug, symbol }) {
           </div>
         </div>
       </div>
-    </section>
   );
 }
 
@@ -1448,8 +1460,7 @@ function buildPriceHistoryRows(rows) {
       return {
         id: `${dateValue}-${index}`,
         dateValue,
-        date: formatDate(dateValue),
-        shortDate: formatShortTileDate(dateValue),
+        timestamp: Date.parse(dateValue),
         priceValue,
         volumeValue,
         volumeCr: volumeValue / 10000000,
@@ -1459,7 +1470,7 @@ function buildPriceHistoryRows(rows) {
       };
     })
     .filter((row) => row.dateValue && Number.isFinite(row.priceValue))
-    .sort((a, b) => new Date(b.dateValue) - new Date(a.dateValue));
+    .sort((a, b) => b.timestamp - a.timestamp);
 
   return sortedRows.map((row, index) => {
     const previous = sortedRows[index + 1];
@@ -1475,10 +1486,7 @@ function buildPriceHistoryRows(rows) {
   });
 }
 
-function buildHistoricalReturnCards(rows) {
-  const sortedRows = (Array.isArray(rows) ? rows : [])
-    .filter((row) => row?.dateValue && Number.isFinite(Number(row.priceValue)))
-    .sort((a, b) => new Date(b.dateValue) - new Date(a.dateValue));
+function buildHistoricalReturnCards(sortedRows) {
   const latest = sortedRows[0];
   const periods = [
     ["1 Month", 1],
@@ -1497,7 +1505,7 @@ function buildHistoricalReturnCards(rows) {
     const targetDate = new Date(latest.dateValue);
     targetDate.setMonth(targetDate.getMonth() - months);
     const periodRow =
-      sortedRows.find((row) => new Date(row.dateValue) <= targetDate) ||
+      sortedRows.find((row) => row.timestamp <= targetDate.getTime()) ||
       sortedRows[sortedRows.length - 1];
     const startPrice = Number(periodRow?.priceValue);
     const latestPrice = Number(latest.priceValue);

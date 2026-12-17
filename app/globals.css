@@ -16,7 +16,7 @@
   src: url("../public/fonts/ep-icons/regular-400.woff2") format("woff2");
 }
 
-body:has(.dashboard-main) :is(.fa-solid, .fa-regular, .fas, .far) {
+body:has(.dashboard-main, .share-price-detail-page) :is(.fa-solid, .fa-regular, .fas, .far) {
   --fa-family: "EP Icons", var(--fa-family-classic);
 }
 
@@ -971,7 +971,7 @@ h1 {
 }
 
 /* Keep Inter's variable rupee glyph without fetching the entire Latin
-   Extended font for IPO prices. See public/fonts/ep-inr/OFL.txt. */
+   Extended font for prices. See public/fonts/ep-inr/OFL.txt. */
 @font-face {
   font-family: "EPINR";
   font-style: normal;
@@ -981,8 +981,13 @@ h1 {
   unicode-range: U+20B9;
 }
 
-.dashboard-main {
+.dashboard-main,
+.share-price-detail-page,
+body:has(.share-price-detail-page) .site-header {
   font-family: "EPINR", var(--font-inter), sans-serif;
+}
+
+.dashboard-main {
   min-height: 100vh;
   background: var(--background);
 }

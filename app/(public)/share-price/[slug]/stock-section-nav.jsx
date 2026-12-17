@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { UserRound } from "lucide-react";
 import { SECTION_REQUEST_EVENT } from "./stock-section-loader.mjs";
 
 const NAV_ITEMS = [
@@ -545,7 +546,7 @@ export default function StockSectionNav({
             href={`/ask-the-analyst`}
             className="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center gap-1 text-nowrap flex-shrink-0 ps-2 d-none d-md-block ms-auto"
           >
-            <i className="fa-solid fa-user-tie" aria-hidden="true" />
+            <UserRound size={15} aria-hidden="true" />
             <span>Ask The Analyst</span>
           </a>
         </div>

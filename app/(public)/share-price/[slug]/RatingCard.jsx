@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronsUpDown, ExternalLink } from "lucide-react";
 import { WatchlistButton } from "../../../../components/watchlist-button";
 import { hasUsableQuote } from "../../../../lib/stock-exchange";
 import { useStockExchange } from "./stock-exchange-context";
@@ -208,7 +209,7 @@ export function RatingHero({
                       title="Switch to BSE"
                       aria-label="Switch to BSE"
                     >
-                      <i className="fa-solid fa-sort fa-2xs" />
+                      <ChevronsUpDown size={12} aria-hidden="true" />
                     </button>
                   ) : null}
                   <span>
@@ -228,7 +229,7 @@ export function RatingHero({
                       title="Switch to NSE"
                       aria-label="Switch to NSE"
                     >
-                      <i className="fa-solid fa-sort fa-2xs" />
+                      <ChevronsUpDown size={12} aria-hidden="true" />
                     </button>
                   ) : null}
                   <span>
@@ -399,11 +400,14 @@ export function RatingHero({
                 <img
                   alt="EquityPandit Investment Advisor"
                   src="/images/brand/logo-white.png"
+                  width={1473}
+                  height={310}
                   style={{ height: 24, width: "auto" }}
                 />
 
-                <i
-                  className="fa-solid fa-arrow-up-right-from-square text-body-secondary"
+                <ExternalLink
+                  size={16}
+                  className="text-body-secondary"
                   aria-hidden="true"
                 />
               </strong>
