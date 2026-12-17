@@ -8,6 +8,9 @@ import { usePathname } from "next/navigation";
 export function LayoutLink({ prefetch, ...props }) {
   const pathname = usePathname();
   const skipPrefetch =
-    pathname === "/" || pathname === "/fii-dii-data" || pathname?.startsWith("/share-price/");
+    pathname === "/" ||
+    pathname === "/fii-dii-data" ||
+    pathname === "/market-today" ||
+    pathname?.startsWith("/share-price/");
   return <Link {...props} prefetch={skipPrefetch ? false : prefetch} />;
 }

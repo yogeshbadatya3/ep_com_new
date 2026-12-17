@@ -171,6 +171,7 @@ const baseColumns = [
     cellClassName: "py-2 px-3",
     render: (row) => (
       <Link
+        prefetch={false}
         className="d-flex flex-column text-decoration-none text-reset"
         href={`/share-price/${slugify(row.symbol)}`}
       >
@@ -249,6 +250,7 @@ const insightColumns = [
     cellClassName: "py-3 px-3 text-start text-nowrap",
     render: (row) => (
       <Link
+        prefetch={false}
         className="d-flex align-items-center gap-2 text-nowrap text-decoration-none screener-stock-link primary-hover text-start"
         href={`/share-price/${slugify(row.symbol)}`}
       >
@@ -566,6 +568,7 @@ export function MarketScanTables({ initialData = {} }) {
               <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 pb-1">
                 <h3 className="h5 fw-bold mb-0 text-body-emphasis">
                   <Link
+                    prefetch={false}
                     href={marketScanHref(activeTab.slug, duration)}
                     className="text-decoration-none text-body-emphasis title-link"
                   >

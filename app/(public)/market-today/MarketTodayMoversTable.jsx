@@ -211,17 +211,16 @@ function TabbedStockTable({
   rowsBySection,
   locked = false,
   tabVariant = "buttons",
-  loadingTabs = {},
-  onTabChange,
+  loading,
   id,
 }) {
   const [activeTab, setActiveTab] = useState(tabs[0].key);
   const [metricIndex, setMetricIndex] = useState(0);
   const activeSection = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
-  const selectTab = (tab) => {
-    setActiveTab(tab.key);
-    onTabChange?.(tab);
-  };
+  const selectTab = (tab) => setActiveTab(tab.key);
+  const isDefault = activeSection.key === tabs[0].key;
+  const tabRows = useMarketTab(isDefault ? null : activeSection.key);
+  const pending = isDefault ? loading : tabRows === undefined;
 
   // A tab with a matching `anchor` opens when the page loads at #anchor
   useEffect(() => {
@@ -250,7 +249,7 @@ function TabbedStockTable({
       cellClassName: `d-none d-md-table-cell ${column.cellClassName || ""}`,
     })),
   ];
-  const rows = (rowsBySection[activeSection.key] ?? []).map((row, index) => {
+  const rows = ((isDefault ? rowsBySection[activeSection.key] : tabRows) ?? []).map((row, index) => {
     const stock = normalizeMarketRow(row, activeSection.key);
 
     return {
@@ -334,114 +333,95 @@ function TabbedStockTable({
         data={rows}
         caption={activeSection.caption}
         emptyTitle={
-          loadingTabs[activeSection.key]
+          pending
             ? "Loading market data…"
             : "Market data is temporarily unavailable"
         }
-        emptyMessage="Please try again shortly."
+        emptyMessage={pending ? "" : "Please try again shortly."}
         tableClassName="small screener-stock-table mb-0"
         containerClassName="border-0"
-        containerStyle={{ "--bs-border-radius-lg": "0.5rem" }}
+        containerStyle={{
+          "--bs-border-radius-lg": "0.5rem",
+          minHeight: pending ? "23rem" : undefined,
+        }}
         scrollable={false}
       />
     );
   }
 }
 
-export function MarketTodayMoversTable({
-  gainers = [],
-  losers = [],
-  weekHigh = [],
-  weekLow = [],
-  mostActive = [],
-  worldRows = [],
-  fundamentalRows = [],
-  technicalRows = [],
-  children,
-}) {
+function moverRows(data) {
+  return {
+    gainers: data.movers?.gainers || [],
+    losers: data.movers?.losers || [],
+    "week-high": data.ranges?.weekHigh || [],
+    "week-low": data.ranges?.weekLow || [],
+    "most-active": data.movers?.mostActive || [],
+    world: data.world || [],
+    fundamental: data.scans?.fundamental || [],
+    technical: data.scans?.technical || [],
+  };
+}
+
+// Load non-default tabs only when opened. A manual refresh invalidates
+// previous results and reloads the active tab without fetching hidden tabs.
+function useMarketTab(key) {
+  const refreshCount = useMarketRefreshCount();
+  const [results, setResults] = useState({});
+  const result = results[key];
+  const current = result?.refreshCount === refreshCount;
+  useEffect(() => {
+    if (!key || current) return;
+    const tab = sections.find((item) => item.key === key);
+    const url = tab.params
+      ? "/api/market-scans?" + new URLSearchParams(tab.params)
+      : "/api/market-today/movers?section=" + key;
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch(url, { cache: "no-store", signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then((payload) => {
+        if (signal.aborted) return;
+        const rows = tab.params ? payload?.data : moverRows(payload?.data || {})[key];
+        setResults((prev) => ({
+          ...prev,
+          [key]: { refreshCount, rows: rows || [] },
+        }));
+      });
+    return () => controller.abort();
+  }, [key, current, refreshCount]);
+  return current ? result.rows : undefined;
+}
+
+export function MarketTodayMoversTable({ children }) {
   const sectionRef = useRef(null);
   const refreshCount = useMarketRefreshCount();
-  const initialData = {
-    gainers,
-    losers,
-    "week-high": weekHigh,
-    "week-low": weekLow,
-    "most-active": mostActive,
-    world: worldRows,
-    fundamental: fundamentalRows,
-    technical: technicalRows,
-  };
-  const [data, setData] = useState(initialData);
-  const [loading, setLoading] = useState(!hasAnyRows(initialData));
-  const [scanRows, setScanRows] = useState({});
-  const [scanLoading, setScanLoading] = useState({});
-  const scanRequestedRef = useRef(new Set());
-
-  // Loads a tab backed by /api/market-scans (Gap Up / Gap Down) once
-  function loadScanTab(tab) {
-    if (!tab.params || scanRequestedRef.current.has(tab.key)) return;
-    scanRequestedRef.current.add(tab.key);
-    setScanLoading((current) => ({ ...current, [tab.key]: true }));
-
-    fetch(`/api/market-scans?${new URLSearchParams(tab.params)}`, {
-      cache: "no-store",
-    })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload) => {
-        setScanRows((current) => ({
-          ...current,
-          [tab.key]: payload?.data || [],
-        }));
-      })
-      .catch(() => scanRequestedRef.current.delete(tab.key))
-      .finally(() =>
-        setScanLoading((current) => ({ ...current, [tab.key]: false })),
-      );
-  }
-
-  // A refresh loads the gap tabs that were already opened again
-  useEffect(() => {
-    if (!refreshCount) return;
-    sections
-      .filter((tab) => scanRequestedRef.current.delete(tab.key))
-      .forEach(loadScanTab);
-  }, [refreshCount]);
+  const [data, setData] = useState(() => moverRows({}));
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!refreshCount && hasAnyRows(initialData)) return undefined;
-
     const element = sectionRef.current;
-    if (!element) return undefined;
+    if (!element) return;
 
     const controller = new AbortController();
-
-    const loadMovers = () => {
+    const { signal } = controller;
+    async function loadMovers() {
       setLoading(true);
-      fetch("/api/market-today/movers", {
-        cache: "no-store",
-        signal: controller.signal,
-      })
-        .then((response) => (response.ok ? response.json() : null))
-        .then((payload) => {
-          const next = payload?.data || {};
-          setData({
-            gainers: next.movers?.gainers || [],
-            losers: next.movers?.losers || [],
-            "week-high": next.ranges?.weekHigh || [],
-            "week-low": next.ranges?.weekLow || [],
-            "most-active": next.movers?.mostActive || [],
-            world: next.world || [],
-            fundamental: next.scans?.fundamental || [],
-            technical: next.scans?.technical || [],
-          });
-        })
-        .catch((error) => {
-          if (error.name !== "AbortError") {
-            setData(initialData);
-          }
-        })
-        .finally(() => setLoading(false));
-    };
+      try {
+        const response = await fetch("/api/market-today/movers?section=initial", {
+          cache: "no-store",
+          signal,
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!signal.aborted) setData(moverRows(payload.data || {}));
+      } catch {
+        // Keep the previous rows if a refresh fails.
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
 
     if (!("IntersectionObserver" in window)) {
       loadMovers();
@@ -451,29 +431,17 @@ export function MarketTodayMoversTable({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
-        loadMovers();
         observer.disconnect();
+        loadMovers();
       },
       { rootMargin: "300px 0px" },
     );
-
     observer.observe(element);
     return () => {
       observer.disconnect();
       controller.abort();
     };
   }, [refreshCount]);
-
-  const rowsBySection = {
-    gainers: data.gainers,
-    losers: data.losers,
-    "week-high": data["week-high"],
-    "week-low": data["week-low"],
-    "most-active": data["most-active"],
-    fundamental: data.fundamental,
-    technical: data.technical,
-    ...scanRows,
-  };
 
   // Spacing, headers and value styles match the screener page table
   // (components/market-mover-data-table.jsx)
@@ -489,6 +457,7 @@ export function MarketTodayMoversTable({
       cellClassName: "py-3 px-3 text-start text-nowrap",
       render: (stock) => (
         <Link
+          prefetch={false}
           href={`/share-price/${stockSlug(stock.symbol)}`}
           className="d-flex align-items-center gap-2 text-nowrap text-decoration-none screener-stock-link text-start"
         >
@@ -575,7 +544,7 @@ export function MarketTodayMoversTable({
         Market Action
       </h2>
       {loading ? (
-        <div className="small text-secondary mb-3" role="status">
+        <div className="visually-hidden" role="status">
           Loading market action...
         </div>
       ) : null}
@@ -585,6 +554,7 @@ export function MarketTodayMoversTable({
           <TabbedStockTable
             title={(active) => (
               <Link
+                prefetch={false}
                 href={active.href}
                 className="text-decoration-none text-body-emphasis title-link"
               >
@@ -601,12 +571,14 @@ export function MarketTodayMoversTable({
             ]}
             tabVariant="underline"
             columns={[...columns, ...detailColumns, watchlistColumn]}
-            rowsBySection={rowsBySection}
+            rowsBySection={data}
+            loading={loading}
           />
 
           <TabbedStockTable
             title={(active) => (
               <Link
+                prefetch={false}
                 href={active.href}
                 className="text-decoration-none text-body-emphasis title-link"
               >
@@ -622,9 +594,8 @@ export function MarketTodayMoversTable({
             ]}
             tabVariant="underline"
             columns={[...columns, ...detailColumns, watchlistColumn]}
-            rowsBySection={rowsBySection}
-            loadingTabs={scanLoading}
-            onTabChange={loadScanTab}
+            rowsBySection={data}
+            loading={loading}
             id="scan-gap"
             locked
           />
@@ -640,8 +611,4 @@ export function MarketTodayMoversTable({
       </div>
     </section>
   );
-}
-
-function hasAnyRows(data) {
-  return Object.values(data).some((rows) => Array.isArray(rows) && rows.length);
 }

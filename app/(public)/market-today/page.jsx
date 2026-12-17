@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import nextDynamic from "next/dynamic";
 import { BootstrapPageShellFluid } from "../../../components/bootstrap-page-shell-fluid";
@@ -37,21 +38,15 @@ const pageTitle = "Stock Market Today: Nifty, Sensex, Gainers & Market Breadth";
 const pageDescription =
   "Track Indian stock market today with Nifty, Sensex, Bank Nifty, market breadth, top gainers, losers, 52-week highs/lows and world market cues.";
 
-export default async function MarketTodayPage() {
-  const market = await getMarketTodayData();
-  const updatedAt = market.updatedAt || new Date().toISOString();
-  const updatedAtLabel = formatMarketDate(updatedAt);
-  const totalRecords = countMarketRows(market);
-  const structuredData = getStructuredData(market, totalRecords);
+export default function MarketTodayPage() {
+  // Start both feeds once, without blocking the chart or the page shell.
+  const market = getMarketTodayData();
 
   return (
     <main className="route-main bg-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <Suspense fallback={null}>
+        <MarketStructuredData market={market} />
+      </Suspense>
       <BootstrapPageShellFluid>
         <MarketRefreshProvider>
           <WatchlistLayout offsetSelectors={[".site-header"]}>
@@ -80,27 +75,24 @@ export default async function MarketTodayPage() {
                 <p className="small text-secondary mb-0 d-inline-flex align-items-center gap-2">
                   <small>
                     Last Updated:{" "}
-                    <span>
-                      {updatedAtLabel === "--" ? "Just now" : updatedAtLabel}
-                    </span>
+                    <Suspense fallback={<span>Loading...</span>}>
+                      <UpdatedAt market={market} />
+                    </Suspense>
                   </small>
                   <MarketRefreshButton />
                 </p>
               </div>
               <MarketOverview
-                aside={<SectorBreadth rows={market.breadth.nseRows} />}
+                aside={
+                  <Suspense fallback={<SectorBreadth />}>
+                    <MarketBreadth market={market} />
+                  </Suspense>
+                }
               />
             </div>
 
             <div className="">
-              <MarketTodayMoversTable
-                gainers={market.movers.gainers}
-                losers={market.movers.losers}
-                weekHigh={market.ranges.weekHigh}
-                weekLow={market.ranges.weekLow}
-                mostActive={market.movers.mostActive}
-                worldRows={market.world}
-              >
+              <MarketTodayMoversTable>
                 <MarketScanTables />
               </MarketTodayMoversTable>
               <section className="border rounded-3 bg-body p-3 p-md-4 mb-4">
@@ -115,24 +107,28 @@ export default async function MarketTodayPage() {
                 </p>
                 <div className="d-flex flex-wrap gap-2">
                   <Link
+                    prefetch={false}
                     className="btn btn-sm btn-outline-primary"
                     href="/fii-dii-data"
                   >
                     FII DII Data
                   </Link>
                   <Link
+                    prefetch={false}
                     className="btn btn-sm btn-outline-primary"
                     href="/screener/top-gainers"
                   >
                     Top Gainers
                   </Link>
                   <Link
+                    prefetch={false}
                     className="btn btn-sm btn-outline-primary"
                     href="/screener/top-losers"
                   >
                     Top Losers
                   </Link>
                   <Link
+                    prefetch={false}
                     className="btn btn-sm btn-outline-primary"
                     href="/news/markets"
                   >
@@ -149,6 +145,29 @@ export default async function MarketTodayPage() {
   );
 }
 
+async function UpdatedAt({ market }) {
+  const { updatedAt } = await market;
+  const label = formatMarketDate(updatedAt || new Date().toISOString());
+  return <span>{label === "--" ? "Just now" : label}</span>;
+}
+
+async function MarketStructuredData({ market }) {
+  const data = getStructuredData(await market);
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
+}
+
+async function MarketBreadth({ market }) {
+  const { breadth } = await market;
+  return <SectorBreadth rows={breadth.nseRows} />;
+}
+
 function SectorBreadth({ rows }) {
   const sectors = (rows || [])
     .filter((row) =>
@@ -160,6 +179,7 @@ function SectorBreadth({ rows }) {
     <div className="mt-3" aria-label="Sector advance decline ratio">
       <h2 className="h5 fw-bold mb-1 mb-0 text-nowrap">
         <Link
+          prefetch={false}
           href="/news"
           className="text-decoration-none text-body-emphasis title-link"
         >
@@ -168,7 +188,16 @@ function SectorBreadth({ rows }) {
         </Link>
       </h2>
 
-      <section className="mt-2">
+      <section className="mt-2" aria-busy={!rows}>
+        {!rows && (
+          <div className="placeholder-glow" aria-hidden="true">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div className="small py-2" key={i}>
+                <span className="placeholder col-11 rounded-pill" />
+              </div>
+            ))}
+          </div>
+        )}
         {sectors.map((sector) => {
           const total = sector.advances + sector.declines;
           const advancingWidth =
@@ -208,7 +237,7 @@ function SectorBreadth({ rows }) {
             </div>
           );
         })}
-        {!sectors.length && (
+        {rows && !sectors.length && (
           <p className="small text-secondary mb-0 p-2">
             Sector breadth is currently unavailable.
           </p>
@@ -218,27 +247,7 @@ function SectorBreadth({ rows }) {
   );
 }
 
-function countMarketRows(market) {
-  return [
-    market.majorIndices,
-    market.breadth.nseRows,
-    market.breadth.bseRows,
-    market.movers.gainers,
-    market.movers.losers,
-    market.movers.mostActive,
-    market.ranges.weekHigh,
-    market.ranges.weekLow,
-    market.ranges.allHigh,
-    market.ranges.allLow,
-    market.demand.buyers,
-    market.demand.sellers,
-    market.performance.outperformers,
-    market.performance.underperformers,
-    market.world,
-  ].reduce((total, rows) => total + rows.length, 0);
-}
-
-function getStructuredData(market, totalRecords) {
+function getStructuredData(market) {
   const modifiedAt = toIsoDate(market.updatedAt);
 
   return [
