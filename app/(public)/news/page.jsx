@@ -1,24 +1,40 @@
+import { preload } from "react-dom";
+import { getImageProps } from "next/image";
 import { createRouteMetadata } from "../../route-metadata";
 import { resolveRoute, routeToSlug, siteUrl, titleFromSlug } from "../../../lib/routes";
 import { NewsLanding } from "./news-landing";
 import { notFound } from "next/navigation";
-import {
-  getWordPressPosts,
-} from "../../../lib/services/news";
+import { fetchHomeNewsPosts } from "../../../lib/services/clients/wordpress-client";
+import { isNewsPhotoOptimizable, newsHeroImageProps } from "../../../lib/page-data/home-hero.mjs";
+import { createHomeNewsLoader } from "../../../lib/page-data/home-news.mjs";
 
 export const metadata = createRouteMetadata("/news");
 export const revalidate = 0;
 
 const PER_PAGE = 5;
 
-export default async function NewsPage() {
+// Share only an in-flight request for the public first page.
+const loadNews = createHomeNewsLoader(getInitialNewsPosts);
+
+function preloadNewsPhoto(src) {
+  if (!isNewsPhotoOptimizable(src)) return;
+  const { props } = getImageProps({ src, alt: "", ...newsHeroImageProps });
+  preload(props.src, {
+    as: "image",
+    imageSrcSet: props.srcSet,
+    imageSizes: props.sizes,
+    fetchPriority: "high",
+  });
+}
+
+export default function NewsPage() {
   const route = resolveRoute(routeToSlug("/news"));
 
   if (!route) {
     notFound();
   }
 
-  const initialPosts = await getInitialNewsPosts();
+  const initialPosts = loadNews(preloadNewsPhoto);
   const pageRoute = { ...route, dynamic: false };
   const title = pageRoute.params?.category ? `${titleFromSlug(pageRoute.params.category)} News` : "Latest News";
   const structuredData = {
@@ -38,24 +54,22 @@ export default async function NewsPage() {
   };
 
   return (
-    <main id="main-content" className="news-page">
+    <main id="main-content" className="news-page news-index">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <NewsLanding route={pageRoute} pageWrapper={false} initialPosts={initialPosts} />
     </main>
   );
 }
 
-async function getInitialNewsPosts() {
+async function getInitialNewsPosts(onHeroImage) {
   try {
-    const posts = await getWordPressPosts({
+    const posts = await fetchHomeNewsPosts({
       page: "1",
       per_page: String(PER_PAGE),
       orderby: "date",
       order: "desc",
       status: "publish",
-      _embed: "wp:featuredmedia,wp:term",
-      _fields: "id,slug,title,excerpt,date,_links,_embedded",
-    }, { revalidate });
+    }, 8000, onHeroImage);
     return Array.isArray(posts) ? posts.map(normalizePost) : [];
   } catch {
     return [];

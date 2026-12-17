@@ -1,7 +1,9 @@
 "use client";
 
-import NextLink from "next/link";
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { Suspense, use, useEffect, useRef, useState } from "react";
+import { LayoutLink as NextLink } from "../../../components/layout-link";
+import { isNewsPhotoOptimizable, newsHeroImageProps } from "../../../lib/page-data/home-hero.mjs";
 import { siteUrl, titleFromSlug } from "../../../lib/routes";
 import { useFastInitialData } from "../../../lib/use-fast-initial-data";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
@@ -82,15 +84,17 @@ function NewsCategoryTabs({ activeTab }) {
   );
 }
 
+const newsDate = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
 function mapPost(post) {
   return [
     post.categorySlug ?? post.categories?.[0]?.slug ?? "news",
     post.title,
-    new Intl.DateTimeFormat("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(post.date)),
+    newsDate.format(new Date(post.date)),
     post.image || "/images/home/services/service-1.png",
     post.slug ?? "",
     post.date,
@@ -187,6 +191,22 @@ function SectionHeader({ title, href }) {
   );
 }
 
+// Preserve direct URLs for other publishers and retry the original image
+// if the optimizer cannot serve a WordPress photo.
+function NewsPhoto({ src, alt, ...props }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  const optimize = failedSrc !== src && isNewsPhotoOptimizable(src);
+  return (
+    <Image
+      {...props}
+      src={src}
+      alt={alt}
+      unoptimized={!optimize}
+      onError={optimize ? () => setFailedSrc(src) : undefined}
+    />
+  );
+}
+
 /* ---------- Featured / Hero card ---------- */
 function FeaturedStory({ story }) {
   if (!story) return null;
@@ -200,11 +220,10 @@ function FeaturedStory({ story }) {
       <div className="row g-0">
         <div className="col-md-5">
           <div className="ratio ratio-16x9">
-            <img
+            <NewsPhoto
               src={image}
               alt={title}
-              width={900}
-              height={506}
+              {...newsHeroImageProps}
               loading="eager"
               fetchPriority="high"
               className="w-100 h-100 object-fit-cover border rounded-3"
@@ -224,7 +243,7 @@ function FeaturedStory({ story }) {
           <p className="d-flex align-items-center gap-1 text-muted mb-0">
             <small>
               <i className="fa-regular fa-clock" aria-hidden="true" />{" "}
-              {relativeTime(rawDate) || date}
+              <span suppressHydrationWarning>{relativeTime(rawDate) || date}</span>
             </small>
           </p>
         </div>
@@ -248,11 +267,12 @@ function LatestNewsStrip({ stories, hasMore, isLoadingMore, onLoadMore }) {
                 href={`/news/${category}/${slug}`}
                 className="text-reset text-decoration-none d-block"
               >
-                <img
+                <NewsPhoto
                   src={image}
                   alt={title}
                   width={480}
                   height={270}
+                  sizes="(max-width: 767px) 50vw, 25vw"
                   loading="lazy"
                   className="w-100 mb-2 object-fit-cover border rounded-3"
                   style={{ height: 120 }}
@@ -437,7 +457,7 @@ function MiniStory({ story }) {
       href={`/news/${category}/${slug}`}
       className="d-flex gap-2 align-items-start text-reset text-decoration-none mb-3"
     >
-      <img
+      <NewsPhoto
         src={image}
         alt={title}
         width={80}
@@ -460,9 +480,12 @@ function BigImageCard({ story }) {
       href={`/news/${category}/${slug}`}
       className="text-reset text-decoration-none d-block"
     >
-      <img
+      <NewsPhoto
         src={image}
         alt={title}
+        width={640}
+        height={360}
+        sizes="33vw"
         className="w-100 mb-2 object-fit-cover border rounded-3"
         style={{ height: 260 }}
       />
@@ -483,9 +506,12 @@ function GridImageCard({ story }) {
       href={`/news/${category}/${slug}`}
       className="text-reset text-decoration-none d-block h-100"
     >
-      <img
+      <NewsPhoto
         src={image}
         alt={title}
+        width={480}
+        height={270}
+        sizes="25vw"
         className="w-100 mb-2 object-fit-cover border rounded-3"
         style={{ height: 150 }}
       />
@@ -550,9 +576,12 @@ function MobileCategoryStory({ story, isLast }) {
           aria-label={title}
         >
           <div className="ratio ratio-16x9 overflow-hidden bg-body-tertiary">
-            <img
+            <NewsPhoto
               src={image}
               alt=""
+              width={320}
+              height={180}
+              sizes="33vw"
               className="w-100 h-100 object-fit-cover border rounded-3"
               loading="lazy"
             />
@@ -701,6 +730,191 @@ export function NewsLanding({
         { label: "News", href: route.canonicalPath },
       ];
 
+  if (!selected) {
+    const content = (
+      <BootstrapPageShell>
+        <div className="news-content">
+          <div className="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3 mb-xl-0">
+            <div className="min-w-0">
+              <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
+            </div>
+            <div className="flex-shrink-0">
+              <DhanScanxActions />
+            </div>
+          </div>
+          <div className="d-flex align-items-center gap-2 mb-2">
+            <h1 className="fs-3 fw-bold lh-sm mb-2 text-body-emphasis" title={categoryTitle}>
+              {categoryTitle}
+            </h1>
+            <InfoPopover description={route.description} />
+          </div>
+          <Suspense fallback={<LatestPlaceholder />}>
+            <LatestFeed initialPosts={initialPosts} />
+          </Suspense>
+        </div>
+      </BootstrapPageShell>
+    );
+
+    if (!pageWrapper) return content;
+    return (
+      <main id="main-content" className="news-page news-index">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(getNewsStructuredData(route, categoryTitle)).replace(/</g, "\\u003c"),
+          }}
+        />
+        {content}
+      </main>
+    );
+  }
+
+  return (
+    <NewsCategory
+      key={selected}
+      route={route}
+      selected={selected}
+      breadcrumbs={breadcrumbs}
+      categoryTitle={categoryTitle}
+      pageWrapper={pageWrapper}
+      initialPosts={initialPosts}
+      marketPulse={marketPulse}
+    />
+  );
+}
+
+function LatestPlaceholder() {
+  return (
+    <div className="min-vh-100" aria-busy="true" data-route-loading>
+      <div className="row g-0 border mb-4">
+        <div className="col-md-5">
+          <div className="ratio ratio-16x9 bg-body-tertiary" />
+        </div>
+        <div className="col-md-7 p-3 p-md-4 text-secondary">
+          <span className="placeholder col-3" />
+          <div className="placeholder col-10 my-3 fs-4" />
+          <span className="placeholder col-6" />
+        </div>
+      </div>
+      <p className="text-muted py-4">Loading latest news…</p>
+    </div>
+  );
+}
+
+function LatestFeed({ initialPosts }) {
+  const posts = Array.isArray(initialPosts) ? initialPosts : use(initialPosts);
+  const pageSize = STRIP_PER_PAGE + 1;
+  const [stories, setStories] = useState(() => posts.map(mapPost));
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(posts.length === pageSize);
+  const [loading, setLoading] = useState(!posts.length);
+
+  // A failed server request can retry once on the client. Populate the
+  // headline and the four cards from that same response.
+  useEffect(() => {
+    if (posts.length) return;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ per_page: String(pageSize), page: "1" });
+    fetchNewsJson(params, { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setStories(data.map(mapPost));
+        setHasMore(data.length === pageSize);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [posts.length, pageSize]);
+
+  async function loadMore() {
+    const nextPage = page + 1;
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ per_page: String(pageSize), page: String(nextPage) });
+      const { data } = await fetchNewsJson(params);
+      const next = data.map(mapPost);
+      setStories((current) => {
+        const seen = new Set(current.map((story) => story[4]));
+        return [...current, ...next.filter((story) => !seen.has(story[4]))];
+      });
+      setHasMore(next.length === pageSize);
+      setPage(nextPage);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading && !stories.length) return <LatestPlaceholder />;
+
+  return (
+    <>
+      <FeaturedStory story={stories[0]} />
+      <LatestNewsStrip
+        stories={stories.slice(1, hasMore ? 1 + page * STRIP_PER_PAGE : undefined)}
+        hasMore={hasMore}
+        isLoadingMore={loading}
+        onLoadMore={loadMore}
+      />
+      <div className="row g-4 mt-2">
+        <div className="col-12">
+          {HOME_SECTIONS.map((section) => (
+            <DeferredNewsSection key={section.slug} {...section} />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function DeferredNewsSection({ slug, layout }) {
+  const marker = useRef(null);
+  const [stories, setStories] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let observer;
+    async function load() {
+      observer?.disconnect();
+      const params = new URLSearchParams({
+        category: slug,
+        per_page: String(layout === "grid" ? SECTION_PER_PAGE : SECTION_PER_PAGE + 1),
+        page: "1",
+      });
+      try {
+        const { data } = await fetchNewsJson(params, { signal: controller.signal });
+        if (!controller.signal.aborted) setStories(data.map(mapPost));
+      } catch {
+        if (!controller.signal.aborted) setStories([]);
+      }
+    }
+
+    if (marker.current && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) load();
+      }, { rootMargin: "250px 0px" });
+      observer.observe(marker.current);
+    } else {
+      load();
+    }
+    return () => {
+      observer?.disconnect();
+      controller.abort();
+    };
+  }, [slug, layout]);
+
+  if (stories) return <CategorySection slug={slug} layout={layout} stories={stories} />;
+  return (
+    <div ref={marker} aria-busy="true" style={{ minHeight: "23rem" }}>
+      <CategorySeparator />
+      <SectionHeader title={`${titleFromSlug(slug)} News`} href={`/news/${slug}`} />
+      <p className="text-muted py-3">Loading latest news…</p>
+    </div>
+  );
+}
+
+function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper, initialPosts, marketPulse }) {
   const {
     items: liveStories,
     setItems: setLiveStories,
@@ -718,15 +932,6 @@ export function NewsLanding({
   });
 
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [stripStories, setStripStories] = useState(
-    initialPosts.slice(0, STRIP_PER_PAGE + 1).map(mapPost),
-  );
-  const [stripPage, setStripPage] = useState(1);
-  const [stripHasMore, setStripHasMore] = useState(true);
-  const [isLoadingMoreStrip, setIsLoadingMoreStrip] = useState(false);
-  // Homepage category sections (India / World / Business / Economy / Technology / Startup)
-  const [sectionStories, setSectionStories] = useState({});
-  const [sectionsLoading, setSectionsLoading] = useState(!selected);
 
   async function loadPage(pageNum, { append = false } = {}) {
     if (append) {
@@ -764,253 +969,60 @@ export function NewsLanding({
     }
   }
 
-  // Fetches the next batch for the 4-up "Latest News" strip and appends it.
-  async function loadMoreStrip() {
-    const nextPage = stripPage + 1;
-    setIsLoadingMoreStrip(true);
-
-    try {
-      const params = new URLSearchParams({
-        per_page: String(STRIP_PER_PAGE + 1),
-        page: String(nextPage),
-      });
-      if (selected) params.set("category", selected);
-
-      const json = await fetchNewsJson(params);
-      const posts = (json.data ?? []).map(mapPost);
-      setStripStories((prev) => [...prev, ...posts]);
-      setStripPage(nextPage);
-      setStripHasMore(posts.length > STRIP_PER_PAGE);
-    } catch {
-      setStripHasMore(false);
-    } finally {
-      setIsLoadingMoreStrip(false);
-    }
-  }
-
   useEffect(() => {
     if (skipInitialFetchOnce()) return;
     loadPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, skipInitialFetchOnce]);
 
-  // Show the server-rendered latest feed first, then fetch homepage category
-  // feeds one at a time and reveal each section as its response arrives.
-  useEffect(() => {
-    if (selected) {
-      setSectionStories({});
-      setSectionsLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    const sections = HOME_SECTIONS;
-
-    async function loadSections() {
-      setSectionsLoading(true);
-      setSectionStories({});
-      try {
-        for (const { slug } of sections) {
-          if (controller.signal.aborted) return;
-
-          const params = new URLSearchParams({
-            per_page: String(SECTION_PER_PAGE + 1),
-            page: "1",
-            category: slug,
-          });
-
-          try {
-            const json = await fetchNewsJson(params, {
-              signal: controller.signal,
-            });
-            if (controller.signal.aborted) return;
-            setSectionStories((stories) => ({
-              ...stories,
-              [slug]: (json.data ?? []).map(mapPost),
-            }));
-          } catch (error) {
-            if (error.name === "AbortError") return;
-            setSectionStories((stories) => ({ ...stories, [slug]: [] }));
-          }
-        }
-      } finally {
-        if (!controller.signal.aborted) setSectionsLoading(false);
-      }
-    }
-
-    loadSections();
-    return () => controller.abort();
-  }, [selected]);
-
-  const featured = liveStories[0] ?? null;
-
-  // Prevent the "Latest News" 4-up strip from repeating the hero/featured
-  // story: both are fetched independently, so without this the newest post
-  // could appear as both the featured card and the first strip card.
-  // We over-fetch by one item per page (STRIP_PER_PAGE + 1) so that after
-  // removing the duplicate we still have a full STRIP_PER_PAGE cards per
-  // page loaded so far — capped by stripPage * STRIP_PER_PAGE so "Load
-  // more" clicks keep accumulating correctly instead of being cut off.
-  const dedupedStripStories = (
-    featured
-      ? stripStories.filter((story) => story[4] !== featured[4])
-      : stripStories
-  ).slice(0, stripPage * STRIP_PER_PAGE);
-
-  const sections = selected
-    ? HOME_SECTIONS.filter((s) => s.slug !== selected).slice(0, 5)
-    : HOME_SECTIONS;
-
-  const pageTitle = categoryTitle;
-
-  if (selected) {
-    const categoryContent = (
-      <>
-        <BootstrapPageShell>
-          <div className="news-content">
-            <Breadcrumbs breadcrumbs={breadcrumbs} />
-            <div className="d-flex align-items-center gap-2 mb-2">
-              <h1
-                className="fs-3 fw-bold lh-sm mb-2 text-body-emphasis"
-                title={categoryTitle}
-              >
-                {categoryTitle}
-              </h1>
-              <InfoPopover description={route.description} />
-            </div>
-
-            <NewsCategoryTabs activeTab={selected} />
-
-            <div className="row">
-              <CategoryNewsList
-                category={selected}
-                stories={liveStories}
-                isLoading={isLoading}
-                hasMore={hasMore}
-                isLoadingMore={isLoadingMore}
-                onLoadMore={() => loadPage(page + 1, { append: true })}
-              />
-              {marketPulse ? (
-                <aside className="col-md-3" aria-label="Market overview">
-                  <div className="seo-side-stack">{marketPulse}</div>
-                </aside>
-              ) : null}
-            </div>
-          </div>
-        </BootstrapPageShell>
-      </>
-    );
-
-    if (!pageWrapper) return categoryContent;
-
-    return (
-      <main id="main-content" className="news-page">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(getNewsStructuredData(route, categoryTitle)),
-          }}
-        />
-        {categoryContent}
-      </main>
-    );
-  }
-
-  const content = (
+  const categoryContent = (
     <>
       <BootstrapPageShell>
         <div className="news-content">
-          {/* TOP ROW: featured story + strip (col-lg-9) and sidebar (col-lg-3) */}
-          <div className="row g-4">
-            <div className="col-md-12">
-              <div className="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3 mb-xl-0">
-                <div className="min-w-0">
-                  <Breadcrumbs breadcrumbs={breadcrumbs} />
-                </div>
-                <div className="flex-shrink-0">
-                  <DhanScanxActions />
-                </div>
-              </div>
-
-              <div className="d-flex align-items-center gap-2 mb-2">
-                <h1
-                  className="fs-3 fw-bold lh-sm mb-2 text-body-emphasis"
-                  title={pageTitle}
-                >
-                  {pageTitle}
-                </h1>
-                <InfoPopover description={route.description} />
-              </div>
-
-              {!isLoading && featured && <FeaturedStory story={featured} />}
-
-              {!isLoading && (
-                <LatestNewsStrip
-                  stories={dedupedStripStories}
-                  hasMore={stripHasMore}
-                  isLoadingMore={isLoadingMoreStrip}
-                  onLoadMore={loadMoreStrip}
-                />
-              )}
-            </div>
-            {/* <div className="col-lg-3 d-none d-lg-block">
-              <NewsSidebar />
-            </div> */}
+          <Breadcrumbs breadcrumbs={breadcrumbs} />
+          <div className="d-flex align-items-center gap-2 mb-2">
+            <h1
+              className="fs-3 fw-bold lh-sm mb-2 text-body-emphasis"
+              title={categoryTitle}
+            >
+              {categoryTitle}
+            </h1>
+            <InfoPopover description={route.description} />
           </div>
 
-          {/* On mobile the sidebar content becomes a full-width latest-news block. */}
-          {/* <div className="d-lg-none mt-4">
-            <h2 className="fs-6 fw-bold text-uppercase border-bottom border-2 border-dark pb-2 mb-3">
-              Latest News
-            </h2>
-            {sidebarStories.map((story, idx) => (
-              <SidebarStory key={`${story[1]}-mobile-${idx}`} story={story} />
-            ))}
-          </div> */}
+          <NewsCategoryTabs activeTab={selected} />
 
-          {/* CATEGORY SECTIONS ROW: full width below the row above */}
-          <div className="row g-4 mt-2">
-            <div className="col-12">
-              {isLoading ||
-              (sectionsLoading && !Object.keys(sectionStories).length) ? (
-                <p className="text-muted py-4">Loading latest news…</p>
-              ) : (
-                <>
-                  {sections.map(({ slug, layout }) =>
-                    Object.hasOwn(sectionStories, slug) ? (
-                      <CategorySection
-                        key={slug}
-                        slug={slug}
-                        layout={layout}
-                        stories={sectionStories[slug]}
-                      />
-                    ) : null,
-                  )}
-                  {sectionsLoading ? (
-                    <p className="text-muted py-3">Loading more news…</p>
-                  ) : null}
-                </>
-              )}
-            </div>
+          <div className="row">
+            <CategoryNewsList
+              category={selected}
+              stories={liveStories}
+              isLoading={isLoading}
+              hasMore={hasMore}
+              isLoadingMore={isLoadingMore}
+              onLoadMore={() => loadPage(page + 1, { append: true })}
+            />
+            {marketPulse ? (
+              <aside className="col-md-3" aria-label="Market overview">
+                <div className="seo-side-stack">{marketPulse}</div>
+              </aside>
+            ) : null}
           </div>
         </div>
       </BootstrapPageShell>
     </>
   );
 
-  if (!pageWrapper) return content;
-
-  const structuredData = getNewsStructuredData(route, categoryTitle);
+  if (!pageWrapper) return categoryContent;
 
   return (
     <main id="main-content" className="news-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(getNewsStructuredData(route, categoryTitle)),
         }}
       />
-      {content}
+      {categoryContent}
     </main>
   );
 }
