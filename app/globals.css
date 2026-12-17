@@ -19,7 +19,7 @@
   src: url("../public/fonts/ep-icons/regular-400.woff2") format("woff2");
 }
 
-body:has(.dashboard-main, .share-price-detail-page, main.fii-dii-page, .news-index) :is(.fa-solid, .fa-regular, .fas, .far) {
+body:has(.dashboard-main, .share-price-detail-page, main.fii-dii-page, .news-index, .prediction-page) :is(.fa-solid, .fa-regular, .fas, .far) {
   --fa-family: "EP Icons", var(--fa-family-classic);
 }
 
@@ -1002,7 +1002,7 @@ h1 {
 .dashboard-main,
 .share-price-detail-page,
 main.fii-dii-page,
-body:has(.share-price-detail-page, main.fii-dii-page, .news-index) .site-header {
+body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-page) .site-header {
   font-family: "EPINR", var(--font-inter), sans-serif;
 }
 

@@ -56,8 +56,8 @@ export const metadata = {
   },
 };
 
-export default async function PredictionPage() {
-  const predictions = await getMarketPredictions();
+export default function PredictionPage() {
+  const predictions = getMarketPredictions();
 
   const dateModified = new Date().toISOString();
   const structuredData = {
@@ -154,7 +154,7 @@ export default async function PredictionPage() {
         }}
       />
 
-      <MarketPrediction initialData={predictions} />
+      <MarketPrediction predictions={predictions} />
     </main>
   );
 }

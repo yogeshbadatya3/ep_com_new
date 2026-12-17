@@ -46,7 +46,11 @@ function SessionRestorer() {
 function GoogleAuth({ children }) {
   const pathname = usePathname();
   const [ready, setReady] = useState(
-    () => pathname !== "/news" && pathname !== "/fii-dii-data" && !pathname?.startsWith("/share-price/"),
+    () =>
+      pathname !== "/news" &&
+      pathname !== "/prediction" &&
+      pathname !== "/fii-dii-data" &&
+      !pathname?.startsWith("/share-price/"),
   );
   const modalOpen = Boolean(children);
 
