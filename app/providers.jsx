@@ -49,6 +49,8 @@ function GoogleAuth({ children }) {
     () =>
       pathname !== "/news" &&
       pathname !== "/prediction" &&
+      pathname !== "/screener" &&
+      !pathname?.startsWith("/screener/") &&
       pathname !== "/fii-dii-data" &&
       !pathname?.startsWith("/share-price/"),
   );

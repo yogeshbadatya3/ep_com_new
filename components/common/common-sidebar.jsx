@@ -187,7 +187,7 @@ export function CommonSidebar({
     <CommonAside ariaLabel={ariaLabel} className={asideClassName}>
       {showPremiumAdvisory ? (
         <div className="d-grid gap-3">
-          <PremiumAdvisoryPanel />
+          <PremiumAdvisoryPanel prefetch={prefetch} />
         </div>
       ) : null}
       {sidebarGroups.map((group) => (
@@ -222,6 +222,7 @@ export function ScreenerSidebar() {
   return (
     <CommonSidebar
       ariaLabel="Market screener related links"
+      prefetch={false}
       groups={[
         ...defaultSidebarGroups.filter((group) => group.title !== "Screener"),
         stocksByPriceGroup,
@@ -355,7 +356,7 @@ export function PortfolioPromoCarousel({ initialIndex = 0 }) {
   );
 }
 
-function PremiumAdvisoryPanel() {
+function PremiumAdvisoryPanel({ prefetch }) {
   const [showMessages, setShowMessages] = useState(false);
 
   useEffect(() => {
@@ -449,6 +450,7 @@ function PremiumAdvisoryPanel() {
         <Link
           className="btn btn-warning w-100 fw-semibold"
           href="/ask-the-analyst"
+          prefetch={prefetch}
         >
           <i className="fa-solid fa-magnifying-glass me-2" aria-hidden="true" />
           Ask the analyst

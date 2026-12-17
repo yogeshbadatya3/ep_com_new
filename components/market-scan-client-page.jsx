@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense, use } from "react";
 import { BootstrapPageShell } from "./bootstrap-page-shell";
 import { Breadcrumbs } from "./breadcrumbs";
-import { MarketMoverDataTable } from "./market-mover-data-table";
+import { LoadingMovers, MarketMoverDataTable } from "./market-mover-data-table";
 import { MarketMoverContent } from "./market-mover-content";
 import { ScreenerSidebar } from "./common/common-sidebar";
 import InfoPopover from "./InfoPopover";
@@ -35,9 +36,8 @@ function formatUpdatedAt(value) {
 export function MarketScanClientPage({
   slug,
   config,
-  data,
+  scan,
   content,
-  updatedAt,
   duration,
   initialPage = 1,
   initialPerPage = 25,
@@ -61,6 +61,7 @@ export function MarketScanClientPage({
           className={`btn ${value === duration ? "btn-secondary" : "btn-outline-secondary"}`}
           aria-current={value === duration ? "true" : undefined}
           href={marketScanHref(slug, value)}
+          prefetch={false}
           scroll={false}
           key={value}
         >
@@ -83,6 +84,7 @@ export function MarketScanClientPage({
                 <div style={{ minWidth: 0 }}>
                   <Breadcrumbs
                     breadcrumbs={breadcrumbs}
+                    prefetch={false}
                     light
                     className="mb-0"
                   />
@@ -100,7 +102,11 @@ export function MarketScanClientPage({
                   <p className="small text-white-50 text-nowrap mb-0">
                     <small>Last updated at </small>{" "}
                     <br className="d-none d-md-inline" />
-                    <small>{formatUpdatedAt(updatedAt)}</small>
+                    <small>
+                      <Suspense fallback="Loading...">
+                        <ScanUpdatedAt scan={scan} />
+                      </Suspense>
+                    </small>
                   </p>
                 </div>
               </div>
@@ -110,24 +116,24 @@ export function MarketScanClientPage({
       >
         <div className="row g-4 align-items-start seo-layout market-movers-page">
           <div className="col-xl-9">
-            <MarketMoverDataTable
-              slug={slug}
-              description={config.description}
-              data={data}
-              exchange="nse"
-              currentPage={initialPage}
-              perPage={initialPerPage}
-              tabs={marketScanTabs(config.group)}
-              basePath="/screener"
-              normalizeRow={(row) => row}
-              queryParams={
-                config.withDuration && duration !== scanDurations[0][0]
-                  ? { duration }
-                  : {}
-              }
-              locked={config.locked}
-              filters={filters}
-            />
+            <Suspense fallback={<LoadingMovers />}>
+              <ScanTable
+                scan={scan}
+                slug={slug}
+                description={config.description}
+                exchange="nse"
+                currentPage={initialPage}
+                perPage={initialPerPage}
+                tabs={marketScanTabs(config.group)}
+                queryParams={
+                  config.withDuration && duration !== scanDurations[0][0]
+                    ? { duration }
+                    : {}
+                }
+                locked={config.locked}
+                filters={filters}
+              />
+            </Suspense>
             <MarketMoverContent content={content} />
           </div>
 
@@ -138,4 +144,14 @@ export function MarketScanClientPage({
       </BootstrapPageShell>
     </main>
   );
+}
+
+// Both boundaries read the same request, including on duration changes.
+function ScanUpdatedAt({ scan }) {
+  return formatUpdatedAt(use(scan).updatedAt);
+}
+
+function ScanTable({ scan, ...props }) {
+  const { rows } = use(scan);
+  return <MarketMoverDataTable {...props} data={rows} />;
 }

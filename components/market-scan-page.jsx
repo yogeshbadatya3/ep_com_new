@@ -78,14 +78,14 @@ export function marketScanMetadata(slug) {
   };
 }
 
-export async function MarketScanPage({ slug, config, searchParams = {} }) {
+export function MarketScanPage({ slug, config, searchParams = {} }) {
   const duration = scanDurations.some(([value]) => value === searchParams.duration)
     ? searchParams.duration
     : scanDurations[0][0];
   const perPage = [25, 50, 100].includes(Number(searchParams.perPage))
     ? Number(searchParams.perPage)
     : 25;
-  const { rows: data, updatedAt } = await getScan(config, duration);
+  const scan = getScan(config, duration);
   const content = getMarketScanContent(slug);
   const faqStructuredData = content?.faqs?.length ? {
     "@context": "https://schema.org",
@@ -120,10 +120,16 @@ export async function MarketScanPage({ slug, config, searchParams = {} }) {
       />
       <MarketScanClientPage
         slug={slug}
-        config={config}
-        data={data}
+        config={{
+          heading: config.heading,
+          title: config.title,
+          description: config.description,
+          withDuration: config.withDuration,
+          group: config.group,
+          locked: config.locked,
+        }}
+        scan={scan}
         content={content}
-        updatedAt={updatedAt}
         duration={duration}
         initialPage={Math.max(1, Number(searchParams.page) || 1)}
         initialPerPage={perPage}

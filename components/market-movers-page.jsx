@@ -1,10 +1,10 @@
 import { MarketMoversClientPage } from "./market-movers-client-page";
 import { getMarketMoverData } from "../lib/services/screeners";
 import { getMarketMoverContent } from "../lib/market-mover-content";
-import { getMetaDescription } from "../lib/market-movers";
+import { getMetaDescription, normalizeMarketMoverRow } from "../lib/market-movers";
 import { siteUrl } from "../lib/routes";
 
-export async function MarketMoversPage({ slug, config, searchParams = {}, currentPage = 1, pagePath }) {
+export function MarketMoversPage({ slug, config, searchParams = {}, currentPage = 1, pagePath }) {
   const exchange = searchParams.exchange === "bse" ? "bse" : "nse";
   const period = ["today", "week", "month"].includes(searchParams.period)
     ? searchParams.period
@@ -12,7 +12,11 @@ export async function MarketMoversPage({ slug, config, searchParams = {}, curren
   const perPage = [25, 50, 100].includes(Number(searchParams.perPage))
     ? Number(searchParams.perPage)
     : 25;
-  const data = await getMarketMoverData(slug, exchange, period);
+  // Keep all rows for client sorting and pagination, but only send the fields
+  // the table needs. Suspense lets the heading render while the feed is pending.
+  const data = getMarketMoverData(slug, exchange, period).then((rows) =>
+    rows.map((row) => normalizeMarketMoverRow(row, slug)),
+  );
   const content = getMarketMoverContent(slug);
   const faqStructuredData = content?.faqs?.length ? {
     "@context": "https://schema.org",
@@ -74,8 +78,10 @@ export async function MarketMoversPage({ slug, config, searchParams = {}, curren
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData).replace(/</g, "\\u003c") }}
       />
       <MarketMoversClientPage
+        key={`${slug}-${exchange}-${period}`}
         slug={slug}
-        config={config}
+        config={{ heading: config.heading, description: config.description, filters: config.filters }}
+        content={content}
         initialData={data}
         initialExchange={exchange}
         initialPeriod={period}

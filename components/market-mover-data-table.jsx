@@ -28,105 +28,6 @@ function stockSlug(symbol) {
     .replace(/^-+|-+$/g, "");
 }
 
-function getPreviousClose(directValue, price, change) {
-  if (directValue !== undefined && directValue !== null && directValue !== "") {
-    return directValue;
-  }
-
-  const numericPrice = Number(price);
-  const numericChange = Number(change);
-  return Number.isFinite(numericPrice) && Number.isFinite(numericChange)
-    ? numericPrice - numericChange
-    : null;
-}
-
-// The feeds spell the company code differently
-function rowCoCode(row) {
-  return row.co_code ?? row.CO_CODE ?? row.Co_Code ?? row.coCode;
-}
-
-function normalizedRow(row, slug) {
-  const currentSlug = String(slug || "");
-  row = row || {};
-
-  if (
-    currentSlug === "penny-stocks-list-in-india" ||
-    currentSlug.startsWith("stocks-under-")
-  ) {
-    return {
-      key: row.coCode,
-      coCode: rowCoCode(row),
-      symbol: row.symbol,
-      name: row.coName,
-      price: row.price,
-      open:
-        row.open ??
-        row.Price ??
-        row.openPrice ??
-        row.open_Price ??
-        row.Open_Price,
-      high: row.high ?? row.dayHigh ?? row.highPrice ?? row.High,
-      low: row.low ?? row.dayLow ?? row.lowPrice ?? row.Low,
-      previousClose: getPreviousClose(
-        row.prevClose ?? row.previousClose ?? row.PrevClose ?? row.prv_price,
-        row.price,
-        row.diff,
-      ),
-      change: row.diff,
-      changePercent: row.chng,
-      weekHigh: row.high52,
-      weekLow: row.low52,
-    };
-  }
-
-  if (
-    currentSlug === "52-week-high-stocks" ||
-    currentSlug === "52-week-low-stocks"
-  ) {
-    return {
-      ...row,
-      key: row.scripCode || row.coCode || row.symbol || row.name,
-      change: row.priceChange,
-      changePercent: row.percent,
-    };
-  }
-
-  return {
-    key: row.sc_code,
-    coCode: rowCoCode(row),
-    symbol: row.symbol,
-    name: row.lname || row.co_name,
-    price: row.close_price ?? row.Close_price,
-    open:
-      row.Open_Price ??
-      row.open_Price ??
-      row.open_price ??
-      row.DayOpen ??
-      row.dayOpen ??
-      row.Open ??
-      row.open,
-
-    high: row.high_price ?? row.High ?? row.DayHigh ?? row.dayHigh ?? row.high,
-
-    low:
-      row.low_price ??
-      row.low_Price ??
-      row.Low ??
-      row.DayLow ??
-      row.dayLow ??
-      row.low,
-    previousClose: getPreviousClose(
-      row.PrevClose ?? row.prevClose ?? row.prev_close ?? row.prv_price,
-      row.close_price ?? row.Close_price,
-      row.netchg,
-    ),
-    change: row.netchg,
-    changePercent: row.perchg,
-    weekHigh: row["52WeekHigh"] || row["HI_52_WK"],
-    weekLow: row["52WeekLow"] || row["LO_52_WK"],
-  };
-}
-
 function ChangePercent({ value, withBrackets = false }) {
   const number = Number(value);
   const color = number < 0 ? "danger" : number > 0 ? "success" : "secondary";
@@ -177,6 +78,22 @@ export function RangeCell({ low, high, current, markerClass = "bg-success" }) {
   );
 }
 
+export function LoadingMovers() {
+  return (
+    <div className="min-vh-100 pt-2" data-route-loading aria-busy="true">
+      <span role="status" className="small text-secondary">Loading market data...</span>
+      <div className="mt-3 border-top" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, index) => (
+          <div key={index} className="d-flex justify-content-between border-bottom text-secondary p-3">
+            <span className="placeholder col-3" />
+            <span className="placeholder col-2" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function MarketMoverDataTable({
   slug,
   description,
@@ -190,7 +107,6 @@ export function MarketMoverDataTable({
   // own tabs, URL and row shape
   tabs: customTabs,
   basePath = "/screener",
-  normalizeRow = normalizedRow,
   queryParams,
   locked = false,
 }) {
@@ -206,11 +122,7 @@ export function MarketMoverDataTable({
     String(slug || "").startsWith("stocks-under-")
       ? priceScanTabs
       : marketMoverTabs);
-  const rows = useMemo(
-    () =>
-      (Array.isArray(data) ? data : []).map((row) => normalizeRow(row, slug)),
-    [data, slug, normalizeRow],
-  );
+  const rows = data;
   const sortedRows = useMemo(() => {
     if (!sortConfig) return rows;
 
@@ -304,6 +216,7 @@ export function MarketMoverDataTable({
               : "text-body-secondary fw-normal"
           }`}
           href={`${basePath}/${tabSlug}`}
+          prefetch={false}
           key={tabSlug}
         >
           {label}
@@ -343,6 +256,7 @@ export function MarketMoverDataTable({
         <Link
           className="d-flex align-items-center gap-2 text-nowrap text-decoration-none screener-stock-link text-start"
           href={`/share-price/${stockSlug(stock.symbol)}`}
+          prefetch={false}
         >
           <span className="d-flex flex-column gap-1 w-100 overflow-hidden lh-sm">
             <span
