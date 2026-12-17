@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 // directly in the server layout also pulls in the catch-all route's chunks.
 export function LayoutLink({ prefetch, ...props }) {
   const pathname = usePathname();
-  const skipPrefetch = pathname === "/" || pathname?.startsWith("/share-price/");
+  const skipPrefetch =
+    pathname === "/" || pathname === "/fii-dii-data" || pathname?.startsWith("/share-price/");
   return <Link {...props} prefetch={skipPrefetch ? false : prefetch} />;
 }

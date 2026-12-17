@@ -1,8 +1,8 @@
 "use client";
 
 import LeadForm from "../../../components/LeadForm";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { LayoutLink as Link } from "../../../components/layout-link";
+import { useEffect, useRef, useState } from "react";
 
 const performerTabs = [
   { label: "Nifty 50", index: "nifty-50" },
@@ -21,35 +21,54 @@ export default function FiiDiiSidebar() {
 }
 
 function TopIndexPerformers() {
+  const sectionRef = useRef(null);
+  const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(performerTabs[0]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let cancelled = false;
+    // Below xl the sidebar follows the full table and article.
+    if (!window.IntersectionObserver || !sectionRef.current) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    const controller = new AbortController();
     setLoading(true);
 
     fetch(`/api/screeners?index=${activeIndex.index}`, {
       cache: "no-store",
+      signal: controller.signal,
     })
       .then((response) => (response.ok ? response.json() : { data: [] }))
       .then((result) => {
-        if (!cancelled) setRows(Array.isArray(result?.data) ? result.data : []);
+        if (!controller.signal.aborted) setRows(Array.isArray(result?.data) ? result.data : []);
       })
       .catch(() => {
-        if (!cancelled) setRows([]);
+        if (!controller.signal.aborted) setRows([]);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [activeIndex]);
+    return () => controller.abort();
+  }, [activeIndex, visible]);
 
   return (
     <section
+      ref={sectionRef}
       className="overflow-hidden rounded-3 border bg-body"
       aria-label="Index top performers"
     >
@@ -87,7 +106,7 @@ function TopIndexPerformers() {
         ))}
       </nav>
 
-      <div className="p-3" aria-live="polite" aria-busy={loading}>
+      <div className="p-3" style={{ minHeight: "12.5rem" }} aria-live="polite" aria-busy={loading}>
         {loading ? (
           <p className="small text-secondary mb-0">Loading performers…</p>
         ) : rows.length ? (

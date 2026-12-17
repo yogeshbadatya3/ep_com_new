@@ -1,19 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
-import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { Scale, TrendingDown } from "lucide-react";
 import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
 import FirebaseTest from "../../../components/FirebaseTest";
-import { StickySidebar } from "../../../components/common/sticky-sidebar";
-import { getBreadcrumbs } from "../../../lib/page-data";
-import FiiDiiSidebar from "./fii-dii-sidebar";
 
 const defaultPeriod = getDefaultPeriod();
 const defaultYear = defaultPeriod.year;
 const defaultMonth = String(defaultPeriod.month).padStart(2, "0");
-const pageBreadcrumbs = getBreadcrumbs("/fii-dii-data");
 const monthOptions = [
   ["01", "January"],
   ["02", "February"],
@@ -158,132 +153,159 @@ export default function FiiDiiDataPageClient({
   }, [fetchActivity, selectedMonth, selectedType, selectedYear]);
 
   return (
-    <main id="main-content" className="fii-dii-page">
-      <BootstrapPageShell>
-        <div className="row g-4 align-items-start seo-layout fii-dii-page">
-          <div className="col-xl-9">
-            <Breadcrumbs breadcrumbs={pageBreadcrumbs} />
-            <div className="g-4">
-              <div className=" d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 gap-md-4 mb-4">
-                <div>
-                  <div className="d-flex align-items-center gap-2 mb-1">
-                    <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
-                      FII & DII Activity
-                    </h1>
-                    <InfoPopover description={description} />
-                  </div>
-                  <p className="small d-flex align-items-center gap-1 mt-1 mb-0 text-secondary">
-                    <small>
-                      Last Updated At:{" "}
-                      <span className="text-secondary">{lastUpdated}</span>
-                    </small>
-                  </p>
-                </div>
-                <div
-                  className="d-flex flex-wrap gap-2 flex-shrink-0 mt-0"
-                  aria-label="Chart period filters"
-                >
-                  <select
-                    className="form-select form-select-sm w-auto bg-body-tertiary border-secondary-subtle text-body shadow-none"
-                    value={selectedYear}
-                    aria-label="Year"
-                    onChange={(event) => setSelectedYear(event.target.value)}
-                  >
-                    {yearOptions.map((option) => (
-                      <option value={option} key={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    className="form-select form-select-sm w-auto bg-body-tertiary border-secondary-subtle text-body shadow-none"
-                    value={selectedMonth}
-                    aria-label="Month"
-                    onChange={(event) => setSelectedMonth(event.target.value)}
-                  >
-                    {monthOptions.map(([value, label]) => (
-                      <option value={value} key={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+    <div className="g-4">
+      <ActivityHeader
+        description={description}
+        lastUpdated={lastUpdated}
+        selectedYear={selectedYear}
+        selectedMonth={selectedMonth}
+        setSelectedYear={setSelectedYear}
+        setSelectedMonth={setSelectedMonth}
+      />
 
-              <FiiDiiSummaryCards row={latestDailyRow} tab={selectedTab} />
+      <FiiDiiSummaryCards row={latestDailyRow} tab={selectedTab} />
 
-              <FiiDiiActivityChart
-                title="FII & DII Activity"
-                selectedYear={selectedYear}
-                selectedMonth={selectedMonth}
-                yearOptions={yearOptions}
-                monthOptions={monthOptions}
-                onPeriodChange={({ year: nextYear, month: nextMonth }) => {
-                  setSelectedYear(nextYear);
-                  setSelectedMonth(nextMonth);
-                }}
-                tabs={tabs}
-                activeTab={selectedTab}
-                onTabChange={setSelectedTab}
-                series={chartSeries}
-                data={apiChartData}
-                showFilters={false}
-              />
+      <FiiDiiActivityChart
+        title="FII & DII Activity"
+        selectedYear={selectedYear}
+        selectedMonth={selectedMonth}
+        yearOptions={yearOptions}
+        monthOptions={monthOptions}
+        onPeriodChange={({ year: nextYear, month: nextMonth }) => {
+          setSelectedYear(nextYear);
+          setSelectedMonth(nextMonth);
+        }}
+        tabs={tabs}
+        activeTab={selectedTab}
+        onTabChange={setSelectedTab}
+        series={chartSeries}
+        data={apiChartData}
+        showFilters={false}
+      />
 
-              <div className="mt-4">
-                <FirebaseTest topic="fii-dii" title="FII DII Alerts" />
-              </div>
+      <div className="mt-4">
+        <FirebaseTest topic="fii-dii" title="FII DII Alerts" />
+      </div>
 
-              {!hasApiData ? (
-                <p className="small text-secondary mt-3 mb-0">
-                  Live data is unavailable right now.
-                </p>
-              ) : null}
+      {!hasApiData ? (
+        <p className="small text-secondary mt-3 mb-0">
+          Live data is unavailable right now.
+        </p>
+      ) : null}
 
-              <div
-                className="fii-data-table mt-4"
-                aria-label="FII DII daily activity table"
-              >
-                <CommonTable
-                  columns={tableColumns}
-                  mobileColumns={mobileTableColumns}
-                  headerGroups={tableHeaderGroups}
-                  data={activityRows}
-                  caption="FII and DII buying, selling and net cash market activity data"
-                  emptyTitle="No Live Data Available"
-                  emptyMessage="Please check again later."
-                  rowClassName={(row) =>
-                    row.summary ? "table-light fw-semibold" : ""
-                  }
-                  itemLabel="records"
-                  pagination={false}
-                  pageSize={25}
-                  pageSizeOptions={[25, 50, 100]}
-                  paginationResetKey={`${selectedTab}-${selectedYear}-${selectedMonth}`}
-                  tableStyle={{
-                    minWidth: getTableMinWidth(selectedTab, tableColumns),
-                  }}
-                  containerClassName="rounded-3 bg-body border-0 border-bottom"
-                  tableClassName="small"
-                />
-              </div>
+      <div
+        className="fii-data-table mt-4"
+        aria-label="FII DII daily activity table"
+      >
+        <CommonTable
+          columns={tableColumns}
+          mobileColumns={mobileTableColumns}
+          headerGroups={tableHeaderGroups}
+          data={activityRows}
+          caption="FII and DII buying, selling and net cash market activity data"
+          emptyTitle="No Live Data Available"
+          emptyMessage="Please check again later."
+          rowClassName={(row) =>
+            row.summary ? "table-light fw-semibold" : ""
+          }
+          itemLabel="records"
+          pagination={false}
+          pageSize={25}
+          pageSizeOptions={[25, 50, 100]}
+          paginationResetKey={`${selectedTab}-${selectedYear}-${selectedMonth}`}
+          tableStyle={{
+            minWidth: getTableMinWidth(selectedTab, tableColumns),
+          }}
+          containerClassName="rounded-3 bg-body border-0 border-bottom"
+          tableClassName="small"
+        />
+      </div>
 
-              <FiiDiiContent
-                openFaqIndex={openFaqIndex}
-                onFaqToggle={setOpenFaqIndex}
-              />
-            </div>
-          </div>
-          <div className="col-xl-3 sticky-top" style={{ top: "1rem" }}>
-            <FiiDiiSidebar />
-          </div>
-        </div>
-      </BootstrapPageShell>
-    </main>
+      <FiiDiiContent
+        openFaqIndex={openFaqIndex}
+        onFaqToggle={setOpenFaqIndex}
+      />
+    </div>
   );
 }
 
-function FiiDiiSummaryCards({ row, tab }) {
+export function ActivityLoading({ description }) {
+  return (
+    <div aria-busy="true" data-route-loading>
+      <ActivityHeader
+        description={description}
+        lastUpdated="Loading..."
+        selectedYear={defaultYear}
+        selectedMonth={defaultMonth}
+        loading
+      />
+      <FiiDiiSummaryCards tab={tabs[0]} loading />
+      <div className="border rounded-3 bg-body-tertiary" style={{ height: 420 }} />
+    </div>
+  );
+}
+
+function ActivityHeader({
+  description,
+  lastUpdated,
+  selectedYear,
+  selectedMonth,
+  setSelectedYear,
+  setSelectedMonth,
+  loading = false,
+}) {
+  return (
+    <div className="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 gap-md-4 mb-4">
+      <div>
+        <div className="d-flex align-items-center gap-2 mb-1">
+          <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
+            FII & DII Activity
+          </h1>
+          <InfoPopover description={description} />
+        </div>
+        <p className="small d-flex align-items-center gap-1 mt-1 mb-0 text-secondary">
+          <small>
+            Last Updated At:{" "}
+            <span className="text-secondary">{lastUpdated}</span>
+          </small>
+        </p>
+      </div>
+      <div
+        className="d-flex flex-wrap gap-2 flex-shrink-0 mt-0"
+        aria-label="Chart period filters"
+      >
+        <select
+          className="form-select form-select-sm w-auto bg-body-tertiary border-secondary-subtle text-body shadow-none"
+          value={selectedYear}
+          aria-label="Year"
+          disabled={loading}
+          onChange={(event) => setSelectedYear(event.target.value)}
+        >
+          {yearOptions.map((option) => (
+            <option value={option} key={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <select
+          className="form-select form-select-sm w-auto bg-body-tertiary border-secondary-subtle text-body shadow-none"
+          value={selectedMonth}
+          aria-label="Month"
+          disabled={loading}
+          onChange={(event) => setSelectedMonth(event.target.value)}
+        >
+          {monthOptions.map(([value, label]) => (
+            <option value={value} key={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+function FiiDiiSummaryCards({ row, tab, loading = false }) {
   const summaryValues = getSummaryValues(row, tab);
   const combinedNet =
     summaryValues.first.value === null || summaryValues.second.value === null
@@ -316,7 +338,11 @@ function FiiDiiSummaryCards({ row, tab }) {
           <div className="col-6 col-lg-3" key={card.label}>
             <article className="h-100 border-0 bg-secondary bg-opacity-10 p-3">
               <div className={`fs-5 fw-bold lh-sm mb-1 ${valueClass}`}>
-                {card.date ?? formatSignedSummaryAmount(card.value)}
+                {loading ? (
+                  <span className="placeholder col-7" aria-hidden="true" />
+                ) : (
+                  card.date ?? formatSignedSummaryAmount(card.value)
+                )}
               </div>
               <p className="mb-0 text-body-emphasis">{card.label}</p>
             </article>
@@ -852,7 +878,7 @@ function FiiDiiContent({ openFaqIndex, onFaqToggle }) {
           </article>
           <article className="col-md-4 d-flex gap-3">
             <span className="d-inline-flex align-items-start justify-content-center text-primary fs-4 flex-shrink-0">
-              <i className="fa-solid fa-arrow-trend-down" aria-hidden="true" />
+              <TrendingDown aria-hidden="true" />
             </span>
             <div>
               <h3 className="fs-6 fw-bold mb-2 text-body-emphasis">
@@ -867,7 +893,7 @@ function FiiDiiContent({ openFaqIndex, onFaqToggle }) {
           </article>
           <article className="col-md-4 d-flex gap-3">
             <span className="d-inline-flex align-items-start justify-content-center text-primary fs-4 flex-shrink-0">
-              <i className="fa-solid fa-scale-balanced" aria-hidden="true" />
+              <Scale aria-hidden="true" />
             </span>
             <div>
               <h3 className="fs-6 fw-bold mb-2 text-body-emphasis">
@@ -1158,7 +1184,6 @@ function toActivityRows(rows, columns) {
 function toChartData(rows, tab) {
   return rows
     .filter((row) => row.date !== "Month till date")
-    .slice()
     .reverse()
     .map((row) => {
       if (tab === "F&O") {
@@ -1239,6 +1264,8 @@ function getTabId(tab) {
     .replace(/[^a-z0-9]+/g, "-")}`;
 }
 
+const amountFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+
 function formatAmount(value, signed = false) {
   const amount = Number(value);
 
@@ -1246,22 +1273,18 @@ function formatAmount(value, signed = false) {
     return "N/A";
   }
 
-  const formattedAmount = new Intl.NumberFormat("en-IN", {
-    maximumFractionDigits: 2,
-  }).format(Math.abs(amount));
+  const formattedAmount = amountFormatter.format(Math.abs(amount));
   const sign = amount < 0 ? "−" : signed && amount > 0 ? "+" : "";
   return `${sign}₹${formattedAmount} Cr`;
 }
 
 function getLatestDailyActivityRow(rows) {
-  return (
-    (Array.isArray(rows) ? rows : [])
-      .filter((row) => row?.date && row.date !== "Month till date")
-      .slice()
-      .sort((left, right) =>
-        String(right.date).localeCompare(String(left.date)),
-      )[0] ?? null
-  );
+  let latest = null;
+  for (const row of rows) {
+    if (!row?.date || row.date === "Month till date") continue;
+    if (!latest || row.date > latest.date) latest = row;
+  }
+  return latest;
 }
 
 function toFiniteNumber(value) {
@@ -1279,26 +1302,32 @@ function formatSignedSummaryAmount(value) {
     return "—";
   }
 
-  const amount = new Intl.NumberFormat("en-IN", {
-    maximumFractionDigits: 2,
-  }).format(Math.abs(value));
+  const amount = amountFormatter.format(Math.abs(value));
   const sign = value > 0 ? "+" : value < 0 ? "−" : "";
   return `${sign}₹${amount} Cr`;
 }
 
+// API rows use Indian trading dates. Keep labels identical during SSR and
+// hydration, including for visitors west of India.
+const activityDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const shortDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
 function formatDate(value) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(`${value}T00:00:00+05:30`));
+  return activityDateFormatter.format(new Date(`${value}T00:00:00Z`));
 }
 
 function formatShortDate(value) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(`${value}T00:00:00+05:30`));
+  return shortDateFormatter.format(new Date(`${value}T00:00:00Z`));
 }
 
 function formatLastUpdated(row) {
@@ -1353,12 +1382,7 @@ function getApiTimeParts(value) {
 }
 
 function formatDateParts({ year, month, day }) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
+  return activityDateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 function formatTimeParts({ hour, minute }) {

@@ -1,7 +1,12 @@
+import { Suspense } from "react";
+import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
+import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { getBreadcrumbs } from "../../../lib/page-data";
 import { createRouteMetadata } from "../../route-metadata";
 import { siteUrl } from "../../../lib/routes";
 import { getFiiDiiActivity } from "../../../lib/services/fii-dii";
-import FiiDiiDataPageClient from "./fii-dii-page-client";
+import FiiDiiDataPageClient, { ActivityLoading } from "./fii-dii-page-client";
+import FiiDiiSidebar from "./fii-dii-sidebar";
 import { getRobots } from "../../../lib/seo-env.js";
 
 // No trailing slash, same as the canonical (/fii-dii-data/ redirects)
@@ -106,14 +111,38 @@ async function fetchFiiDiiActivity(params) {
   });
 }
 
-export default async function FiiDiiDataPage() {
+export default function FiiDiiDataPage() {
   const defaultPeriod = getDefaultPeriod();
-  const initialActivity = await getFiiDiiActivityWithFallback({
+  const activity = getFiiDiiActivityWithFallback({
     year: String(defaultPeriod.year),
     month: String(defaultPeriod.month),
     type: "cash",
     revalidate,
   });
+
+  return (
+    <main id="main-content" className="fii-dii-page">
+      <BootstrapPageShell>
+        <div className="row g-4 align-items-start seo-layout fii-dii-page">
+          <div className="col-xl-9">
+            <Breadcrumbs breadcrumbs={getBreadcrumbs("/fii-dii-data")} prefetch={false} />
+            <Suspense fallback={<ActivityLoading description={pageDescription} />}>
+              <ActivityResults activity={activity} />
+            </Suspense>
+          </div>
+          <div className="col-xl-3 sticky-top" style={{ top: "1rem" }}>
+            <FiiDiiSidebar />
+          </div>
+        </div>
+      </BootstrapPageShell>
+    </main>
+  );
+}
+
+// The dataset metadata and the filters must use the same resolved month,
+// including when the requested month has no trading days yet.
+async function ActivityResults({ activity }) {
+  const initialActivity = await activity;
   const structuredData = getStructuredData(initialActivity.period);
 
   return (
@@ -330,11 +359,11 @@ function getLatestFiiDiiPeriod(rows) {
     return null;
   }
 
-  const latestDate = rows
-    .map((row) => String(row?.date ?? ""))
-    .filter((date) => /^\d{4}-\d{2}/.test(date))
-    .sort()
-    .at(-1);
+  let latestDate = "";
+  for (const row of rows) {
+    const date = String(row?.date ?? "");
+    if (date > latestDate && /^\d{4}-\d{2}/.test(date)) latestDate = date;
+  }
 
   if (!latestDate) {
     return null;

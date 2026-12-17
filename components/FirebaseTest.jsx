@@ -1,10 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  listenForegroundMessages,
-  requestFCMToken,
-} from "../lib/firebase";
 
 const LAST_NOTIFICATION_KEY = "ep:last-fcm-notification";
 
@@ -41,6 +37,7 @@ export default function FirebaseTest({
         return;
       }
 
+      const { requestFCMToken } = await import("../lib/firebase");
       const fcmToken = await requestFCMToken();
 
       if (!fcmToken) {
@@ -48,7 +45,6 @@ export default function FirebaseTest({
         return;
       }
 
-      console.log("FCM Token:", fcmToken);
       setToken(fcmToken);
 
       const response = await fetch("/api/firebase/subscribe-topic", {
@@ -86,11 +82,11 @@ export default function FirebaseTest({
     }
 
     await navigator.clipboard.writeText(token);
-    console.log("FCM Token copied:", token);
     setStatus("FCM token copied.");
   }
 
   useEffect(() => {
+    setPermission(getNotificationPermission());
     const notification = getInitialNotification();
 
     if (notification) {
@@ -100,22 +96,31 @@ export default function FirebaseTest({
   }, []);
 
   useEffect(() => {
+    if (permission !== "granted") return;
+
+    let disposed = false;
     let unsubscribe;
 
     async function init() {
+      const { listenForegroundMessages } = await import("../lib/firebase");
+      if (disposed) return;
       unsubscribe = await listenForegroundMessages((payload) => {
-        console.log("Message received:", payload);
+        if (disposed) return;
         showNotificationInWidget(payload, setLatestNotification, setStatus);
         showForegroundNotification(payload);
       });
+      if (disposed) unsubscribe?.();
     }
 
-    init();
+    init().catch(() => {
+      if (!disposed) setStatus("Foreground notifications are unavailable.");
+    });
 
     return () => {
+      disposed = true;
       unsubscribe?.();
     };
-  }, []);
+  }, [permission]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.serviceWorker) {

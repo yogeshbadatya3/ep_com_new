@@ -42,10 +42,12 @@ function SessionRestorer() {
 }
 
 // The Google SDK inserts its own script on mount. Keep it off the initial
-// stock page download, but start immediately if someone opens sign-in.
+// market page download, but start immediately if someone opens sign-in.
 function GoogleAuth({ children }) {
   const pathname = usePathname();
-  const [ready, setReady] = useState(() => !pathname?.startsWith("/share-price/"));
+  const [ready, setReady] = useState(
+    () => pathname !== "/fii-dii-data" && !pathname?.startsWith("/share-price/"),
+  );
   const modalOpen = Boolean(children);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LayoutLink as Link } from "./layout-link";
 
 export default function LeadForm({
   source = "",
