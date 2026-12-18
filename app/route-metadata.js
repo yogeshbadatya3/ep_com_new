@@ -10,7 +10,7 @@ export function createRouteMetadata(path) {
       title: "Page Not Found",
       description: "The requested EquityPandit page could not be found.",
       keywords: getSeoKeywords(["page not found"]),
-      robots: getRobots({ noIndex: true }),
+      robots: getRobots(),
     };
   }
 

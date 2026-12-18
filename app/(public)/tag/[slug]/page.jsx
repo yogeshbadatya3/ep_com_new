@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
       // These titles end with the brand, so skip the layout template
       title: { absolute: "Tag Not Found - EquityPandit" },
       description: "The requested EquityPandit tag archive could not be found.",
-      robots: getRobots({ noIndex: true })
+      robots: getRobots()
     };
   }
 
