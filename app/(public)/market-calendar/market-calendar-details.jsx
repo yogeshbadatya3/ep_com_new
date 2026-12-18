@@ -599,7 +599,7 @@ export default function MarketCalendarDetails({
           {item.logo && (
             <img
               src={item.logo}
-              alt=""
+              alt={`${item.company} logo`}
               width="24"
               height="24"
               className="border rounded p-1 flex-shrink-0"

@@ -13,7 +13,7 @@ export default function DhanIpoActions() {
         src="/images/partners/dhan.png"
         width="80"
         height="24"
-        alt="dhan"
+        alt="Dhan"
         className="align-middle"
         loading="lazy"
         decoding="async"

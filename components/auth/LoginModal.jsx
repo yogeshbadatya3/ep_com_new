@@ -748,7 +748,7 @@ export function LoginModal({ GoogleAuth }) {
               <div className="position-relative d-flex align-items-center gap-2 pe-5 pe-md-0 mb-md-4">
                 <img
                   src="/images/home/EP.svg"
-                  alt=""
+                  alt="EquityPandit mark"
                   width={36}
                   height={36}
                   className="flex-shrink-0"

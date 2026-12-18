@@ -18,7 +18,7 @@ const nextConfig = {
   // This option replaces Next's own list, so that list is kept and Googlebot
   // and the SEO audit crawlers are added to it.
   htmlLimitedBots: new RegExp(
-    `${HTML_LIMITED_BOT_UA_RE.source}|Googlebot|AhrefsBot|SemrushBot|Screaming Frog`,
+    `${HTML_LIMITED_BOT_UA_RE.source}|Googlebot|AhrefsBot|SemrushBot|Screaming Frog|bot|crawler|spider|slurp|audit`,
     "i",
   ),
   // Prevent production builds from replacing assets used by a running dev server.
@@ -75,6 +75,15 @@ allowedDevOrigins: ["*"],
       // change, so an immutable header makes the browser keep stale code.
       ...(process.env.NODE_ENV === "production"
         ? [
+            {
+              source: "/:path*",
+              headers: [
+                {
+                  key: "Strict-Transport-Security",
+                  value: "max-age=31536000",
+                },
+              ],
+            },
             {
               source: "/_next/static/:path*",
               headers: [

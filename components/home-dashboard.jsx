@@ -995,7 +995,7 @@ function MustReadMobileStory({ item, nearby }) {
               <HomeSectionImage
                 nearby={nearby}
                 src={item.image}
-                alt=""
+                alt={item.title}
                 className="w-100 h-100 object-fit-cover"
                 fill
                 sizes="33vw"
@@ -2592,7 +2592,7 @@ export function HomeDashboard({
                                   {item.image ? (
                                     <Image
                                       src={item.image}
-                                      alt=""
+                                      alt={item.title}
                                       className="w-100 border h-100 rounded-2 object-fit-cover"
                                       fill
                                       sizes="33vw"
@@ -3261,11 +3261,10 @@ export function HomeDashboard({
               <span className="d-flex align-items-center gap-2 mb-2">
                 <img
                   src="/images/home/EP.svg"
-                  alt=""
+                  alt="EquityPandit mark"
                   width={36}
                   height={36}
                   className="flex-shrink-0"
-                  aria-hidden="true"
                 />
                 <span className="fw-bold text-white">Ask The Analyst</span>
               </span>
@@ -3287,7 +3286,7 @@ export function HomeDashboard({
                 </span>
                 <Image
                   src="/images/ask-the-analyst/ask1.png"
-                  alt=""
+                  alt="Ask The Analyst illustration"
                   className="object-fit-contain flex-shrink-0"
                   width={88}
                   height={44}

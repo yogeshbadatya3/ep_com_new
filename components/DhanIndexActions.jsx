@@ -15,7 +15,7 @@ export default function DhanIndexActions() {
         <img
           src="/images/partners/dhan-60.webp"
           srcSet="/images/partners/dhan-60.webp 1x, /images/partners/dhan-120.webp 2x, /images/partners/dhan.webp 3x"
-          alt="dhan"
+          alt="Dhan"
           width="64"
           height="19"
           loading="lazy"

@@ -14,9 +14,9 @@ export const revalidate = 0;
 
 // Same title and description as the live www.equitypandit.com/sgxnifty/
 // page. The title is used as is, without the layout's " | EquityPandit".
-const title = "SGX Nifty Live Price Today";
+const title = "SGX Nifty Live Price Today: Latest Price, Market Cues & Analysis";
 const description =
-  "Latest SGX Nifty Live trend with real time data and analysis. Track the live SGX Nifty price impact on Nifty50 contract. Analyze the trend on EquityPandit.";
+  "Follow SGX Nifty live price and market cues for the Nifty 50 opening. Check current trends, trading hours, futures context and how GIFT Nifty relates to SGX Nifty.";
 // No trailing slash: /sgxnifty/ redirects to /sgxnifty (trailingSlash: false)
 // and the sitemap lists /sgxnifty.
 const path = "/sgxnifty";
@@ -183,7 +183,7 @@ function parseApiDate(value) {
 }
 
 function toIsoDate(value) {
-  return parseApiDate(value)?.toISOString() || "2026-08-04T06:03:00.000Z";
+  return parseApiDate(value)?.toISOString();
 }
 
 function isWithinMarketHours() {
@@ -250,8 +250,7 @@ function getStructuredData(modifiedTime) {
           "@id": primaryImageId,
         },
         image: { "@id": primaryImageId },
-        datePublished: "2023-07-04T12:33:26+00:00",
-        dateModified: modifiedTime,
+        ...(modifiedTime ? { dateModified: modifiedTime } : {}),
         description,
         breadcrumb: {
           "@id": breadcrumbId,

@@ -240,7 +240,7 @@ export default function AskTheAnalyst() {
           {/* ask1.png decorative image */}
           <img
             src="/images/ask-the-analyst/ask1.png"
-            alt=""
+            alt="Ask The Analyst illustration"
             className="d-none d-sm-block flex-shrink-0"
             style={{
               height: "44px",

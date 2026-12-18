@@ -234,7 +234,7 @@ export function NewsArticleStream({
                         <img
                           src="/images/brand/logo-black.png"
                           height={20}
-                          alt="Logo"
+                          alt="EquityPandit"
                           className="logo-light"
                         />
 
@@ -242,7 +242,7 @@ export function NewsArticleStream({
                         <img
                           src="/images/brand/logo-white.png"
                           height={20}
-                          alt="Logo"
+                          alt="EquityPandit"
                           className="logo-dark"
                         />
 

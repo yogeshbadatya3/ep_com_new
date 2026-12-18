@@ -354,7 +354,7 @@ function CategoryNewsList({
                       <div className="ratio ratio-16x9 overflow-hidden bg-body-tertiary">
                         <NewsPhoto
                           src={image}
-                          alt=""
+                          alt={title}
                           {...categoryImageProps}
                           className="w-100 h-100 object-fit-cover border rounded-3"
                           loading={index === 0 ? "eager" : "lazy"}
@@ -565,7 +565,7 @@ function MobileCategoryStory({ story, isLast }) {
           <div className="ratio ratio-16x9 overflow-hidden bg-body-tertiary">
             <NewsPhoto
               src={image}
-              alt=""
+              alt={title}
               width={320}
               height={180}
               sizes="33vw"

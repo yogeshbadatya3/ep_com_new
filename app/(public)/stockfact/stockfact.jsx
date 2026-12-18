@@ -96,7 +96,7 @@ export function StockFact({ popularStocks = [] }) {
               {/* Left candlesticks */}
               {/* <img
                 src="/images/stockfact/stockfact1.png"
-                alt=""
+                alt="Candlestick chart illustration"
                 aria-hidden="true"
                 className="position-absolute d-none d-md-block"
                 style={{
@@ -116,7 +116,7 @@ export function StockFact({ popularStocks = [] }) {
               {/* Right chart */}
               {/* <img
                 src="/images/stockfact/stockfact2.png"
-                alt=""
+                alt="Stock price chart illustration"
                 aria-hidden="true"
                 className="position-absolute d-none d-md-block"
                 style={{

@@ -601,10 +601,9 @@ export function IconLinkGridPanel({
                     src={`/images/sidebar/${svgIcon}.svg`}
                     loading={deferIcons ? "lazy" : undefined}
                     fetchPriority={deferIcons ? "low" : undefined}
-                    alt=""
+                    alt={`${label} icon`}
                     width="25"
                     height="25"
-                    aria-hidden="true"
                   />
                 ) : (
                   <i
