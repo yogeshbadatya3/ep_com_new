@@ -10,6 +10,7 @@ import { MarketPulseCard } from "./common/market-pulse-card";
 import { EP_ORIGIN } from "../lib/server-api-config";
 import { fetchEpJson } from "../lib/services/clients/ep-origin-client";
 import { PageHeader } from "./page-header";
+import { StickySidebar } from "./common/sticky-sidebar";
 
 export async function RouteContent({ route }) {
   if (route.group === "news" && (!route.dynamic || route.params?.category)) {
@@ -84,7 +85,7 @@ export async function RouteContent({ route }) {
                     />
                   </div>
 
-                  <aside className="col-lg-4">
+                  <StickySidebar as="aside" className="col-lg-4">
                     <div className="card dashboard-card">
                       <div className="card-body">
                         <h2 className="section-title mb-3">Page Tools</h2>
@@ -104,7 +105,7 @@ export async function RouteContent({ route }) {
                         </div>
                       </div>
                     </div>
-                  </aside>
+                  </StickySidebar>
                 </div>
 
                 {!canViewRoute ? <LockedPage route={route} access={access} /> : null}

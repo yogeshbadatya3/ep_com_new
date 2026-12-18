@@ -6,6 +6,7 @@ import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { TopIndexPerformers } from "../../../components/common/top-index-performers";
 import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
+import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
@@ -22,6 +23,7 @@ export default function GiftNiftyPageClient({
   futurePromise,
   predictionPromise,
   marketPredictionsPromise,
+  marketPulse,
   description,
 }) {
   return (
@@ -105,15 +107,16 @@ export default function GiftNiftyPageClient({
             </div>
           </div>
 
-          <div className="col-xl-3">
+          <StickySidebar as="aside" className="col-12 col-xl-3">
             <div className="d-grid gap-3">
               <TopIndexPerformers />
               <IntradayTradersCard />
+              {marketPulse}
               <Suspense fallback={<MarketPredictionCardFallback />}>
                 <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
               </Suspense>
             </div>
-          </div>
+          </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>

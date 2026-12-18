@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { ScreenerSidebar } from "../../../components/common/common-sidebar";
+import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { marketMoverTabs, priceScanTabs } from "../../../lib/market-movers";
@@ -212,12 +213,9 @@ export function ScreenerLandingPage() {
             />
           </section>
 
-          <div
-            className="col-xl-3 d-none d-xl-block sticky-top"
-            style={{ top: "1rem" }}
-          >
+          <StickySidebar as="aside" className="col-xl-3 d-none d-xl-block">
             <ScreenerSidebar />
-          </div>
+          </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>

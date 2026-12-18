@@ -5,6 +5,7 @@ import { Suspense, use, useState } from "react";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { CommonSidebar } from "../../../components/common/common-sidebar";
+import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import LeadForm from "../../../components/LeadForm";
@@ -91,14 +92,14 @@ export default function SgxNiftyPageClient({
             </div>
           </div>
 
-          <div className="col-xl-3">
+          <StickySidebar as="aside" className="col-12 col-xl-3">
             {/* Keep the sidebar icons out of the preload queue ahead of CSS. */}
             <CommonSidebar
               ariaLabel="SGX Nifty related links"
               prefetch={false}
               deferIcons
             />
-          </div>
+          </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>

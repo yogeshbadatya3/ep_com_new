@@ -9,13 +9,17 @@ import {
 import GiftNiftyPageClient from "./gift-nifty-page-client";
 import { giftNiftyFaqItems } from "./gift-nifty-faqs";
 import { getMarketPredictions } from "../../../lib/services/predictions";
+import { MarketPulseCard } from "../../../components/common/market-pulse-card";
+import { EP_ORIGIN } from "../../../lib/server-api-config";
+import { fetchEpJson } from "../../../lib/services/clients/ep-origin-client";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 // Same title and description as the live www.equitypandit.com/giftnifty/
 // page. The title is used as is, without the layout's " | EquityPandit".
-const title = "GIFT Nifty Live Today (SGX Nifty) - Price, Chart & Market Updates";
+const title =
+  "GIFT Nifty Live Today (SGX Nifty) - Price, Chart & Market Updates";
 const description =
   "Get GIFT NIFTY LIVE (SGX Nifty) levels, today's high/low, and next trading session prediction. Updated live for accurate decision-making.";
 // No trailing slash: /giftnifty/ redirects to /giftnifty (trailingSlash: false)
@@ -105,10 +109,25 @@ export default function GiftNiftyPage() {
         futurePromise={futurePromise}
         predictionPromise={predictionPromise}
         marketPredictionsPromise={marketPredictionsPromise}
+        marketPulse={
+          <Suspense fallback={<MarketPulseCard loading />}>
+            <GiftNiftyMarketPulse />
+          </Suspense>
+        }
         description={description}
       />
     </>
   );
+}
+
+async function GiftNiftyMarketPulse() {
+  const path = EP_ORIGIN.endsWith("/v1")
+    ? "users/market-pulse"
+    : "v1/users/market-pulse";
+  const payload = await fetchEpJson(path, { timeoutMs: 5000 });
+  const data = payload?.status && payload.data?.trend ? payload.data : null;
+
+  return <MarketPulseCard data={data} />;
 }
 
 async function QuoteStructuredData({ quotePromise }) {

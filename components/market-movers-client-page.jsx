@@ -8,6 +8,7 @@ import { normalizeMarketMoverRow } from "../lib/market-movers";
 import { MarketMoverContent } from "./market-mover-content";
 import { MarketMoverFilters } from "./market-mover-filters";
 import { ScreenerSidebar } from "./common/common-sidebar";
+import { StickySidebar } from "./common/sticky-sidebar";
 import InfoPopover from "./InfoPopover";
 
 function getFilteredTitle(slug, exchange, period) {
@@ -116,9 +117,9 @@ export function MarketMoversClientPage(props) {
             <MarketMoverContent content={content} />
           </div>
 
-          <div className="col-12 col-xl-3 sticky-top" style={{ top: "1rem" }}>
+          <StickySidebar as="aside" className="col-12 col-xl-3">
             <ScreenerSidebar />
-          </div>
+          </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>

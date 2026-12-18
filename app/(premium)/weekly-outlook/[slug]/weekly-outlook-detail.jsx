@@ -4,6 +4,7 @@ import { ZoneCandlestickChart } from "../../../(public)/share-price/[slug]/stock
 import { BootstrapPageShellXl } from "../../../../components/bootstrap-page-shell-xl";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { CommonSidebar } from "../../../../components/common/common-sidebar";
+import { StickySidebar } from "../../../../components/common/sticky-sidebar";
 import DhanActions from "../../../../components/DhanActions";
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import {
@@ -75,9 +76,9 @@ export function WeeklyOutlookDetail({ outlook }) {
             )}
           </article>
 
-          <div className="col-12 col-xl-3">
+          <StickySidebar as="aside" className="col-12 col-xl-3">
             <CommonSidebar ariaLabel={`${stock.name} related market links`} />
-          </div>
+          </StickySidebar>
         </div>
       </BootstrapPageShellXl>
     </main>
