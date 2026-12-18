@@ -201,7 +201,7 @@ export function ScreenerLandingPage() {
       />
 
       <BootstrapPageShell>
-        <Breadcrumbs breadcrumbs={breadcrumbs} />
+        <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
 
         <div className="row g-4 align-items-start seo-layout">
           <section className="col-xl-9" aria-labelledby="screener-title">

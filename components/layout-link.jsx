@@ -13,6 +13,8 @@ export function LayoutLink({ prefetch, ...props }) {
     pathname === "/market-today" ||
     pathname === "/news" ||
     pathname === "/prediction" ||
+    pathname === "/screener" ||
+    pathname?.startsWith("/screener/") ||
     pathname?.startsWith("/share-price/");
   return <Link {...props} prefetch={skipPrefetch ? false : prefetch} />;
 }

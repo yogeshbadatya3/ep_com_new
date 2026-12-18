@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { LayoutLink as Link } from "./layout-link";
 import { useTransition } from "react";
 
 const DEFAULT_PAGE_SIZE = 25;
