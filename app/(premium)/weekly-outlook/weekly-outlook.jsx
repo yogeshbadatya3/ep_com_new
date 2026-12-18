@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { Suspense, use, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -16,26 +16,16 @@ const pageBreadcrumbs = getBreadcrumbs("/weekly-outlook");
    Weekly Outlook
 ========================================================================== */
 export function WeeklyOutlook({
-  initialRows = [],
-  initialSectors = [],
-  paginationMeta,
-  perPage = 15,
-  initialFilters = {},
-  currentPage = 1,
+  stocks,
+  sectors,
+  perPage,
+  sectorCode,
+  currentPage,
   start,
   end,
   faqs = [],
   description,
 }) {
-  const totalRecords =
-    Number(paginationMeta?.totalRecords ?? paginationMeta?.total ?? 0) || 0;
-  const totalPages =
-    Number(
-      paginationMeta?.totalPages ??
-        paginationMeta?.pages ??
-        Math.ceil(totalRecords / perPage),
-    ) || 1;
-
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -47,61 +37,12 @@ export function WeeklyOutlook({
   const [sectorSearch, setSectorSearch] = useState("");
   const [isSectorOpen, setIsSectorOpen] = useState(true);
 
-  /* ==========================================================================
-     Initial filters (same approach as share-price)
-  ========================================================================== */
-  const [selectedSectorCode, setSelectedSectorCode] = useState(
-    String(initialFilters?.sectorCode ?? "").trim(),
-  );
+  const [selectedSectorCode, setSelectedSectorCode] = useState(sectorCode);
 
-  /* ==========================================================================
-     Keep local state synchronized with server URL state
-  ========================================================================== */
   useEffect(() => {
-    setSelectedSectorCode(
-      String(initialFilters?.sectorCode ?? "").trim(),
-    );
-  }, [initialFilters?.sectorCode]);
+    setSelectedSectorCode(sectorCode);
+  }, [sectorCode]);
 
-  /* ==========================================================================
-     Sectors
-  ========================================================================== */
-  const uniqueSectors = useMemo(() => {
-    const seenCodes = new Set();
-
-    return initialSectors
-      .filter((sector) => {
-        const code = String(sector?.code ?? "").trim();
-        if (!code || seenCodes.has(code)) return false;
-        seenCodes.add(code);
-        return true;
-      })
-      .sort((a, b) =>
-        String(a?.name ?? "").localeCompare(String(b?.name ?? "")),
-      );
-  }, [initialSectors]);
-
-  const filteredSectors = useMemo(() => {
-    const query = sectorSearch.trim().toLowerCase();
-
-    if (!query) {
-      return uniqueSectors;
-    }
-
-    return uniqueSectors.filter((sector) =>
-      String(sector?.name ?? "")
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [uniqueSectors, sectorSearch]);
-
-  const selectedSectorName = uniqueSectors.find(
-    (sector) => sector.code === selectedSectorCode,
-  )?.name;
-
-  /* ==========================================================================
-     Filter handlers
-  ========================================================================== */
   function handleFilterChange(filters) {
     const params = new URLSearchParams(searchParams.toString());
 
@@ -134,45 +75,22 @@ export function WeeklyOutlook({
     setSelectedSectorCode(code);
   }
 
-  /* ==========================================================================
-     Detect Header Height
-  ========================================================================== */
+  // Only the open mobile drawer needs to track the sticky header.
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return undefined;
-    }
-
+    if (!mobileFiltersOpen) return;
+    const desktop = window.matchMedia("(min-width: 1200px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileFiltersOpen(false);
+    };
     const header = document.querySelector("header");
-
-    if (!header) {
-      setHeaderHeight(0);
-      return undefined;
-    }
-
-    const updateHeaderHeight = () => {
-      const height = header.getBoundingClientRect().height;
-
-      setHeaderHeight(Math.ceil(height));
-    };
-
-    updateHeaderHeight();
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateHeaderHeight();
-    });
-
-    resizeObserver.observe(header);
-
-    window.addEventListener("resize", updateHeaderHeight);
-    window.addEventListener("orientationchange", updateHeaderHeight);
-
+    const observer = new ResizeObserver(() => setHeaderHeight(header.offsetHeight));
+    if (header) observer.observe(header);
+    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      resizeObserver.disconnect();
-
-      window.removeEventListener("resize", updateHeaderHeight);
-      window.removeEventListener("orientationchange", updateHeaderHeight);
+      observer.disconnect();
+      desktop.removeEventListener("change", closeOnDesktop);
     };
-  }, []);
+  }, [mobileFiltersOpen]);
 
   /* ==========================================================================
      Close Mobile Filter With Escape
@@ -245,7 +163,7 @@ export function WeeklyOutlook({
   /* ==========================================================================
      Filter Content
   ========================================================================== */
-  function renderFilterContent({ mobile = false } = {}) {
+  function renderFilterContent() {
     return (
       <div className="border rounded-0">
         {/* ================================================================
@@ -262,14 +180,14 @@ export function WeeklyOutlook({
                 handleFilterChange({ sectorCode: "" });
                 setSelectedSectorCode("");
                 setSectorSearch("");
-                if (mobile) setMobileFiltersOpen(false);
+                setMobileFiltersOpen(false);
               }}
             >
               CLEAR
             </button>
 
             {/* Mobile Close */}
-            {mobile && (
+            {mobileFiltersOpen && (
               <button
                 type="button"
                 className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
@@ -307,28 +225,12 @@ export function WeeklyOutlook({
             {isSectorOpen && (
               <div className="accordion-collapse show">
                 <div className="accordion-body p-3">
-                  <label
-                    htmlFor={
-                      mobile
-                        ? "mobile-weekly-sector-search"
-                        : "weekly-sector-search"
-                    }
-                    className="visually-hidden"
-                  >
+                  <label htmlFor="weekly-sector-search" className="visually-hidden">
                     Search sectors
                   </label>
-
                   <input
-                    id={
-                      mobile
-                        ? "mobile-weekly-sector-search"
-                        : "weekly-sector-search"
-                    }
-                    name={
-                      mobile
-                        ? "mobile-weekly-sector-search"
-                        : "weekly-sector-search"
-                    }
+                    id="weekly-sector-search"
+                    name="weekly-sector-search"
                     type="search"
                     value={sectorSearch}
                     onChange={(event) => setSectorSearch(event.target.value)}
@@ -345,69 +247,15 @@ export function WeeklyOutlook({
                       overscrollBehavior: "contain",
                     }}
                   >
-                    {filteredSectors.length === 0 ? (
-                      <div className="small text-secondary py-2">
-                        No sectors found.
-                      </div>
-                    ) : (
-                      filteredSectors.map((sector) => {
-                        const code = String(sector?.code ?? "").trim();
-
-                        if (!code) {
-                          return null;
-                        }
-
-                        const isSelected = selectedSectorCode === code;
-
-                        const checkboxId = `${
-                          mobile ? "mobile" : "desktop"
-                        }-weekly-sector-${code}`;
-
-                        return (
-                          <div
-                            key={code}
-                            className="d-flex align-items-center gap-2 py-2 mb-0"
-                            style={{
-                              cursor: "pointer",
-                            }}
-                          >
-                            <input
-                              id={checkboxId}
-                              name={
-                                mobile
-                                  ? "mobile-weekly-sector"
-                                  : "desktop-weekly-sector"
-                              }
-                              type="checkbox"
-                              className="form-check-input m-0"
-                              checked={isSelected}
-                              onChange={() => selectSector(code)}
-                            />
-
-                            <small
-                              className={
-                                isSelected
-                                  ? "text-primary fw-semibold"
-                                  : "text-body"
-                              }
-                            >
-                              <Link
-                                href={`${pathname}?sectorCode=${encodeURIComponent(code)}&page=1`}
-                                prefetch={false}
-                                onClick={(event) => {
-                                  event.preventDefault();
-                                  selectSector(code);
-                                }}
-                                aria-current={isSelected ? "page" : undefined}
-                                className="text-reset text-decoration-none"
-                              >
-                                {sector?.name || "-"}
-                              </Link>
-                            </small>
-                          </div>
-                        );
-                      })
-                    )}
+                    <Suspense fallback={<div style={{ height: 420 }} role="status">Loading sectors…</div>}>
+                      <SectorOptions
+                        sectors={sectors}
+                        search={sectorSearch}
+                        selected={selectedSectorCode}
+                        onSelect={selectSector}
+                        pathname={pathname}
+                      />
+                    </Suspense>
                   </div>
                 </div>
               </div>
@@ -417,28 +265,6 @@ export function WeeklyOutlook({
       </div>
     );
   }
-
-  /* ==========================================================================
-     Mobile Drawer
-  ========================================================================== */
-  const mobileDrawerStyle = {
-    position: "fixed",
-    top: `${headerHeight}px`,
-    right: 0,
-    bottom: 0,
-    width: "min(380px, 92vw)",
-    maxWidth: "100vw",
-    backgroundColor: "var(--bs-body-bg)",
-    zIndex: 1055,
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    transform: mobileFiltersOpen ? "translateX(0)" : "translateX(100%)",
-    transition: "transform 0.25s ease-in-out",
-    boxShadow: mobileFiltersOpen ? "-8px 0 30px rgba(0, 0, 0, 0.12)" : "none",
-    visibility: mobileFiltersOpen ? "visible" : "hidden",
-    overscrollBehavior: "contain",
-  };
 
   /* ==========================================================================
      Mobile Backdrop
@@ -462,12 +288,12 @@ export function WeeklyOutlook({
   ========================================================================== */
   return (
     <BootstrapPageShell>
-      <div className="row g-4 align-items-start seo-layout">
+      <div className="row gy-4 gx-3 gx-xl-4 align-items-start seo-layout">
         <div className="col-12">
           {/* ================================================================
               BREADCRUMBS
           ================================================================ */}
-          <Breadcrumbs breadcrumbs={pageBreadcrumbs} />
+          <Breadcrumbs breadcrumbs={pageBreadcrumbs} prefetch={false} />
 
           {/* ================================================================
               TITLE + MOBILE FILTER
@@ -480,11 +306,11 @@ export function WeeklyOutlook({
               <InfoPopover description={description} />
             </div>
 
-            <Link
-              href="#mobileWeeklyOutlookFilters"
+            <button
+              type="button"
               className="btn btn-outline-primary d-xl-none d-inline-flex align-items-center justify-content-center flex-shrink-0"
-              onClick={(event) => {
-                event.preventDefault();
+              onClick={() => {
+                setHeaderHeight(document.querySelector("header")?.offsetHeight || 0);
                 setMobileFiltersOpen(true);
               }}
               aria-controls="mobileWeeklyOutlookFilters"
@@ -492,7 +318,7 @@ export function WeeklyOutlook({
               aria-label="Open filters"
             >
               <i className="fa-solid fa-sliders" aria-hidden="true" />
-            </Link>
+            </button>
           </div>
 
           {/* ================================================================
@@ -500,77 +326,34 @@ export function WeeklyOutlook({
           ================================================================ */}
           <div className="mt-3">
             <div className="row g-3">
-              {/* ============================================================
-                  DESKTOP FILTER
-              ============================================================ */}
-              <div className="col-12 col-xl-3 d-none d-xl-block">
+              <aside
+                id="mobileWeeklyOutlookFilters"
+                className={`col-xl-3 weekly-sector-panel${mobileFiltersOpen ? " is-open" : ""}`}
+                aria-label="Weekly outlook filters"
+                style={{ "--weekly-header-height": `${headerHeight}px` }}
+              >
                 {renderFilterContent()}
-              </div>
+              </aside>
 
-              {/* ============================================================
-                  WEEKLY OUTLOOK CONTENT
-              ============================================================ */}
               <div className="col-12 col-xl-9">
                 <h2 className="fs-5 fw-semibold text-body-emphasis border-bottom pb-3 mb-0">
-                  {selectedSectorName
-                    ? `${selectedSectorName.replace(/\s+sector$/i, "")} Weekly Outlooks`
-                    : "Weekly Outlooks"}
+                  {selectedSectorCode ? (
+                    <Suspense fallback="Weekly Outlooks">
+                      <SectorHeading sectors={sectors} selected={selectedSectorCode} />
+                    </Suspense>
+                  ) : "Weekly Outlooks"}
                 </h2>
-
-                {/* ========================================================
-                    OUTLOOK LIST
-                ======================================================== */}
-                {initialRows.length > 0 ? (
-                  <div className={isPending ? "opacity-50" : ""}>
-                    <div className="row row-cols-1 row-cols-md-3 gx-4">
-                      {initialRows.map(({ id, symbol, label }) => (
-                        <div className="col" key={id}>
-                          <Link
-                            className="d-block py-3 border-bottom text-body text-decoration-none primary-hover"
-                            href={`/weekly-outlook/${symbol.toLowerCase()}`}
-                            prefetch={false}
-                          >
-                            <span className="d-block fw-bold text-body-emphasis mb-1">
-                              {label}
-                            </span>
-                            <span className="d-block small text-body-secondary mb-1">
-                              {label} Outlook for the Week
-                            </span>
-                            <span className="d-block small text-body-secondary">
-                              {start} &ndash; {end}
-                            </span>
-                          </Link>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* ======================================================
-                        PAGINATION
-                    ====================================================== */}
-                    <div className="mt-3">
-                      <div className="common-table-footer border-top py-2 px-3">
-                        <Pagination
-                          baseUrl="/weekly-outlook"
-                          queryParams={{
-                            sectorCode: initialFilters?.sectorCode,
-                          }}
-                          serverPagination={true}
-                          currentPage={currentPage}
-                          itemLabel="outlooks"
-                          pageSizeOptions={[perPage]}
-                          perPage={perPage}
-                          totalPages={totalPages}
-                          totalRecords={totalRecords}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="alert alert-warning mt-3 mb-0" role="status">
-                    Weekly outlook stocks are currently unavailable for this
-                    sector.
-                  </div>
-                )}
+                <Suspense fallback={<LoadingOutlooks />}>
+                  <StockList
+                    stocks={stocks}
+                    sectorCode={sectorCode}
+                    currentPage={currentPage}
+                    perPage={perPage}
+                    start={start}
+                    end={end}
+                    isPending={isPending}
+                  />
+                </Suspense>
               </div>
             </div>
           </div>
@@ -627,28 +410,107 @@ export function WeeklyOutlook({
         className="d-xl-none"
         style={mobileBackdropStyle}
       />
-
-      {/* ====================================================================
-          MOBILE FILTER DRAWER
-      ==================================================================== */}
-      <aside
-        id="mobileWeeklyOutlookFilters"
-        aria-label="Mobile weekly outlook filters"
-        aria-hidden={!mobileFiltersOpen}
-        className="d-xl-none"
-        style={mobileDrawerStyle}
-      >
-        <div
-          className="flex-grow-1 overflow-auto"
-          style={{
-            minHeight: 0,
-            WebkitOverflowScrolling: "touch",
-            overscrollBehavior: "contain",
-          }}
-        >
-          {renderFilterContent({ mobile: true })}
-        </div>
-      </aside>
     </BootstrapPageShell>
+  );
+}
+
+function SectorHeading({ sectors, selected }) {
+  const name = use(sectors).find(({ code }) => code === selected)?.name;
+  return name ? `${name.replace(/\s+sector$/i, "")} Weekly Outlooks` : "Weekly Outlooks";
+}
+
+function SectorOptions({ sectors, search, selected, onSelect, pathname }) {
+  const query = search.trim().toLowerCase();
+  const matches = use(sectors).filter(({ name }) => name.toLowerCase().includes(query));
+  if (!matches.length) {
+    return <div className="small text-secondary py-2">No sectors found.</div>;
+  }
+  return matches.map(({ code, name }) => (
+    <div key={code} className="d-flex align-items-center gap-2 py-2 mb-0">
+      <input
+        id={`weekly-sector-${code}`}
+        name="weekly-sector"
+        type="checkbox"
+        className="form-check-input m-0"
+        checked={selected === code}
+        onChange={() => onSelect(code)}
+        aria-label={name}
+      />
+      <small className={selected === code ? "text-primary fw-semibold" : "text-body"}>
+        <Link
+          href={`${pathname}?sectorCode=${encodeURIComponent(code)}&page=1`}
+          prefetch={false}
+          onClick={(event) => {
+            event.preventDefault();
+            onSelect(code);
+          }}
+          aria-current={selected === code ? "page" : undefined}
+          className="text-reset text-decoration-none"
+        >
+          {name}
+        </Link>
+      </small>
+    </div>
+  ));
+}
+
+function LoadingOutlooks() {
+  return (
+    <div aria-busy="true" data-route-loading className="weekly-outlook-loading">
+      <span role="status" className="visually-hidden">Loading weekly outlooks…</span>
+    </div>
+  );
+}
+
+function StockList({ stocks, sectorCode, currentPage, perPage, start, end, isPending }) {
+  const { stockRows, totalRecords, totalPages } = use(stocks);
+  return stockRows.length > 0 ? (
+    <div className={isPending ? "opacity-50" : ""}>
+      <div className="row row-cols-1 row-cols-md-3 gx-3 gx-md-4">
+        {stockRows.map(({ id, symbol, label }) => (
+          <div className="col" key={id}>
+            <Link
+              className="d-block py-3 border-bottom text-body text-decoration-none primary-hover"
+              href={`/weekly-outlook/${symbol.toLowerCase()}`}
+              prefetch={false}
+            >
+              <span className="d-block fw-bold text-body-emphasis mb-1">
+                {label}
+              </span>
+              <span className="d-block small text-body-secondary mb-1">
+                {label} Outlook for the Week
+              </span>
+              <span className="d-block small text-body-secondary">
+                {start} &ndash; {end}
+              </span>
+            </Link>
+          </div>
+        ))}
+      </div>
+
+      {/* ======================================================
+          PAGINATION
+      ====================================================== */}
+      <div className="mt-3">
+        <div className="common-table-footer border-top py-2 px-3">
+          <Pagination
+            baseUrl="/weekly-outlook"
+            queryParams={{ sectorCode }}
+            serverPagination={true}
+            currentPage={currentPage}
+            itemLabel="outlooks"
+            pageSizeOptions={[perPage]}
+            perPage={perPage}
+            totalPages={totalPages}
+            totalRecords={totalRecords}
+          />
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div className="alert alert-warning mt-3 mb-0" role="status">
+      Weekly outlook stocks are currently unavailable for this
+      sector.
+    </div>
   );
 }

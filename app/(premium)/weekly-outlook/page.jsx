@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   getMarketScanSectors,
   getMarketStocks,
@@ -108,16 +109,13 @@ function getStringParam(value) {
 }
 
 function normalizeSectors(rows) {
-  return (Array.isArray(rows) ? rows : [])
-    .map((item) => ({
-      code: getSectorCode(item),
-      name: getSectorName(item),
-    }))
-    .filter((sector) => sector.code && sector.name)
-    .map((sector) => ({
-      code: String(sector.code).trim(),
-      name: String(sector.name).trim(),
-    }));
+  const sectors = new Map();
+  for (const item of rows) {
+    const code = getSectorCode(item);
+    const name = getSectorName(item);
+    if (code && name && !sectors.has(code)) sectors.set(code, { code, name });
+  }
+  return [...sectors.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function formatListDate(date) {
@@ -164,24 +162,7 @@ function getStockListLabel(stock, routeIdentifier) {
   return nseSymbol.toUpperCase() || companyName || routeIdentifier;
 }
 
-export default async function WeeklyOutlookPage({ searchParams }) {
-  const params = await searchParams;
-
-  const currentPage = Math.max(1, Number(params?.page) || 1);
-  const sectorCode = getStringParam(params?.sectorCode);
-
-  const [stocks, sectorsResponse] = await Promise.all([
-    getMarketStocks({
-      currentPage,
-      perPage:PAGE_SIZE,
-      sectorCode,
-    }),
-    getMarketScanSectors({ perPage: 1000, currentPage: 1 }),
-  ]);
-  const sectors = normalizeSectors(
-    sectorsResponse?.data ?? sectorsResponse ?? [],
-  );
-
+function normalizeStocks(stocks) {
   const stockRows = (Array.isArray(stocks?.data) ? stocks.data : [])
     .map((stock) => {
       const symbol = getStockRouteIdentifier(stock);
@@ -193,22 +174,14 @@ export default async function WeeklyOutlookPage({ searchParams }) {
     })
     .filter((item) => item.symbol);
 
-  /* ========================================================================
-     PAGINATION
-  ======================================================================== */
-  const totalRecords = Number(stocks?.meta?.totalRecords) || 0;
-  const totalPages = Math.max(1, Number(stocks?.meta?.totalPages) || 1);
+  const totalRecords = Number(stocks.meta?.totalRecords ?? stocks.meta?.total) || 0;
+  const totalPages = Number(stocks.meta?.totalPages ?? stocks.meta?.pages) ||
+    Math.ceil(totalRecords / PAGE_SIZE) || 1;
+  return { stockRows, totalRecords, totalPages };
+}
 
-  /* ========================================================================
-     WEEK
-  ======================================================================== */
-  const week = getWeeklyOutlookWeek();
-  const start = formatListDate(week.articleMonday);
-  const end = formatListDate(week.articleFriday);
-
-  /* ========================================================================
-     JSON-LD
-  ======================================================================== */
+async function OutlookStructuredData({ stocks, currentPage }) {
+  const { stockRows, totalRecords } = await stocks;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -264,6 +237,27 @@ export default async function WeeklyOutlookPage({ searchParams }) {
       })),
     },
   ];
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
+}
+
+export default async function WeeklyOutlookPage({ searchParams }) {
+  const params = await searchParams;
+  const currentPage = Math.max(1, Number(params?.page) || 1);
+  const sectorCode = getStringParam(params?.sectorCode);
+
+  // Start both feeds together. The list and its JSON-LD share one stock request.
+  const stocks = getMarketStocks({ currentPage, perPage: PAGE_SIZE, sectorCode })
+    .then(normalizeStocks);
+  const sectors = getMarketScanSectors({ perPage: 1000, currentPage: 1 })
+    .then(normalizeSectors);
+  const week = getWeeklyOutlookWeek();
   const faqStructuredData = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -274,17 +268,8 @@ export default async function WeeklyOutlookPage({ searchParams }) {
     })),
   };
 
-  /* ========================================================================
-     RENDER
-  ======================================================================== */
   return (
-    <main className="weekly-outlook-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+    <main id="main-content" className="weekly-outlook-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -293,16 +278,18 @@ export default async function WeeklyOutlookPage({ searchParams }) {
       />
       <WeeklyOutlook
         description={pageDescription}
-        initialRows={stockRows}
-        initialSectors={sectors}
-        paginationMeta={stocks?.meta}
+        stocks={stocks}
+        sectors={sectors}
         perPage={PAGE_SIZE}
-        initialFilters={{ sectorCode: sectorCode || "" }}
+        sectorCode={sectorCode || ""}
         currentPage={currentPage}
-        start={start}
-        end={end}
+        start={formatListDate(week.articleMonday)}
+        end={formatListDate(week.articleFriday)}
         faqs={weeklyOutlookFaqs}
       />
+      <Suspense fallback={null}>
+        <OutlookStructuredData stocks={stocks} currentPage={currentPage} />
+      </Suspense>
     </main>
   );
 }
