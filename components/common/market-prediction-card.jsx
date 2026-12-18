@@ -68,7 +68,7 @@ export function MarketPredictionCard({ predictionPromise }) {
 
         <div className="text-center pt-2">
           <Link
-            href={tab?.href || "/prediction"}
+            href={"/prediction"}
             className="small fw-semibold text-primary text-decoration-none"
           >
             View full prediction
