@@ -65,7 +65,7 @@ export function TopIndexPerformers() {
         className="px-3 py-3 text-white"
         style={{ backgroundColor: "#102344" }}
       >
-        <h2 className="h6 fw-bold mb-0">Top performers today</h2>
+        <h2 className="h6 fw-bold mb-0">Quick View</h2>
         <p className="small mb-0 text-secondary">
           <small>Track stocks with the highest gains today.</small>
         </p>
@@ -117,9 +117,9 @@ export function TopIndexPerformers() {
                       <span className="small fw-bold text-body text-truncate">
                         {symbol}
                       </span>
-                      <span className="small text-secondary text-truncate">
-                        {row.name || symbol}
-                      </span>
+                      {/* <span className="small text-secondary text-truncate">
+                          {row.name || symbol}
+                        </span> */}
                     </span>
                     <span className="d-flex flex-column flex-shrink-0 text-end">
                       <span className="small fw-bold text-body">

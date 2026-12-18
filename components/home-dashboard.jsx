@@ -18,7 +18,10 @@ import { ScreenerIcon } from "./home-screener-icon";
 import { HomeSectionImage, useHomeSectionImages } from "./home-section-images";
 import { StickySidebar } from "./common/sticky-sidebar";
 import { PortfolioPromoCarousel } from "./common/common-sidebar";
-import { homeHeroImageProps, isHomeHeroPhoto } from "../lib/page-data/home-hero.mjs";
+import {
+  homeHeroImageProps,
+  isHomeHeroPhoto,
+} from "../lib/page-data/home-hero.mjs";
 
 // Unrelated feed updates shouldn't rebuild the index polylines or the promos.
 const HomeIndexStrip = memo(MarketIndexStrip);
@@ -34,8 +37,12 @@ const numberFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
-const breadthFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
-const investmentFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+const breadthFormatter = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 0,
+});
+const investmentFormatter = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 2,
+});
 const ipoMonthFormatter = new Intl.DateTimeFormat("en-US", { month: "short" });
 const weekdayFormatter = new Intl.DateTimeFormat("en-IN", { weekday: "short" });
 const calendarLabelFormatter = new Intl.DateTimeFormat("en-IN", {
@@ -75,9 +82,7 @@ function logLoadError(message, error) {
 }
 
 function formatBreadthCount(value) {
-  return Number.isFinite(value)
-    ? breadthFormatter.format(value)
-    : "—";
+  return Number.isFinite(value) ? breadthFormatter.format(value) : "—";
 }
 
 function HeroPhoto({ src, alt }) {
@@ -189,7 +194,8 @@ function MarketActionTabbedTable({
                     setActiveTab(tab.key);
                     onTabChange?.(tab.key);
                   }}
-                  className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 fs-6 bg-transparent ${
+                  style={{ fontSize: "15px" }}
+                  className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
                     isActive
                       ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
                       : "text-body-secondary fw-normal"
@@ -219,6 +225,7 @@ function MarketActionTabbedTable({
                     setActiveTab(tab.key);
                     onTabChange?.(tab.key);
                   }}
+                  style={{ fontSize: "15px" }}
                   type="button"
                 >
                   {tab.label}
@@ -758,10 +765,10 @@ function normalizeFiiDii(fiiDiiData) {
 
 function formatFiiDiiDate(dateValue) {
   if (!dateValue) {
-    return { day: "--", month: "--" };
+    return { day: "--", month: "--", year: "----" };
   }
 
-  const value = String(dateValue).trim();
+  const value = String(dateValue).trim().replace(/,/g, "");
 
   // YYYY-MM-DD (example: 2026-09-09)
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -772,6 +779,7 @@ function formatFiiDiiDate(dateValue) {
         "en-US",
         { month: "short" },
       ),
+      year,
     };
   }
 
@@ -784,6 +792,7 @@ function formatFiiDiiDate(dateValue) {
         "en-US",
         { month: "short" },
       ),
+      year,
     };
   }
 
@@ -796,6 +805,7 @@ function formatFiiDiiDate(dateValue) {
         "en-US",
         { month: "short" },
       ),
+      year,
     };
   }
 
@@ -812,11 +822,12 @@ function formatFiiDiiDate(dateValue) {
         month: parsed.toLocaleDateString("en-US", {
           month: "short",
         }),
+        year,
       };
     }
   }
 
-  return { day: "--", month: "--" };
+  return { day: "--", month: "--", year: "----" };
 }
 
 function pick(...vals) {
@@ -853,8 +864,7 @@ function formatIpoDate(value) {
   return (
     <span className="text-nowrap">
       {day}
-      <sup>{suffix}</sup> {ipoMonthFormatter.format(d)},{" "}
-      {d.getFullYear()}
+      <sup>{suffix}</sup> {ipoMonthFormatter.format(d)}, {d.getFullYear()}
     </span>
   );
 }
@@ -995,7 +1005,7 @@ function MustReadMobileStory({ item, nearby }) {
               <HomeSectionImage
                 nearby={nearby}
                 src={item.image}
-                alt={item.title}
+                alt=""
                 className="w-100 h-100 object-fit-cover"
                 fill
                 sizes="33vw"
@@ -1136,6 +1146,8 @@ function getCalendarStripDays(startDate) {
 
 function hasHomeSectionData(section, data) {
   switch (section) {
+    case "market-live":
+      return Boolean(data);
     case "market-breadth":
       return Boolean(data?.nse && data?.bse);
     case "market-action-tabs":
@@ -1159,6 +1171,7 @@ export function HomeDashboard({
   giftNiftyAsOf = "",
   marketBreadthData: initialMarketBreadthData = null,
   marketNews: initialMarketNews = [],
+  marketLive: initialMarketLive = null,
   mustReadsNews: initialMustReadsNews = [],
   marketActionTabData: initialMarketActionTabData = { nse: {}, bse: {} },
   fiiDiiData: initialFiiDiiData = null,
@@ -1188,6 +1201,7 @@ export function HomeDashboard({
   const [loadedMarketIndexCharts, setLoadedMarketIndexCharts] =
     useState(marketIndexCharts);
   const [marketNews, setMarketNews] = useState(initialMarketNews);
+  const [marketLive, setMarketLive] = useState(initialMarketLive);
   const hasInitialMarketNews = initialMarketNews.length > 0;
   const [marketNewsByCategory, setMarketNewsByCategory] = useState({});
   const [mustReadsNews, setMustReadsNews] = useState(initialMustReadsNews);
@@ -1321,6 +1335,7 @@ export function HomeDashboard({
         },
       ],
       ["index-charts", setLoadedMarketIndexCharts],
+      ["market-live", setMarketLive],
       ["gift-nifty", setGiftNiftyQuote],
       // The page sends the news with the HTML. Fetch it here only if it did not.
       ...(hasInitialMarketNews
@@ -1366,6 +1381,7 @@ export function HomeDashboard({
     // Keep the existing FII/DII browser requests independent.
     const initialData = {
       "market-indices": initialMarketIndexQuotes,
+      "market-live": initialMarketLive,
       "gift-nifty": initialGiftNiftyQuote,
       ipo: initialOpenIpoRows,
       "market-breadth": initialMarketBreadthData,
@@ -1377,8 +1393,12 @@ export function HomeDashboard({
     );
     const missing = needed
       .map(([section]) => section)
-      .filter((section) => section !== "fii-dii" && !pendingSections?.[section]);
-    const batch = missing.length ? getHomeDashboardSectionsAction?.(missing) : null;
+      .filter(
+        (section) => section !== "fii-dii" && !pendingSections?.[section],
+      );
+    const batch = missing.length
+      ? getHomeDashboardSectionsAction?.(missing)
+      : null;
     Promise.all(
       needed.map(async ([section, setData]) => {
         try {
@@ -1395,7 +1415,9 @@ export function HomeDashboard({
               data = await getHomeDashboardSectionAction(section);
             }
           } else {
-            data = batch ? (await batch)[section] : await getHomeDashboardSectionAction(section);
+            data = batch
+              ? (await batch)[section]
+              : await getHomeDashboardSectionAction(section);
           }
           if (
             cancelled ||
@@ -1749,11 +1771,14 @@ export function HomeDashboard({
       return;
     }
     // Loading the list also starts the first three sector stock requests.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      loadAllWeeklySectors();
-    }, { rootMargin: "1000px 0px" });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        loadAllWeeklySectors();
+      },
+      { rootMargin: "1000px 0px" },
+    );
     observer.observe(section);
     return () => observer.disconnect();
   }, [loadAllWeeklySectors]);
@@ -2342,7 +2367,7 @@ export function HomeDashboard({
           href={ipo.link}
           prefetch={false}
           className="d-block text-truncate text-uppercase text-decoration-none screener-stock-link primary-hover"
-          style={{ maxWidth: "120px" }}
+          style={{ maxWidth: "150px" }}
           title={ipo.name}
         >
           {String(ipo.name || "")
@@ -2389,6 +2414,17 @@ export function HomeDashboard({
     () => formatFiiDiiDate(fiiDii?.date),
     [fiiDii?.date],
   );
+  const fiiDiiCashRows = useMemo(
+    () =>
+      fiiDii?.rows?.filter((row) =>
+        ["FII Cash", "DII Cash"].includes(row.label),
+      ) ?? [],
+    [fiiDii],
+  );
+  const fiiDiiCashScale = useMemo(
+    () => Math.max(1, ...fiiDiiCashRows.map((row) => Math.abs(row.value))),
+    [fiiDiiCashRows],
+  );
 
   return (
     <main className="dashboard-main">
@@ -2415,8 +2451,8 @@ export function HomeDashboard({
         ============================================================ */}
         <div className="row g-4 mb-4 align-items-start">
           {/* News */}
-          <div className="col-12 col-xl-9">
-            <div>
+          <div className="col-12 col-xl-9 d-flex flex-column">
+            <div style={{ order: marketLive?.isMarketOpen ? -1 : -2 }}>
               <div>
                 <h2 className="fs-4 fw-semibold mb-2 pb-1 text-nowrap">
                   <PressableLink
@@ -2441,7 +2477,8 @@ export function HomeDashboard({
                   role="tab"
                   aria-selected={activeNewsTab === "all"}
                   onClick={() => setActiveNewsTab("all")}
-                  className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 fs-6 bg-transparent ${
+                  style={{ fontSize: "15px" }}
+                  className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
                     activeNewsTab === "all"
                       ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
                       : "text-body-secondary fw-normal"
@@ -2458,7 +2495,8 @@ export function HomeDashboard({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveNewsTab(category.slug)}
-                      className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 fs-6 bg-transparent ${
+                      style={{ fontSize: "15px" }}
+                      className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
                         isActive
                           ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
                           : "text-body-secondary fw-normal"
@@ -2592,7 +2630,7 @@ export function HomeDashboard({
                                   {item.image ? (
                                     <Image
                                       src={item.image}
-                                      alt={item.title}
+                                      alt=""
                                       className="w-100 border h-100 rounded-2 object-fit-cover"
                                       fill
                                       sizes="33vw"
@@ -2687,7 +2725,7 @@ export function HomeDashboard({
                     </div>
                   )}
 
-                  <div className="mt-3 mt-md-4 text-center">
+                  <div className="mt-3 mt-md-4 mb-4 text-center">
                     <PressableLink
                       href={viewMoreNewsHref}
                       className="text-primary text-decoration-none fw-semibold small"
@@ -2700,75 +2738,10 @@ export function HomeDashboard({
               )}
             </div>
 
-            {/* Today's IPO, right below News */}
-            {hasVisibleIpos && (
-              <div className="overflow-hidden mt-4 mb-4">
-                {/* Title, then underline tabs like the Stock Insights table */}
-                <div className="d-flex flex-column align-items-start gap-2">
-                  <h2 className="fs-4 fw-semibold mb-1 mb-0 text-nowrap">
-                    <Link
-                      href="/ipo/open"
-                      prefetch={false}
-                      className="text-decoration-none text-body-emphasis title-link"
-                    >
-                      Today&apos;s IPO
-                      <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
-                    </Link>
-                  </h2>
-                  <nav
-                    className="nav d-flex flex-nowrap gap-3 gap-md-4 border-bottom w-100 overflow-x-auto"
-                    role="tablist"
-                    aria-label="IPO type"
-                    style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-                  >
-                    {ipoFilterOptions.map((option) => {
-                      const hasData =
-                        (ipoBoardData[option.key]?.length ?? 0) > 0;
-                      if (!hasData) return null;
-                      const isActive = ipoFilter === option.key;
-                      return (
-                        <button
-                          key={option.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => setIpoFilter(option.key)}
-                          className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 fs-6 bg-transparent ${
-                            isActive
-                              ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
-                              : "text-body-secondary fw-normal"
-                          }`}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
-
-                <div>
-                  {marketSummaryLoaded && (
-                    <CommonTable
-                      columns={ipoColumns}
-                      compactMobile={false}
-                      data={filteredOpenIpos.slice(0, 5).map((ipo) => ({
-                        ...ipo,
-                        id: ipo.link,
-                      }))}
-                      caption={`${activeIpoFilterLabel} IPOs`}
-                      emptyTitle={`No ${activeIpoFilterLabel} IPOs available`}
-                      emptyMessage="Please check again later."
-                      tableClassName="small screener-stock-table mb-0"
-                      containerClassName="border-0 bg-white"
-                      scrollable={false}
-                      pagination={false}
-                    />
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="mb-4">
+            <div
+              className="mb-4"
+              style={{ order: marketLive?.isMarketOpen ? -2 : -1 }}
+            >
               <div className="overflow-hidden d-flex flex-column">
                 {/* One card: Market Breadth on top, Market Action table below */}
                 <div className="border rounded-4 bg-body overflow-hidden shadow-sm">
@@ -2801,6 +2774,7 @@ export function HomeDashboard({
                                 type="button"
                                 aria-pressed={isActive}
                                 onClick={() => setBreadthExchange(exchange)}
+                                style={{ fontSize: "15px" }}
                                 className={`btn ${isActive ? "btn-primary text-white" : "btn-outline-primary"}`}
                               >
                                 {exchange.toUpperCase()}
@@ -3135,9 +3109,78 @@ export function HomeDashboard({
               </div>
             </div>
 
+            {/* Today's IPO, below Market Today */}
+            {hasVisibleIpos && (
+              <div className="overflow-hidden mt-4 mb-4">
+                {/* Title, then underline tabs like the Stock Insights table */}
+                <div className="d-flex flex-column align-items-start gap-2">
+                  <h2 className="fs-4 fw-semibold mb-1 mb-0 text-nowrap">
+                    <Link
+                      href="/ipo/open"
+                      prefetch={false}
+                      className="text-decoration-none text-body-emphasis title-link"
+                    >
+                      Today&apos;s IPO
+                      <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
+                    </Link>
+                  </h2>
+                  <nav
+                    className="nav d-flex flex-nowrap gap-3 gap-md-4 border-bottom w-100 overflow-x-auto"
+                    role="tablist"
+                    aria-label="IPO type"
+                    style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                  >
+                    {ipoFilterOptions.map((option) => {
+                      const hasData =
+                        (ipoBoardData[option.key]?.length ?? 0) > 0;
+                      if (!hasData) return null;
+                      const isActive = ipoFilter === option.key;
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          onClick={() => setIpoFilter(option.key)}
+                          style={{ fontSize: "15px" }}
+                          className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
+                            isActive
+                              ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
+                              : "text-body-secondary fw-normal"
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="border-bottom">
+                  {marketSummaryLoaded && (
+                    <CommonTable
+                      columns={ipoColumns}
+                      compactMobile={false}
+                      data={filteredOpenIpos.slice(0, 5).map((ipo) => ({
+                        ...ipo,
+                        id: ipo.link,
+                      }))}
+                      caption={`${activeIpoFilterLabel} IPOs`}
+                      emptyTitle={`No ${activeIpoFilterLabel} IPOs available`}
+                      emptyMessage="Please check again later."
+                      tableClassName="small screener-stock-table mb-0"
+                      containerClassName="border-0 bg-white"
+                      scrollable={false}
+                      pagination={false}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Top Rating Stocks + Near 52 Week High / Low */}
             {/* One tabbed table for all sizes, like Market Today */}
-            <div className="mt-4 mb-4" ref={marketScanSectionRef}>
+            <div className="mt-4 border-bottom" ref={marketScanSectionRef}>
               <MarketActionTabbedTable
                 group={marketScanMergedGroup}
                 tabVariant="underline"
@@ -3167,7 +3210,7 @@ export function HomeDashboard({
                 {fiiDii ? (
                   <>
                     {/* Header: calendar badge, title, View details */}
-                    <div className="d-flex align-items-center gap-3 mb-3">
+                    {/* <div className="d-flex align-items-center gap-3 mb-3">
                       <div
                         className="text-center border rounded-2 overflow-hidden flex-shrink-0"
                         style={{ width: 44 }}
@@ -3192,38 +3235,51 @@ export function HomeDashboard({
                           />
                         </h2>
                       </PressableLink>
+                    </div> */}
+
+                    <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                      <h3 className="fs-6 fw-bold mb-0">Fii Dii (₹ Cr)</h3>
+                      <span className="small text-secondary text-nowrap">
+                        {fiiDiiDate.day} {fiiDiiDate.month}, {fiiDiiDate.year}
+                      </span>
                     </div>
 
-                    {/* Net cash / Net derivatives tiles */}
-                    <div className="row g-2 mb-2">
-                      {[
-                        { label: "Net cash", value: fiiDii.net },
-                        {
-                          label: "Net derivatives",
-                          value: fiiDii.netDerivatives,
-                        },
-                      ].map(({ label, value }) => (
-                        <div className="col-6" key={label}>
-                          <div
-                            className={`rounded-3 p-2 px-3 h-100 ${
-                              value < 0
-                                ? "bg-danger bg-opacity-10"
-                                : "bg-success bg-opacity-10"
-                            }`}
-                          >
-                            <div className="small text-body-secondary mb-1">
-                              {label}
+                    <div className="d-flex flex-column gap-2">
+                      {fiiDiiCashRows.map((row) => {
+                        const barWidth =
+                          (Math.abs(row.value) / fiiDiiCashScale) * 100;
+
+                        return (
+                          <div key={row.label}>
+                            <div className="d-flex justify-content-between align-items-center small fw-semibold mb-1">
+                              <span>
+                                {row.label === "FII Cash" ? "FII" : "DII"}
+                              </span>
+                              <span
+                                className={
+                                  row.value < 0 ? "text-danger" : "text-success"
+                                }
+                              >
+                                {formatNumber(row.value)}
+                              </span>
                             </div>
-                            <div className="fw-semibold text-body-emphasis">
-                              {formatNumber(value)}
+                            <div
+                              className="progress"
+                              style={{ height: 8 }}
+                              aria-hidden="true"
+                            >
+                              <div
+                                className={`progress-bar ${row.value < 0 ? "bg-danger" : "bg-success"}`}
+                                style={{ width: `${barWidth}%` }}
+                              />
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
-                    {/* FII / DII rows */}
-                    <div className="small">
+                    {/* FII / DII details */}
+                    {/* <div className={`small${fiiRows.length ? " mt-3" : ""}`}>
                       {fiiRows.map((row) => (
                         <div
                           key={row.label}
@@ -3241,7 +3297,7 @@ export function HomeDashboard({
                           </span>
                         </div>
                       ))}
-                    </div>
+                    </div> */}
                   </>
                 ) : (
                   <div className="text-secondary small py-3 text-center">
@@ -3261,10 +3317,11 @@ export function HomeDashboard({
               <span className="d-flex align-items-center gap-2 mb-2">
                 <img
                   src="/images/home/EP.svg"
-                  alt="EquityPandit mark"
+                  alt=""
                   width={36}
                   height={36}
                   className="flex-shrink-0"
+                  aria-hidden="true"
                 />
                 <span className="fw-bold text-white">Ask The Analyst</span>
               </span>
@@ -3286,7 +3343,7 @@ export function HomeDashboard({
                 </span>
                 <Image
                   src="/images/ask-the-analyst/ask1.png"
-                  alt="Ask The Analyst illustration"
+                  alt=""
                   className="object-fit-contain flex-shrink-0"
                   width={88}
                   height={44}
@@ -3310,7 +3367,9 @@ export function HomeDashboard({
                   </h2>
                 </PressableLink>
                 <span className="small text-secondary text-nowrap">
-                  {calendarMonthFormatter.format(new Date(`${selectedCalendarDate}T00:00:00`))}
+                  {calendarMonthFormatter.format(
+                    new Date(`${selectedCalendarDate}T00:00:00`),
+                  )}
                 </span>
               </div>
 
@@ -3505,108 +3564,9 @@ export function HomeDashboard({
         </div>
       </BootstrapPageShell>
 
-      {/* Full-width band, outside the page shell */}
-      <StockMarketJournal />
-
-      {/* MUST READS (outside the page shell; same side padding as it) */}
-      <section ref={readsRef} className="container-fluid px-2 px-xl-4">
-        <div className="">
-          <div className="d-flex align-items-center justify-content-between mb-2 pb-1 mt-3">
-            <PressableLink
-              href="/news"
-              className="text-decoration-none d-inline-flex align-items-center"
-            >
-              <h2 className="fs-4 fw-semibold mb-0 text-body-emphasis title-link">
-                Must Reads
-                <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
-              </h2>
-            </PressableLink>
-          </div>
-
-          {readsItems.length === 0 && mustReadsLoaded ? (
-            <div className="text-secondary small py-4 text-center border border-secondary">
-              No must-read stories available right now.
-            </div>
-          ) : (
-            <div className="overflow-hidden w-100">
-              <div className="d-md-none">
-                {readsItems.slice(0, 4).map((item) => (
-                  <MustReadMobileStory
-                    key={`mobile-${item.id ?? item.slug}`}
-                    item={item}
-                    nearby={showReadImages}
-                  />
-                ))}
-              </div>
-
-              <div
-                className="row g-3 flex-nowrap flex-lg-wrap overflow-x-auto pb-2 d-none d-md-flex"
-                style={{
-                  scrollbarWidth: "none",
-                  msOverflowStyle: "none",
-                }}
-              >
-                {readsItems.slice(0, 4).map((item) => (
-                  <div
-                    key={item.id ?? item.slug}
-                    className="col-11 col-md-6 col-lg-3 flex-shrink-0"
-                  >
-                    <PressableLink
-                      href={newsHref(item, MUST_READS_CATEGORY)}
-                      className="text-decoration-none d-block h-100"
-                    >
-                      <article className="h-100 overflow-hidden rounded-3">
-                        <div
-                          className="position-relative overflow-hidden rounded-3"
-                          style={{ height: 190 }}
-                        >
-                          {item.image ? (
-                            <HomeSectionImage
-                              nearby={showReadImages}
-                              src={item.image}
-                              alt={item.title}
-                              className="w-100 h-100 rounded-3 object-fit-cover"
-                              fill
-                              sizes="(max-width: 991px) 50vw, 25vw"
-                            />
-                          ) : (
-                            <div className="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">
-                              <i className="fa-regular fa-image fa-2x text-white-50" />
-                            </div>
-                          )}
-
-                          <div
-                            className="position-absolute bottom-0 start-0 end-0"
-                            style={{
-                              height: "80px",
-                              background:
-                                "linear-gradient(transparent, rgba(0,0,0,0.9))",
-                            }}
-                          />
-                        </div>
-
-                        <div className="py-3 d-flex flex-column">
-                          <h3 className="fw-semibold text-body-emphasis mb-3 lh-sm fs-6 title-link">
-                            {item.title}
-                          </h3>
-
-                          <div className="mt-auto d-flex align-items-center justify-content-between">
-                            <span></span>
-                          </div>
-                        </div>
-                      </article>
-                    </PressableLink>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <BootstrapPageShell>
-        {/* ========== WEEKLY OUTLOOK ========== */}
-        <div className="my-4" ref={weeklyOutlookRef}>
+      {/* ========== WEEKLY OUTLOOK ========== */}
+      <section className="ps-4 mb-5">
+        <div className="mt-0 mb-0" ref={weeklyOutlookRef}>
           <div className="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
             <PressableLink
               href="/weekly-outlook"
@@ -3636,9 +3596,16 @@ export function HomeDashboard({
           </div>
 
           {allSectorOutlooks.length === 0 ? (
-            <div className="text-secondary text-center py-4" style={{ minHeight: 360 }}>
+            <div
+              className="text-secondary text-center py-4"
+              style={{ minHeight: 360 }}
+            >
               {weeklySectorsFailed ? (
-                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={loadAllWeeklySectors}>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary btn-sm"
+                  onClick={loadAllWeeklySectors}
+                >
                   Retry loading sectors
                 </button>
               ) : (
@@ -3826,7 +3793,106 @@ export function HomeDashboard({
             </div>
           )}
         </div>
-      </BootstrapPageShell>
+      </section>
+
+      {/* MUST READS (outside the page shell; same side padding as it) */}
+      <section ref={readsRef} className="container-fluid px-2 px-xl-4">
+        <div className="">
+          <div className="d-flex align-items-center justify-content-between mb-2 pb-1">
+            <PressableLink
+              href="/news"
+              className="text-decoration-none d-inline-flex align-items-center"
+            >
+              <h2 className="fs-4 fw-semibold mb-0 text-body-emphasis title-link">
+                Must Reads
+                <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
+              </h2>
+            </PressableLink>
+          </div>
+
+          {readsItems.length === 0 && mustReadsLoaded ? (
+            <div className="text-secondary small py-4 text-center border border-secondary">
+              No must-read stories available right now.
+            </div>
+          ) : (
+            <div className="overflow-hidden w-100">
+              <div className="d-md-none">
+                {readsItems.slice(0, 4).map((item) => (
+                  <MustReadMobileStory
+                    key={`mobile-${item.id ?? item.slug}`}
+                    item={item}
+                    nearby={showReadImages}
+                  />
+                ))}
+              </div>
+
+              <div
+                className="row g-3 flex-nowrap flex-lg-wrap overflow-x-auto pb-2 d-none d-md-flex"
+                style={{
+                  scrollbarWidth: "none",
+                  msOverflowStyle: "none",
+                }}
+              >
+                {readsItems.slice(0, 4).map((item) => (
+                  <div
+                    key={item.id ?? item.slug}
+                    className="col-11 col-md-6 col-lg-3 flex-shrink-0"
+                  >
+                    <PressableLink
+                      href={newsHref(item, MUST_READS_CATEGORY)}
+                      className="text-decoration-none d-block h-100"
+                    >
+                      <article className="h-100 overflow-hidden rounded-3">
+                        <div
+                          className="position-relative overflow-hidden rounded-3"
+                          style={{ height: 190 }}
+                        >
+                          {item.image ? (
+                            <HomeSectionImage
+                              nearby={showReadImages}
+                              src={item.image}
+                              alt={item.title}
+                              className="w-100 h-100 rounded-3 object-fit-cover"
+                              fill
+                              sizes="(max-width: 991px) 50vw, 25vw"
+                            />
+                          ) : (
+                            <div className="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">
+                              <i className="fa-regular fa-image fa-2x text-white-50" />
+                            </div>
+                          )}
+
+                          <div
+                            className="position-absolute bottom-0 start-0 end-0"
+                            style={{
+                              height: "80px",
+                              background:
+                                "linear-gradient(transparent, rgba(0,0,0,0.9))",
+                            }}
+                          />
+                        </div>
+
+                        <div className="py-3 d-flex flex-column">
+                          <h3 className="fw-semibold text-body-emphasis mb-3 lh-sm fs-6 title-link">
+                            {item.title}
+                          </h3>
+
+                          <div className="mt-auto d-flex align-items-center justify-content-between">
+                            <span></span>
+                          </div>
+                        </div>
+                      </article>
+                    </PressableLink>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Full-width band, outside the page shell */}
+      <StockMarketJournal />
     </main>
   );
 }

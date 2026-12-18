@@ -1,6 +1,6 @@
 "use client";
 
-import { IndianRupee } from "lucide-react";
+import Chart from "chart.js/auto";
 import { useEffect, useRef, useState } from "react";
 
 const MARKET_PULSE_COLORS = [
@@ -18,43 +18,11 @@ const badgeColors = {
 
 function MarketPulseGauge({ trend }) {
   const canvasRef = useRef(null);
-  const [Chart, setChart] = useState(null);
   const level = Number(trend?.level);
 
-  // On phones the gauge follows the entire feed. Keep its canvas in the
-  // layout, but only load Chart.js when the gauge approaches the viewport.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let disposed = false;
-    let observer;
-    function loadChart() {
-      observer?.disconnect();
-      import("chart.js/auto")
-        .then(({ default: ChartJS }) => {
-          if (!disposed) setChart(() => ChartJS);
-        })
-        .catch(() => {
-          // The sentiment and score below remain readable without the chart.
-        });
-    }
-    if ("IntersectionObserver" in window) {
-      observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) loadChart();
-      }, { rootMargin: "300px" });
-      observer.observe(canvas);
-    } else {
-      loadChart();
-    }
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !Chart) return;
 
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -193,7 +161,7 @@ function MarketPulseGauge({ trend }) {
       }
       chart.destroy();
     };
-  }, [Chart, level]);
+  }, [level]);
 
   return (
     <div className="ratio mt-1" style={{ "--bs-aspect-ratio": "55%" }}>
@@ -263,17 +231,17 @@ const IDT_URL = "https://idt.equitypandit.in/";
 const tradeLinks = [
   {
     title: "Live Options Trades",
-    icon: <i className="fa-solid fa-bolt" />,
+    icon: "fa-bolt",
     color: "text-warning bg-warning-subtle",
   },
   {
     title: "Cash Intraday Trades",
-    icon: <IndianRupee size="1em" strokeWidth={2.75} />,
+    icon: "fa-indian-rupee-sign",
     color: "text-primary bg-primary-subtle",
   },
   {
     title: "Stock Futures Trades",
-    icon: <i className="fa-solid fa-chart-line" />,
+    icon: "fa-chart-line",
     color: "text-success bg-success-subtle",
   },
 ];
@@ -287,12 +255,24 @@ export function MarketPulseCard({ data, loading = false }) {
   return (
     <section className="card rounded-3" aria-label="Market Pulse">
       <div className="">
-        <h2 className="fs-6 fw-bold mb-1">
-          Market Pulse <span className="badge text-bg-warning ms-1">NEW</span>
-        </h2>
-        <p className="small text-body-secondary mb-0">
-          <small>Everything you need before you take a trade</small>
-        </p>
+        <header className="d-flex align-items-start justify-content-between gap-2">
+          <div className="flex-grow-1">
+            <h2 className="fs-6 fw-bold mb-1">
+              Market Pulse <small className="text-secondary">by IDT</small>{" "}
+              <span className="badge text-bg-warning ms-1">NEW</span>
+            </h2>
+            <p className="small text-body-secondary mb-0">
+              <small>Everything you need before you take a trade</small>
+            </p>
+          </div>
+          <img
+            src="/images/home/idt-logo-black.svg"
+            width="40"
+            height="35"
+            alt="IDT"
+            className="ms-auto flex-shrink-0"
+          />
+        </header>
         {data ? (
           <>
             <MarketPulseGauge trend={trend} />
@@ -363,7 +343,7 @@ export function MarketPulseCard({ data, loading = false }) {
                     style={{ width: 32, height: 32 }}
                     aria-hidden="true"
                   >
-                    {icon}
+                    <i className={`fa-solid ${icon}`} />
                   </span>
                   <span className="small fw-semibold">{title}</span>
                 </a>
