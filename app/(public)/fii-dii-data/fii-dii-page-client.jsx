@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Scale, TrendingDown } from "lucide-react";
 import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
-import FirebaseTest from "../../../components/FirebaseTest";
 
 const defaultPeriod = getDefaultPeriod();
 const defaultYear = defaultPeriod.year;
@@ -182,10 +181,6 @@ export default function FiiDiiDataPageClient({
         data={apiChartData}
         showFilters={false}
       />
-
-      <div className="mt-4">
-        <FirebaseTest topic="fii-dii" title="FII DII Alerts" />
-      </div>
 
       {!hasApiData ? (
         <p className="small text-secondary mt-3 mb-0">
