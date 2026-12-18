@@ -19,7 +19,7 @@
   src: url("../public/fonts/ep-icons/regular-400.woff2") format("woff2");
 }
 
-body:has(.dashboard-main, .share-price-detail-page, main.fii-dii-page, .news-index, .prediction-page, main.market-movers-page, .screener-landing-page) :is(.fa-solid, .fa-regular, .fas, .far) {
+body:has(.dashboard-main, .share-price-detail-page, main.fii-dii-page, .news-index, .prediction-page, .weekly-outlook-page, main.market-movers-page, .screener-landing-page) :is(.fa-solid, .fa-regular, .fas, .far) {
   --fa-family: "EP Icons", var(--fa-family-classic);
 }
 
@@ -1003,9 +1003,47 @@ h1 {
 .share-price-detail-page,
 main.fii-dii-page,
 main.market-movers-page,
+.weekly-outlook-page,
 .screener-landing-page,
-body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-page, main.market-movers-page, .screener-landing-page) .site-header {
+body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-page, .weekly-outlook-page, main.market-movers-page, .screener-landing-page) .site-header {
   font-family: "EPINR", var(--font-inter), sans-serif;
+}
+
+/* Reserve five rows of three cards and the pagination bar while stocks load. */
+.weekly-outlook-loading {
+  --outlook-row: calc(6.625rem + 1px);
+  min-height: calc(5 * var(--outlook-row) + 5rem);
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--outlook-row) - 1px), var(--bs-border-color) calc(var(--outlook-row) - 1px) var(--outlook-row));
+}
+
+@media (max-width: 767.98px) {
+  .weekly-outlook-loading {
+    min-height: calc(15 * var(--outlook-row) + 7rem);
+  }
+}
+
+/* The same filter list is a sidebar on desktop and a drawer on mobile. */
+@media (max-width: 1199.98px) {
+  .weekly-outlook-page .weekly-sector-panel {
+    position: fixed;
+    inset: var(--weekly-header-height) 0 0 auto;
+    z-index: 1055;
+    width: min(380px, 92vw);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bs-body-bg);
+    visibility: hidden;
+    transform: translateX(100%);
+    transition: transform 0.25s ease-in-out, visibility 0.25s;
+  }
+
+  .weekly-outlook-page .weekly-sector-panel.is-open {
+    visibility: visible;
+    transform: translateX(0);
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+  }
 }
 
 .dashboard-main {
