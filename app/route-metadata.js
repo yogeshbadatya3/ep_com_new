@@ -22,7 +22,9 @@ export function createRouteMetadata(path) {
   // metaTitle (copied from the live site) is the full <title>, so it skips the
   // layout's "%s | EquityPandit" template
   const fullTitle = route.metaTitle || `${route.title} | EquityPandit`;
-  const description = route.metaDescription || route.description;
+  const description = normalizeDescription(
+    route.metaDescription || route.description,
+  );
 
   return {
     title: route.metaTitle ? { absolute: route.metaTitle } : route.title,
@@ -47,4 +49,10 @@ export function createRouteMetadata(path) {
       noIndex: !isIndexableRoute(route)
     })
   };
+}
+
+function normalizeDescription(value) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (text.length <= 160) return text;
+  return `${text.slice(0, 157).trimEnd()}...`;
 }

@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { MarketMoversPage } from "../../../../../../components/market-movers-page";
 import { getMetaDescription, marketMoverPages } from "../../../../../../lib/market-movers";
-import { getRobots } from '../../../../../../lib/seo-env.js';
 import { siteUrl } from "../../../../../../lib/routes";
 
 export const dynamic = "force-dynamic";
@@ -13,12 +12,7 @@ export async function generateMetadata({ params }) {
   const config = marketMoverPages[routeParams.slug];
 
   if (!config || !Number.isInteger(page) || page < 2) {
-    return {
-      title: "Screener Page Not Found",
-      description: "The requested stock screener page could not be found.",
-      keywords: ["stock screener", "EquityPandit"],
-      robots: getRobots(),
-    };
+    notFound();
   }
 
   // The live site's title and description, with the page number

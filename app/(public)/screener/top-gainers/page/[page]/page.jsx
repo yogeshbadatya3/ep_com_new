@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { MarketMoversPage } from "../../../../../../components/market-movers-page";
 import { getMetaDescription, marketMoverPages } from "../../../../../../lib/market-movers";
-import { getRobots } from '../../../../../../lib/seo-env.js';
 import { siteUrl } from "../../../../../../lib/routes";
 
 const config = marketMoverPages["top-gainers"];
@@ -13,12 +12,7 @@ export async function generateMetadata({ params }) {
   const page = Number((await params).page);
 
   if (!Number.isInteger(page) || page < 2) {
-    return {
-      title: "Top Gainers Page Not Found",
-      description: "The requested top gainers page could not be found.",
-      keywords: config.keywords,
-      robots: getRobots(),
-    };
+    notFound();
   }
 
   // The live site's title and description, with the page number

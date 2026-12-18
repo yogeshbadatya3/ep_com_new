@@ -20,7 +20,6 @@ import {
 import { marketMoverTabs, priceScanTabs } from "../lib/market-movers";
 import { marketScanTabs } from "../lib/market-scan-pages";
 import { getRobots } from "../lib/seo-env";
-import { defaultSeoKeywords } from "../lib/seo-keywords";
 import { TrackingScripts } from "./tracking-scripts";
 import "./scss/icons.scss";
 import "./globals.css";
@@ -167,7 +166,6 @@ export const metadata = {
   creator: publisherName,
   publisher: publisherName,
   category: "Finance",
-  keywords: defaultSeoKeywords,
   robots: getRobots(),
   // Same Facebook app id as the live www.equitypandit.com pages
   facebook: { appId: "348280475330978" },

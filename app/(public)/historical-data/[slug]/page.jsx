@@ -24,10 +24,9 @@ import { Breadcrumbs } from "../../../../components/breadcrumbs";
 
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import { siteUrl } from "../../../../lib/routes";
-import { getSeoKeywords } from "../../../../lib/seo-keywords";
 import StockSectionNav from "../../share-price/[slug]/stock-section-nav";
-import { getRobots } from "../../../../lib/seo-env.js";
 import { createRouteMetadata } from "../../../route-metadata";
+import { getRobots } from "../../../../lib/seo-env.js";
 
 // Bars the sticky watchlist sits below (same as the share-price page).
 const WATCHLIST_OFFSET_SELECTORS = [".site-header", ".stock-section-nav-wrap"];
@@ -78,16 +77,7 @@ export async function generateMetadata({ params }) {
 
   const company = await getCompanyBySlug(slug);
 
-  if (!company) {
-    return {
-      ...routeMetadata,
-      title: "Historical Data Not Found",
-      description:
-        "The requested historical stock data page could not be found.",
-      keywords: getSeoKeywords(["historical data not found"]),
-      robots: getRobots(),
-    };
-  }
+  if (!company) notFound();
 
   const companyName = getHistoricalDataCompanyName(company);
   // Same <title> and description as the live

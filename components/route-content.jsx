@@ -44,7 +44,7 @@ export async function RouteContent({ route }) {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: route.title,
-    description: route.description,
+    description: route.metaDescription || route.description,
     url: `${siteUrl}${route.canonicalPath}`,
     breadcrumb: {
       "@type": "BreadcrumbList",

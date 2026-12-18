@@ -5,8 +5,8 @@ import {
   getWordPressPosts,
   normalizeYoastSeo,
 } from "../../../../../lib/services/news";
+import { notFound } from "next/navigation";
 import { siteUrl, titleFromSlug } from "../../../../../lib/routes";
-import { getRobots } from "../../../../../lib/seo-env";
 import { getSeoKeywords } from "../../../../../lib/seo-keywords";
 import { EP_ORIGIN } from "../../../../../lib/server-api-config";
 import { fetchEpJson } from "../../../../../lib/services/clients/ep-origin-client";
@@ -20,16 +20,7 @@ export async function generateMetadata({ params }) {
   const { category, slug } = await params;
   const post = await getNewsPost(slug);
 
-  if (!post) {
-    return {
-      title: { absolute: "News Article Not Found - EquityPandit" },
-      description: "The requested EquityPandit news article could not be found.",
-      keywords: getSeoKeywords(["news article not found"]),
-      // The page still answers 200 (with no article), so keep it out of
-      // search
-      robots: getRobots({ noIndex: true }),
-    };
-  }
+  if (!post) notFound();
 
   const canonicalCategory = post.categorySlug || category;
   // Always this site's article URL. Yoast's canonical and og:url point to the
@@ -38,10 +29,11 @@ export async function generateMetadata({ params }) {
   // images still come from Yoast, the same as the live article.
   const canonical = `${siteUrl}/news/${canonicalCategory}/${post.slug}`;
   const title = post.seo?.title || `${post.title} - EquityPandit`;
-  const description =
+  const resolvedDescription = normalizeMetaDescription(
     post.seo?.description ||
-    post.excerpt ||
-    `Read the latest ${titleFromSlug(category)} news on EquityPandit.`;
+      post.excerpt ||
+      `Read the latest ${titleFromSlug(canonicalCategory)} news on EquityPandit.`,
+  );
   const openGraphImages = post.seo?.openGraph?.images?.length
     ? post.seo.openGraph.images
     : post.image
@@ -63,29 +55,28 @@ export async function generateMetadata({ params }) {
 
   return {
     title: { absolute: title },
-    description,
+    description: resolvedDescription,
     keywords: getSeoKeywords([
       post.title,
-      `${titleFromSlug(category)} news`,
-      post.slug,
+      `${titleFromSlug(canonicalCategory)} news`,
       "stock market news",
     ]),
     alternates: { canonical },
     openGraph: {
-      title: post.seo?.openGraph?.title || title,
-      description: post.seo?.openGraph?.description || description,
+      title,
+      description: resolvedDescription,
       url: canonical,
       siteName: post.seo?.openGraph?.siteName || "EquityPandit",
       type: post.seo?.openGraph?.type || "article",
-      locale: post.seo?.openGraph?.locale,
+      locale: post.seo?.openGraph?.locale || "en_IN",
       publishedTime: post.seo?.openGraph?.publishedTime || post.date,
       modifiedTime: post.seo?.openGraph?.modifiedTime || post.modified,
       images: openGraphImages,
     },
     twitter: {
       card: post.seo?.twitter?.card || "summary_large_image",
-      title: post.seo?.twitter?.title || title,
-      description: post.seo?.twitter?.description || description,
+      title,
+      description: resolvedDescription,
       images: twitterImages,
     },
     other: Object.fromEntries(twitterLabels),
@@ -97,12 +88,22 @@ export default async function NewsArticlePage({ params }) {
   const { category, slug } = await params;
   const post = await getNewsPost(slug);
 
-  if (!post) {
-    return null;
-  }
+  if (!post) notFound();
 
   const canonicalCategory = post.categorySlug || category;
   const categoryLabel = titleFromSlug(canonicalCategory);
+  const articleDescription = normalizeMetaDescription(
+    post.seo?.description ||
+      post.excerpt ||
+      `Read the latest ${categoryLabel} news on EquityPandit.`,
+  );
+  const articleImages = post.seo?.openGraph?.images?.length
+    ? post.seo.openGraph.images
+        .map((image) => absoluteImageUrl(image.url))
+        .filter(Boolean)
+    : post.image
+      ? [absoluteImageUrl(post.image)].filter(Boolean)
+      : [];
   // Same URL as the canonical in generateMetadata
   const canonical = `${siteUrl}/news/${canonicalCategory}/${post.slug}`;
   const breadcrumbs = [
@@ -117,10 +118,15 @@ export default async function NewsArticlePage({ params }) {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: post.title,
-    description: post.seo?.description || post.excerpt,
-    image: post.image ? [post.image] : undefined,
+    description: articleDescription,
     datePublished: post.date,
     dateModified: post.modified || post.date,
+    articleSection: categoryLabel,
+    inLanguage: "en-IN",
+    ...(post.content
+      ? { articleBody: stripHtml(post.content).slice(0, 5000) }
+      : {}),
+    ...(articleImages.length ? { image: articleImages } : {}),
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     author: post.author
       ? { "@type": "Person", name: post.author }
@@ -181,18 +187,40 @@ async function ArticleMarketPulse() {
 }
 
 async function getNewsPost(slug) {
+  const posts = await getWordPressPosts({
+    slug,
+    status: "publish",
+    _embed: WORDPRESS_EMBED_FIELDS,
+    _fields: WORDPRESS_POST_CONTENT_FIELDS,
+  }, { revalidate });
+  return Array.isArray(posts) && posts[0]
+    ? normalizePost(posts[0], true)
+    : null;
+}
+
+function stripHtml(value = "") {
+  return decodeEntities(
+    String(value)
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
+}
+
+function normalizeMetaDescription(value) {
+  const normalized = stripHtml(value);
+  if (normalized.length <= 160) return normalized;
+  return `${normalized.slice(0, 157).trimEnd()}...`;
+}
+
+function absoluteImageUrl(value) {
+  if (!value) return undefined;
   try {
-    const posts = await getWordPressPosts({
-      slug,
-      status: "publish",
-      _embed: WORDPRESS_EMBED_FIELDS,
-      _fields: WORDPRESS_POST_CONTENT_FIELDS,
-    }, { revalidate });
-    return Array.isArray(posts) && posts[0]
-      ? normalizePost(posts[0], true)
-      : null;
+    return new URL(value, siteUrl).href;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
@@ -233,15 +261,6 @@ function getYoastAwareRobots(robots) {
       follow: false,
     },
   };
-}
-
-function stripHtml(value = "") {
-  return decodeEntities(
-    String(value)
-      .replace(/<[^>]*>/g, "")
-      .replace(/&nbsp;/g, " ")
-      .trim(),
-  );
 }
 
 function decodeEntities(value) {

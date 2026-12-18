@@ -6,7 +6,12 @@ import {
   siteUrl
 } from "../lib/routes";
 import { marketScanPages } from "../lib/market-scan-pages";
-import { getLatestNews } from "../lib/services/news";
+import {
+  getLatestNews,
+  getWordPressPostsPage,
+  NEWS_LIST_EMBED_FIELDS,
+  WORDPRESS_POST_LIST_FIELDS,
+} from "../lib/services/news";
 import { shouldIndexSite } from "../lib/seo-env";
 
 export const revalidate = 0;
@@ -18,8 +23,11 @@ const indexSlugs = [
   "bse-sensex"
 ];
 
-// Latest news articles to list (100 is the most WordPress returns at once)
-const NEWS_ARTICLE_LIMIT = 100;
+const NEWS_ARTICLE_PAGE_SIZE = 100;
+// A single sitemap cannot contain more than 50,000 URLs. Leave room for the
+// site's static routes in addition to these article URLs.
+const NEWS_ARTICLE_MAX_PAGES = 490;
+const NEWS_SITEMAP_CONCURRENCY = 4;
 
 export default async function sitemap() {
   if (!shouldIndexSite) {
@@ -37,7 +45,6 @@ export default async function sitemap() {
     .filter(isIndexableRoute)
     .map((route) => ({
       url: `${siteUrl}${route.canonicalPath}`,
-      lastModified: new Date(),
       changeFrequency: route.dynamic ? "daily" : "weekly",
       priority: route.path === "/" ? 1 : route.dynamic ? 0.75 : 0.85
     }));
@@ -56,20 +63,74 @@ export default async function sitemap() {
 // If WordPress does not answer, the sitemap is sent without them.
 async function getNewsArticleEntries() {
   try {
-    const posts = await getLatestNews({
-      perPage: NEWS_ARTICLE_LIMIT,
-      timeoutMs: 8000
-    });
+    const firstPage = await getNewsPostsPage(1);
+    const totalPages = Math.min(
+      Math.max(firstPage.totalPages, 1),
+      NEWS_ARTICLE_MAX_PAGES,
+    );
+    const posts = [...firstPage.posts];
+
+    for (
+      let batchStart = 2;
+      batchStart <= totalPages;
+      batchStart += NEWS_SITEMAP_CONCURRENCY
+    ) {
+      const batchPages = Array.from(
+        { length: Math.min(NEWS_SITEMAP_CONCURRENCY, totalPages - batchStart + 1) },
+        (_, index) => batchStart + index,
+      );
+      const results = await Promise.allSettled(
+        batchPages.map((pageNumber) => getNewsPostsPage(pageNumber)),
+      );
+      let hadFailure = false;
+      for (const result of results) {
+        if (result.status === "fulfilled") posts.push(...result.value.posts);
+        else hadFailure = true;
+      }
+      if (hadFailure) break;
+    }
 
     return posts
       .filter((post) => post?.slug && post?.categorySlug)
       .map((post) => ({
         url: `${siteUrl}/news/${post.categorySlug}/${post.slug}`,
-        lastModified: post.date ? new Date(post.date) : new Date(),
+        ...(post.modified || post.date
+          ? { lastModified: new Date(post.modified || post.date) }
+          : {}),
         changeFrequency: "weekly",
         priority: 0.7
       }));
   } catch {
-    return [];
+    // Keep recent articles available if one of the later pages fails.
+    try {
+      const posts = await getLatestNews({ perPage: NEWS_ARTICLE_PAGE_SIZE, timeoutMs: 8000 });
+      return posts
+        .filter((post) => post?.slug && post?.categorySlug)
+        .map((post) => ({
+          url: `${siteUrl}/news/${post.categorySlug}/${post.slug}`,
+          ...(post.modified || post.date
+            ? { lastModified: new Date(post.modified || post.date) }
+            : {}),
+          changeFrequency: "weekly",
+          priority: 0.7,
+        }));
+    } catch {
+      return [];
+    }
   }
+}
+
+function getNewsPostsPage(page) {
+  return getWordPressPostsPage(
+    {
+      page: String(page),
+      per_page: String(NEWS_ARTICLE_PAGE_SIZE),
+      orderby: "date",
+      order: "desc",
+      status: "publish",
+      _embed: NEWS_LIST_EMBED_FIELDS,
+      _fields: WORDPRESS_POST_LIST_FIELDS,
+    },
+    { timeoutMs: 8000 },
+  );
 }

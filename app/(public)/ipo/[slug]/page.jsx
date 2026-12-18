@@ -17,9 +17,8 @@ import {
   getIpoCompanyName,
   getIpoSlug,
 } from "../../../../lib/services/ipo";
-import { getSeoKeywords } from "../../../../lib/seo-keywords";
-import { getRobots } from "../../../../lib/seo-env";
 import InfoPopover from "../../../../components/InfoPopover";
+import { getRobots } from "../../../../lib/seo-env";
 
 export const dynamicParams = true;
 export const dynamic = "force-dynamic";
@@ -30,15 +29,7 @@ export async function generateMetadata({ params }) {
   const ipo = await getIpoSynopsisBySlug(slug);
   const routeMetadata = createRouteMetadata(`/ipo/${slug}`);
 
-  if (!ipo) {
-    return {
-      ...routeMetadata,
-      title: "IPO Not Found",
-      description: "The requested IPO details page could not be found.",
-      keywords: getSeoKeywords(["IPO not found"]),
-      robots: getRobots()
-    };
-  }
+  if (!ipo) notFound();
 
   const title = `${ipo.lname} IPO: Price & Dates`;
   const description = `View ${ipo.lname} IPO details including price band, opening and closing dates, lot size, issue information and company contact details.`;
