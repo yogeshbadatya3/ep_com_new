@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { CommonSidebar } from "../../../components/common/common-sidebar";
+import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import DhanIpoActions from "./DhanIpoActions";
@@ -496,7 +497,7 @@ export function Ipo({
             </div>
           </section>
         </div>
-        <div className="col-12 col-xl-3 sticky-top top-0">
+        <StickySidebar as="aside" className="col-12 col-xl-3">
           <CommonSidebar
             ariaLabel="IPO related market links"
             excludeGroups={[
@@ -508,7 +509,7 @@ export function Ipo({
             titleOverrides={{ "Market Today": "Investor Tools" }}
             showPortfolioPromo
           />
-        </div>
+        </StickySidebar>
       </div>
     </BootstrapPageShell>
   );

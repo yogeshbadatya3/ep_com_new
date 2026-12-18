@@ -8,6 +8,7 @@ import { getFiiDiiActivity } from "../../../lib/services/fii-dii";
 import FiiDiiDataPageClient, { ActivityLoading } from "./fii-dii-page-client";
 import FiiDiiSidebar from "./fii-dii-sidebar";
 import { getRobots } from "../../../lib/seo-env.js";
+import { StickySidebar } from "../../../components/common/sticky-sidebar";
 
 // No trailing slash, same as the canonical (/fii-dii-data/ redirects)
 const pageUrl = `${siteUrl}/fii-dii-data`;
@@ -130,9 +131,9 @@ export default function FiiDiiDataPage() {
               <ActivityResults activity={activity} />
             </Suspense>
           </div>
-          <div className="col-xl-3 sticky-top" style={{ top: "1rem" }}>
+          <StickySidebar as="aside" className="col-12 col-xl-3">
             <FiiDiiSidebar />
-          </div>
+          </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>

@@ -5,6 +5,7 @@ import { siteUrl } from "../../../../lib/routes";
 import { createRouteMetadata } from "../../../route-metadata";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { CommonSidebar } from "../../../../components/common/common-sidebar";
+import { StickySidebar } from "../../../../components/common/sticky-sidebar";
 import {
   formatIpoDate,
   formatIpoNumber,
@@ -314,9 +315,9 @@ export default async function IpoDetailPage({ params }) {
               </div>
             </div>
           </div>
-        <div className="col-12 col-xl-3 sticky-top top-0">
+        <StickySidebar as="aside" className="col-12 col-xl-3">
             <CommonSidebar ariaLabel="IPO related market links" excludeGroups={["Index Composition", "News", "Download Historical Data", "Screener"]} titleOverrides={{ "Market Today": "Investor Tools" }} showPortfolioPromo />
-          </div>
+        </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>

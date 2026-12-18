@@ -7,6 +7,7 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { LoadingMovers, MarketMoverDataTable } from "./market-mover-data-table";
 import { MarketMoverContent } from "./market-mover-content";
 import { ScreenerSidebar } from "./common/common-sidebar";
+import { StickySidebar } from "./common/sticky-sidebar";
 import InfoPopover from "./InfoPopover";
 import {
   marketScanHref,
@@ -137,9 +138,9 @@ export function MarketScanClientPage({
             <MarketMoverContent content={content} />
           </div>
 
-          <div className="col-12 col-xl-3">
+          <StickySidebar as="aside" className="col-12 col-xl-3">
             <ScreenerSidebar />
-          </div>
+          </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>

@@ -1,6 +1,7 @@
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { StickySidebar } from "../../../components/common/sticky-sidebar";
 
 const pageBreadcrumbs = getBreadcrumbs("/about-us");
 
@@ -129,7 +130,7 @@ export function AboutUs() {
             </div>
 
             {/* Sidebar */}
-            <div className="col-xl-3">
+            <StickySidebar as="aside" className="col-12 col-xl-3">
               <div className="card shadow-sm mb-3 rounded-0">
                 <h2 className="fs-5 fw-bold mb-3 text-body-emphasis">Contact Us</h2>
 
@@ -151,7 +152,7 @@ export function AboutUs() {
                   A-488, Vidhyut Nagar, Ajmer Road, Jaipur (Rajasthan) - 302019
                 </p>
               </div>
-            </div>
+            </StickySidebar>
           </div>
         </div>
       </div>

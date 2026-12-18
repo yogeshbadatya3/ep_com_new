@@ -7,6 +7,7 @@ import {
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import IpoTable from "../IpoTable";
 import { CommonSidebar } from "../../../../components/common/common-sidebar";
+import { StickySidebar } from "../../../../components/common/sticky-sidebar";
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import InfoPopover from "../../../../components/InfoPopover";
@@ -67,9 +68,9 @@ export function UpcomingIpos({
           </div>
           <LatestIpoNews initialNews={initialNews} loadNews={loadIpoNews} />
         </div>
-        <div className="col-12 col-xl-3 sticky-top top-0">
+        <StickySidebar as="aside" className="col-12 col-xl-3">
             <CommonSidebar ariaLabel="IPO related market links" excludeGroups={["Index Composition", "News", "Download Historical Data", "Screener"]} titleOverrides={{ "Market Today": "Investor Tools" }} showPortfolioPromo />
-        </div>
+        </StickySidebar>
       </div>
     </BootstrapPageShell>
   );
