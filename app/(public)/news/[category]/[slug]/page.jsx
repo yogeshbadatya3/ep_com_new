@@ -7,6 +7,7 @@ import {
 } from "../../../../../lib/services/news";
 import { notFound } from "next/navigation";
 import { siteUrl, titleFromSlug } from "../../../../../lib/routes";
+import { getRobots } from "../../../../../lib/seo-env";
 import { getSeoKeywords } from "../../../../../lib/seo-keywords";
 import { EP_ORIGIN } from "../../../../../lib/server-api-config";
 import { fetchEpJson } from "../../../../../lib/services/clients/ep-origin-client";

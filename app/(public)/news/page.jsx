@@ -1,11 +1,9 @@
-import { preload } from "react-dom";
-import { getImageProps } from "next/image";
 import { createRouteMetadata } from "../../route-metadata";
 import { resolveRoute, routeToSlug, siteUrl, titleFromSlug } from "../../../lib/routes";
 import { NewsLanding } from "./news-landing";
 import { notFound } from "next/navigation";
 import { fetchHomeNewsPosts } from "../../../lib/services/clients/wordpress-client";
-import { isNewsPhotoOptimizable, newsHeroImageProps } from "../../../lib/page-data/home-hero.mjs";
+import { preloadNewsPhoto } from "./preload-news-photo";
 import { createHomeNewsLoader } from "../../../lib/page-data/home-news.mjs";
 
 export const metadata = createRouteMetadata("/news");
@@ -15,17 +13,6 @@ const PER_PAGE = 5;
 
 // Share only an in-flight request for the public first page.
 const loadNews = createHomeNewsLoader(getInitialNewsPosts);
-
-function preloadNewsPhoto(src) {
-  if (!isNewsPhotoOptimizable(src)) return;
-  const { props } = getImageProps({ src, alt: "", ...newsHeroImageProps });
-  preload(props.src, {
-    as: "image",
-    imageSrcSet: props.srcSet,
-    imageSizes: props.sizes,
-    fetchPriority: "high",
-  });
-}
 
 export default function NewsPage() {
   const route = resolveRoute(routeToSlug("/news"));

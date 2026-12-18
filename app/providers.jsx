@@ -9,6 +9,7 @@ import { LoginModal } from "../components/auth/LoginModal";
 import { GoogleSignInPrompt } from "../components/auth/GoogleSignInPrompt";
 import { store } from "../lib/store/store";
 import { restoreSession } from "../lib/store/auth-slice";
+import { isNewsListing } from "../lib/page-data/news-list.mjs";
 
 const GOOGLE_CLIENT_ID =
   process.env.GOOGLE_CLIENT_ID ||
@@ -47,7 +48,7 @@ function GoogleAuth({ children }) {
   const pathname = usePathname();
   const [ready, setReady] = useState(
     () =>
-      pathname !== "/news" &&
+      !isNewsListing(pathname) &&
       pathname !== "/prediction" &&
       pathname !== "/weekly-outlook" &&
       pathname !== "/screener" &&

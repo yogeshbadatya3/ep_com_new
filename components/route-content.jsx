@@ -1,39 +1,12 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { canViewAccess, getAccessLabel, getDemoViewer } from "../lib/access";
 import { siteUrl } from "../lib/routes";
 import { getBreadcrumbs, getRouteTables } from "../lib/page-data";
 import { BootstrapPageShell } from "./bootstrap-page-shell";
-import { NewsLanding } from "../app/(public)/news/news-landing";
-import { getLatestNews } from "../lib/services/news";
-import { MarketPulseCard } from "./common/market-pulse-card";
-import { EP_ORIGIN } from "../lib/server-api-config";
-import { fetchEpJson } from "../lib/services/clients/ep-origin-client";
 import { PageHeader } from "./page-header";
 import { StickySidebar } from "./common/sticky-sidebar";
 
-export async function RouteContent({ route }) {
-  if (route.group === "news" && (!route.dynamic || route.params?.category)) {
-    const categorySlug = route.params?.category;
-    const initialPosts = categorySlug
-      ? await getLatestNews({ categorySlug, perPage: 10 })
-      : [];
-
-    const marketPulse = categorySlug ? (
-      <Suspense fallback={<MarketPulseCard loading />}>
-        <RouteMarketPulse />
-      </Suspense>
-    ) : null;
-
-    return (
-      <NewsLanding
-        route={route}
-        initialPosts={initialPosts}
-        marketPulse={marketPulse}
-      />
-    );
-  }
-
+export function RouteContent({ route }) {
   const breadcrumbs = getBreadcrumbs(route.canonicalPath);
   const tables = getRouteTables(route);
   const viewer = getDemoViewer();
@@ -158,16 +131,6 @@ export async function RouteContent({ route }) {
       </BootstrapPageShell>
     </main>
   );
-}
-
-async function RouteMarketPulse() {
-  const path = EP_ORIGIN.endsWith("/v1")
-    ? "users/market-pulse"
-    : "v1/users/market-pulse";
-  const payload = await fetchEpJson(path, { timeoutMs: 5000 });
-  const data = payload?.status && payload.data?.trend ? payload.data : null;
-
-  return <MarketPulseCard data={data} />;
 }
 
 function DetailNavigation({ route, access }) {
