@@ -35,6 +35,7 @@ import { getOpenIpos } from "../lib/services/ipo";
 import { getIndexChartData, getIndianIndices } from "../lib/services/indices";
 import { getGiftNiftyQuote } from "../lib/services/derivatives";
 import { getRobots } from "../lib/seo-env.js";
+import { getMarketLive } from "../lib/services/market-live";
 
 const HOME_MARKET_INDICES = [
   {
@@ -414,6 +415,8 @@ async function getHomeDashboardSection(section) {
         loadLatestNews(preloadHomeHero),
         [],
       );
+    case "market-live":
+      return safelyLoadHomeData("market live", getMarketLive(), null);
     case "market-indices": {
       const quotes = await safelyLoadHomeData(
         "market index quotes",
@@ -662,7 +665,7 @@ async function DashboardContent({ sections }) {
 
   async function getHomeDashboardSectionsAction(sections) {
     "use server";
-    const allowed = new Set(["market-indices", "index-charts", "gift-nifty", "market-news", "ipo", "market-breadth", "advance-decline", "market-action-tabs", "must-reads"]);
+    const allowed = new Set(["market-indices", "index-charts", "gift-nifty", "market-news", "market-live", "ipo", "market-breadth", "advance-decline", "market-action-tabs", "must-reads"]);
     const requested = Array.isArray(sections) ? [...new Set(sections.filter((s) => allowed.has(s)))] : [];
     return Object.fromEntries(await Promise.all(requested.map(async (section) => {
       try { return [section, await getHomeDashboardSection(section)]; }
@@ -736,6 +739,7 @@ async function DashboardContent({ sections }) {
         giftNiftyQuote={ready["gift-nifty"] ?? null}
         giftNiftyAsOf={giftNiftyAsOf}
         marketNews={posts}
+        marketLive={ready["market-live"] ?? null}
         mustReadsNews={ready["must-reads"] ?? []}
         fiiDiiData={null}
         marketBreadthData={ready["market-breadth"] ?? null}

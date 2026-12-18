@@ -8,6 +8,10 @@ import {
 } from "../../../lib/services/derivatives";
 import SgxNiftyPageClient from "./sgx-nifty-page-client";
 import { sgxNiftyFaqItems } from "./sgx-nifty-faqs";
+import { getMarketPredictions } from "../../../lib/services/predictions";
+import { MarketPulseCard } from "../../../components/common/market-pulse-card";
+import { EP_ORIGIN } from "../../../lib/server-api-config";
+import { fetchEpJson } from "../../../lib/services/clients/ep-origin-client";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -81,6 +85,9 @@ export default function SgxNiftyPage() {
   const prediction = Promise.all([quote, getNiftyFutureQuote(0)]).then(
     ([sgx, future]) => (sgx ? createNiftyPrediction(sgx.Price, future) : null),
   );
+  const marketPredictionsPromise = getMarketPredictions(undefined, {
+    symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
+  }).catch(() => []);
   const faqStructuredData = getFaqStructuredData();
   const showMarketPrediction = !isWithinMarketHours();
 
@@ -99,10 +106,26 @@ export default function SgxNiftyPage() {
         quotePromise={quote}
         predictionPromise={prediction}
         showMarketPrediction={showMarketPrediction}
+        marketPredictionsPromise={marketPredictionsPromise}
+        marketPulse={
+          <Suspense fallback={<MarketPulseCard loading />}>
+            <SgxMarketPulse />
+          </Suspense>
+        }
         description={description}
       />
     </>
   );
+}
+
+async function SgxMarketPulse() {
+  const path = EP_ORIGIN.endsWith("/v1")
+    ? "users/market-pulse"
+    : "v1/users/market-pulse";
+  const payload = await fetchEpJson(path, { timeoutMs: 5000 });
+  const data = payload?.status && payload.data?.trend ? payload.data : null;
+
+  return <MarketPulseCard data={data} />;
 }
 
 async function QuoteStructuredData({ quote }) {

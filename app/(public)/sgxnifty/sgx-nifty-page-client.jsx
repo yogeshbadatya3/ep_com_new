@@ -4,7 +4,9 @@ import Link from "next/link";
 import { Suspense, use, useState } from "react";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
-import { CommonSidebar } from "../../../components/common/common-sidebar";
+import { TopIndexPerformers } from "../../../components/common/top-index-performers";
+import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
+import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
@@ -19,6 +21,8 @@ export default function SgxNiftyPageClient({
   quotePromise,
   predictionPromise,
   showMarketPrediction,
+  marketPredictionsPromise,
+  marketPulse,
   description,
 }) {
   return (
@@ -93,16 +97,29 @@ export default function SgxNiftyPageClient({
           </div>
 
           <StickySidebar as="aside" className="col-12 col-xl-3">
-            {/* Keep the sidebar icons out of the preload queue ahead of CSS. */}
-            <CommonSidebar
-              ariaLabel="SGX Nifty related links"
-              prefetch={false}
-              deferIcons
-            />
+            <div className="d-grid gap-3">
+              <TopIndexPerformers />
+              <IntradayTradersCard />
+              {marketPulse}
+              <Suspense fallback={<MarketPredictionCardFallback />}>
+                <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
+              </Suspense>
+            </div>
           </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>
+  );
+}
+
+function MarketPredictionCardFallback() {
+  return (
+    <section className="rounded-3 border bg-body p-3" aria-busy="true">
+      <h2 className="h6 fw-bold mb-0">Market Prediction</h2>
+      <p className="small text-secondary mb-0 mt-2" role="status">
+        Loading prediction...
+      </p>
+    </section>
   );
 }
 
