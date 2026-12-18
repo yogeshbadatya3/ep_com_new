@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isNewsListing } from "../lib/page-data/news-list.mjs";
 
 // Keep the layout's Link reference in its own client bundle. Importing Link
 // directly in the server layout also pulls in the catch-all route's chunks.
@@ -11,7 +12,7 @@ export function LayoutLink({ prefetch, ...props }) {
     pathname === "/" ||
     pathname === "/fii-dii-data" ||
     pathname === "/market-today" ||
-    pathname === "/news" ||
+    isNewsListing(pathname) ||
     pathname === "/prediction" ||
     pathname === "/weekly-outlook" ||
     pathname === "/screener" ||

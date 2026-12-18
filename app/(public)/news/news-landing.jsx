@@ -4,15 +4,14 @@ import Image from "next/image";
 import { Suspense, use, useEffect, useRef, useState } from "react";
 import { LayoutLink as NextLink } from "../../../components/layout-link";
 import { isNewsPhotoOptimizable, newsHeroImageProps } from "../../../lib/page-data/home-hero.mjs";
+import { categoryImageProps, categoryPageSize as PER_PAGE } from "../../../lib/page-data/news-list.mjs";
 import { siteUrl, titleFromSlug } from "../../../lib/routes";
 import { useFastInitialData } from "../../../lib/use-fast-initial-data";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import InfoPopover from "../../../components/InfoPopover";
-import NewsSidebar from "./news-sidebar";
 import DhanScanxActions from "../../../components/DhanScanxActions";
 
-const PER_PAGE = 10;
 const SECTION_PER_PAGE = 4; // 1 featured/list item + 4 grid items per section
 const STRIP_PER_PAGE = 4;
 const NEWS_FETCH_TIMEOUT_MS = 8000;
@@ -68,7 +67,7 @@ function NewsCategoryTabs({ activeTab }) {
           <Link
             key={category.slug}
             href={`/news/${category.slug}`}
-            prefetch
+            prefetch={false}
             className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 px-0 py-2 bg-transparent fs-6 ${
               isActive
                 ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
@@ -311,17 +310,6 @@ function CategoryNewsList({
   isLoadingMore,
   onLoadMore,
 }) {
-  const [savedStories, setSavedStories] = useState(() => new Set());
-
-  function toggleSaved(slug) {
-    setSavedStories((current) => {
-      const next = new Set(current);
-      if (next.has(slug)) next.delete(slug);
-      else next.add(slug);
-      return next;
-    });
-  }
-
   return (
     <>
       <div
@@ -339,7 +327,7 @@ function CategoryNewsList({
         ) : null}
 
         {!isLoading &&
-          stories.map((story) => {
+          stories.map((story, index) => {
             const [
               storyCategory,
               storyTitle,
@@ -357,18 +345,20 @@ function CategoryNewsList({
                 key={postId || `${slug}-${storyCategory}-${rawDate}`}
               >
                 <Link
-                  href={`/news/${storyCategory}/${slug}`}
+                  href={`/news/${storyCategory || category}/${slug}`}
                   className="d-block text-decoration-none"
                   aria-label={storyTitle}
                 >
                   <div className="row g-3">
                     <div className="col-4 col-xl-3">
                       <div className="ratio ratio-16x9 overflow-hidden bg-body-tertiary">
-                        <img
+                        <NewsPhoto
                           src={image}
                           alt=""
+                          {...categoryImageProps}
                           className="w-100 h-100 object-fit-cover border rounded-3"
-                          loading="lazy"
+                          loading={index === 0 ? "eager" : "lazy"}
+                          fetchPriority={index === 0 ? "high" : "auto"}
                         />
                       </div>
                     </div>
@@ -406,9 +396,6 @@ function CategoryNewsList({
           </div>
         ) : null}
       </div>
-      {/* <div className="col-md-3">
-        <NewsSidebar />
-      </div> */}
     </>
   );
 }
@@ -914,7 +901,8 @@ function DeferredNewsSection({ slug, layout }) {
   );
 }
 
-function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper, initialPosts, marketPulse }) {
+function CategoryFeed({ selected, initialPosts }) {
+  const posts = Array.isArray(initialPosts) ? initialPosts : use(initialPosts);
   const {
     items: liveStories,
     setItems: setLiveStories,
@@ -926,7 +914,7 @@ function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper
     setHasMore,
     skipInitialFetchOnce,
   } = useFastInitialData({
-    initialData: initialPosts,
+    initialData: posts,
     mapItem: mapPost,
     pageSize: PER_PAGE,
   });
@@ -975,11 +963,24 @@ function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, skipInitialFetchOnce]);
 
+  return (
+    <CategoryNewsList
+      category={selected}
+      stories={liveStories}
+      isLoading={isLoading}
+      hasMore={hasMore}
+      isLoadingMore={isLoadingMore}
+      onLoadMore={() => loadPage(page + 1, { append: true })}
+    />
+  );
+}
+
+function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper, initialPosts, marketPulse }) {
   const categoryContent = (
     <>
       <BootstrapPageShell>
         <div className="news-content">
-          <Breadcrumbs breadcrumbs={breadcrumbs} />
+          <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
           <div className="d-flex align-items-center gap-2 mb-2">
             <h1
               className="fs-3 fw-bold lh-sm mb-2 text-body-emphasis"
@@ -992,15 +993,16 @@ function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper
 
           <NewsCategoryTabs activeTab={selected} />
 
-          <div className="row">
-            <CategoryNewsList
-              category={selected}
-              stories={liveStories}
-              isLoading={isLoading}
-              hasMore={hasMore}
-              isLoadingMore={isLoadingMore}
-              onLoadMore={() => loadPage(page + 1, { append: true })}
-            />
+          <div className="row gx-3 gx-xl-4">
+            <Suspense
+              fallback={
+                <div className="col-md-9 min-vh-100" aria-busy="true" data-route-loading>
+                  <p className="text-muted py-5 text-center" role="status">Loading latest news…</p>
+                </div>
+              }
+            >
+              <CategoryFeed selected={selected} initialPosts={initialPosts} />
+            </Suspense>
             {marketPulse ? (
               <aside className="col-md-3" aria-label="Market overview">
                 <div className="seo-side-stack">{marketPulse}</div>
@@ -1015,11 +1017,11 @@ function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper
   if (!pageWrapper) return categoryContent;
 
   return (
-    <main id="main-content" className="news-page">
+    <main id="main-content" className="news-page news-index">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(getNewsStructuredData(route, categoryTitle)),
+          __html: JSON.stringify(getNewsStructuredData(route, categoryTitle)).replace(/</g, "\\u003c"),
         }}
       />
       {categoryContent}

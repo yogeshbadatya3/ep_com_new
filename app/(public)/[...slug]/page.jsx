@@ -10,6 +10,7 @@ export function generateStaticParams() {
   return getAllKnownPaths()
     .filter((path) => path !== "/")
     .filter((path) => !path.startsWith("/weekly-outlook/"))
+    .filter((path) => !path.startsWith("/news/"))
     .filter((path) => resolveRoute(routeToSlug(path))?.dynamic)
     .filter((path) => !path.startsWith("/screener/"))
     .map((path) => ({

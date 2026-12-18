@@ -1,0 +1,54 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { MarketPulseCard } from "../../../../components/common/market-pulse-card";
+import { categoryImageProps, categoryPageSize } from "../../../../lib/page-data/news-list.mjs";
+import { resolveRoute } from "../../../../lib/routes";
+import { EP_ORIGIN } from "../../../../lib/server-api-config";
+import { fetchEpJson } from "../../../../lib/services/clients/ep-origin-client";
+import { getLatestNews } from "../../../../lib/services/news";
+import { createRouteMetadata } from "../../../route-metadata";
+import { NewsLanding } from "../news-landing";
+import { preloadNewsPhoto } from "../preload-news-photo";
+
+export const revalidate = 0;
+
+export async function generateMetadata({ params }) {
+  const { category } = await params;
+  return createRouteMetadata(`/news/${category}`);
+}
+
+export default async function NewsCategoryPage({ params }) {
+  const { category } = await params;
+  const route = resolveRoute(["news", category]);
+  if (!route?.params?.category) notFound();
+
+  // The cards only need thumbnails and categories, not tags or full WP embeds.
+  // Let the page heading and Market Pulse render while the feed is pending.
+  const initialPosts = getLatestNews({
+    categorySlug: route.params.category,
+    perPage: categoryPageSize,
+    homeCards: true,
+    onHeroImage: (src) => preloadNewsPhoto(src, categoryImageProps),
+  }).catch(() => []);
+
+  return (
+    <NewsLanding
+      route={route}
+      initialPosts={initialPosts}
+      marketPulse={
+        <Suspense fallback={<MarketPulseCard loading />}>
+          <CategoryMarketPulse />
+        </Suspense>
+      }
+    />
+  );
+}
+
+async function CategoryMarketPulse() {
+  const path = EP_ORIGIN.endsWith("/v1")
+    ? "users/market-pulse"
+    : "v1/users/market-pulse";
+  const payload = await fetchEpJson(path, { timeoutMs: 5000 });
+  const data = payload?.status && payload.data?.trend ? payload.data : null;
+  return <MarketPulseCard data={data} />;
+}

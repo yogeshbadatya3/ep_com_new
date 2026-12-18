@@ -1,6 +1,6 @@
 "use client";
 
-import Chart from "chart.js/auto";
+import { IndianRupee } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const MARKET_PULSE_COLORS = [
@@ -18,11 +18,43 @@ const badgeColors = {
 
 function MarketPulseGauge({ trend }) {
   const canvasRef = useRef(null);
+  const [Chart, setChart] = useState(null);
   const level = Number(trend?.level);
 
+  // On phones the gauge follows the entire feed. Keep its canvas in the
+  // layout, but only load Chart.js when the gauge approaches the viewport.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    let disposed = false;
+    let observer;
+    function loadChart() {
+      observer?.disconnect();
+      import("chart.js/auto")
+        .then(({ default: ChartJS }) => {
+          if (!disposed) setChart(() => ChartJS);
+        })
+        .catch(() => {
+          // The sentiment and score below remain readable without the chart.
+        });
+    }
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) loadChart();
+      }, { rootMargin: "300px" });
+      observer.observe(canvas);
+    } else {
+      loadChart();
+    }
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !Chart) return;
 
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -161,7 +193,7 @@ function MarketPulseGauge({ trend }) {
       }
       chart.destroy();
     };
-  }, [level]);
+  }, [Chart, level]);
 
   return (
     <div className="ratio mt-1" style={{ "--bs-aspect-ratio": "55%" }}>
@@ -231,17 +263,17 @@ const IDT_URL = "https://idt.equitypandit.in/";
 const tradeLinks = [
   {
     title: "Live Options Trades",
-    icon: "fa-bolt",
+    icon: <i className="fa-solid fa-bolt" />,
     color: "text-warning bg-warning-subtle",
   },
   {
     title: "Cash Intraday Trades",
-    icon: "fa-indian-rupee-sign",
+    icon: <IndianRupee size="1em" strokeWidth={2.75} />,
     color: "text-primary bg-primary-subtle",
   },
   {
     title: "Stock Futures Trades",
-    icon: "fa-chart-line",
+    icon: <i className="fa-solid fa-chart-line" />,
     color: "text-success bg-success-subtle",
   },
 ];
@@ -331,7 +363,7 @@ export function MarketPulseCard({ data, loading = false }) {
                     style={{ width: 32, height: 32 }}
                     aria-hidden="true"
                   >
-                    <i className={`fa-solid ${icon}`} />
+                    {icon}
                   </span>
                   <span className="small fw-semibold">{title}</span>
                 </a>
