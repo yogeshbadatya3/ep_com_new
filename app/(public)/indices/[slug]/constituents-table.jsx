@@ -6,14 +6,19 @@ import { useMemo, useState } from "react";
 import { CommonTable } from "../../../../components/CommonTable";
 import { WatchlistButton } from "../../../../components/watchlist-button";
 
+const priceFormatter = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const integerFormatter = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 0,
+});
+
 function formatNumber(value, digits = 2) {
   const number = Number(value);
-
+  const formatter = digits === 0 ? integerFormatter : priceFormatter;
   return Number.isFinite(number)
-    ? new Intl.NumberFormat("en-IN", {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
-      }).format(number)
+    ? formatter.format(number)
     : "—";
 }
 
@@ -379,6 +384,7 @@ export default function ConstituentsTable({
           <Link
             className="d-flex flex-column text-decoration-none text-body text-nowrap"
             href={`/share-price/${toSlug(companyName)}`}
+            prefetch={false}
           >
             <span className="fw-semibold primary-hover title-link">{stock?.symbol || "—"}</span>
 
