@@ -1,18 +1,15 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import { siteUrl } from "../../../../lib/routes";
-import { getSeoKeywords } from "../../../../lib/seo-keywords";
 import { getRobots } from "../../../../lib/seo-env";
 import { createRouteMetadata } from "../../../route-metadata";
-import { CommonSidebar } from "../../../../components/common/common-sidebar";
 import ConstituentsTable from "./constituents-table";
 import IndexFaqs from "./index-faqs";
 import StockPerformanceChart from "../../../../components/StockPerformanceChart";
 import {
-  // getExploreIndices,
   getIndianIndices,
   getIndexChartData,
   getIndexConstituents,
@@ -108,23 +105,125 @@ export default async function IndexDetailPage({ params, searchParams }) {
   const requestedPerPage = [25, 50, 100].includes(Number(query?.perPage))
     ? Number(query?.perPage)
     : 25;
-  const [{ rows, meta }, oneMonthPrices] = await Promise.all([
-    getIndexConstituents({
-      coCode: index.coCode,
-      currentPage: requestedPage,
-      perPage: requestedPerPage,
-    }),
-    getIndexChartData({
-      coCode: index.coCode,
-      exchange: index.exchange || "nse",
-      days: 22,
-    }),
-  ]);
+
+  // The price and chart can render as soon as the index is known.
+  const constituents = getIndexConstituents({
+    coCode: index.coCode,
+    currentPage: requestedPage,
+    perPage: requestedPerPage,
+  });
+  const prices = getIndexChartData({
+    coCode: index.coCode,
+    exchange: index.exchange || "nse",
+    days: 22,
+  });
+
+  return (
+    <main id="main-content" className="route-main bg-white">
+      <BootstrapPageShell>
+        <div className="row g-4 align-items-start seo-layout market-movers-page">
+          <div className="col-xl-12">
+            <Breadcrumbs breadcrumbs={getBreadcrumbs(`/indices/${slug}`)} />
+
+            <section className="mb-3">
+              <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                <div>
+                  <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
+                    {index.name} Today
+                  </h1>
+                  <div className="d-flex flex-wrap align-items-baseline gap-2">
+                    <strong className="fs-4 text-body-emphasis">
+                      {formatNumber(index.last)}
+                    </strong>
+                    <span
+                      className={`fw-semibold ${changeClass(index.change)}`}
+                    >
+                      {formatSigned(index.change)} (
+                      {formatSigned(index.percent)}%)
+                    </span>
+                  </div>
+                  <p className="small d-flex align-items-center gap-1 mt-1 mb-0 text-muted">
+                    <small>
+                      Last Updated At: {formatDate(index.updatedAt)}
+                    </small>
+                  </p>
+                </div>
+              </div>
+              <div className="border p-2 rounded-0">
+                <StockPerformanceChart
+                  coCode={index.coCode}
+                  exchange={index.exchange?.toLowerCase() || "nse"}
+                  companySymbol={index.name}
+                />
+              </div>
+            </section>
+            <Suspense fallback={<PriceHistorySection loading />}>
+              <IndexPriceHistory prices={prices} />
+            </Suspense>
+            <Suspense fallback={<ConstituentsPlaceholder />}>
+              <IndexConstituents
+                constituents={constituents}
+                index={index}
+                slug={slug}
+                page={requestedPage}
+                requestedPerPage={requestedPerPage}
+              />
+            </Suspense>
+          </div>
+        </div>
+      </BootstrapPageShell>
+    </main>
+  );
+}
+
+function ConstituentsPlaceholder() {
+  return (
+    <div
+      role="status"
+      className="text-body-tertiary"
+      style={{ minHeight: "70vh" }}
+    >
+      <span className="visually-hidden">Loading constituent stocks...</span>
+      <div aria-hidden="true">
+        <span className="placeholder col-4 mb-3" />
+        {Array.from({ length: 8 }, (_, row) => (
+          <div
+            key={row}
+            className="d-flex justify-content-between border-bottom py-4"
+          >
+            <span className="placeholder col-3" />
+            <span className="placeholder col-2" />
+            <span className="placeholder col-2" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+async function IndexConstituents({
+  constituents,
+  index,
+  slug,
+  page,
+  requestedPerPage,
+}) {
+  const { rows, meta } = await constituents;
+  // Send only the table fields to the browser, without the raw provider rows.
   const finalRows = rows.map((stock) => ({
-    ...stock,
-    exchange: stock.exchange || index.exchange || "nse",
+    id: stock.id,
+    coCode: stock.coCode,
+    name: stock.name,
+    symbol: stock.symbol,
+    price: stock.price,
+    change: stock.change,
+    percent: stock.percent,
+    high52: stock.high52,
+    low52: stock.low52,
+    marketCap: stock.marketCap,
+    weightage: stock.weightage,
+    sector: stock.sector,
   }));
-  const page = requestedPage;
   const canonicalUrl = `${siteUrl}/indices/${slug}`;
   const description =
     liveIndexSeo[slug]?.description ??
@@ -201,7 +300,7 @@ export default async function IndexDetailPage({ params, searchParams }) {
   };
 
   return (
-    <main id="main-content" className="route-main bg-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -214,82 +313,19 @@ export default async function IndexDetailPage({ params, searchParams }) {
           __html: JSON.stringify(faqStructuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <BootstrapPageShell>
-        <div className="row g-4 align-items-start seo-layout market-movers-page">
-          <div className="col-xl-12">
-            <Breadcrumbs breadcrumbs={getBreadcrumbs(`/indices/${slug}`)} />
-
-            <section className="mb-3">
-              <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-                <div>
-                  <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
-                    {index.name} Today
-                  </h1>
-                  <div className="d-flex flex-wrap align-items-baseline gap-2">
-                    <strong className="fs-4 text-body-emphasis">
-                      {formatNumber(index.last)}
-                    </strong>
-                    <span
-                      className={`fw-semibold ${changeClass(index.change)}`}
-                    >
-                      {formatSigned(index.change)} (
-                      {formatSigned(index.percent)}%)
-                    </span>
-                  </div>
-                  <p className="small d-flex align-items-center gap-1 mt-1 mb-0 text-muted">
-                    <small>
-                      Last Updated At: {formatDate(index.updatedAt)}
-                    </small>
-                  </p>
-                </div>
-              </div>
-              <div className="border p-2 rounded-0">
-                <StockPerformanceChart
-                  coCode={index.coCode}
-                  exchange={index.exchange?.toLowerCase() || "nse"}
-                  companySymbol={index.name}
-                  // defaultPeriod="1M"
-                />
-              </div>
-            </section>
-            <IndexPriceHistory points={oneMonthPrices} />
-
-            {rows.length ? (
-              <>
-                {/* <div className="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-md-0 mb-3">
-                  <div>
-                    <h2 className="fs-4 fw-bold mb-1 text-body-emphasis">
-                      List of {index.name} Stocks
-                    </h2>
-                    <p className="small text-secondary mb-0">
-                      Constituents, weightage and live market performance.
-                    </p>
-                  </div>
-                  <span className="small text-secondary">
-                    Total: {meta.totalRecords} stocks
-                  </span>
-                </div> */}
-
-                <ConstituentsTable
-                  rows={finalRows}
-                  currentPage={page}
-                  totalPages={meta.totalPages}
-                  totalRecords={meta.totalRecords}
-                  slug={slug}
-                  perPage={requestedPerPage}
-                  indexName={index.name}
-                />
-              </>
-            ) : null}
-            <IndexFaqs faqs={faqs} />
-          </div>
-
-          {/* <div className="col-xl-3">
-            <CommonSidebar ariaLabel="Index related links" />
-          </div> */}
-        </div>
-      </BootstrapPageShell>
-    </main>
+      {rows.length ? (
+        <ConstituentsTable
+          rows={finalRows}
+          currentPage={page}
+          totalPages={meta.totalPages}
+          totalRecords={meta.totalRecords}
+          slug={slug}
+          perPage={requestedPerPage}
+          indexName={index.name}
+        />
+      ) : null}
+      <IndexFaqs faqs={faqs} />
+    </>
   );
 }
 
@@ -337,7 +373,8 @@ function createIndexFaqs(index, totalRecords) {
   ];
 }
 
-function IndexPriceHistory({ points }) {
+async function IndexPriceHistory({ prices }) {
+  const points = await prices;
   if (!points.length) return null;
 
   const history = points
@@ -356,13 +393,7 @@ function IndexPriceHistory({ points }) {
     .reverse();
 
   return (
-    <section className="mb-4">
-      <div className="d-flex align-items-center justify-content-between py-3 border-bottom">
-        <h2 className="h6 fw-bold mb-0 text-body-emphasis">
-          1 Month Price History
-        </h2>
-        <small className="text-secondary">Daily close</small>
-      </div>
+    <PriceHistorySection>
       <div className="table-responsive overflow-y-hidden position-relative">
         <table className="table table-borderless table-sm small mb-0">
           <caption className="visually-hidden">
@@ -398,12 +429,36 @@ function IndexPriceHistory({ points }) {
           </tbody>
         </table>
       </div>
+    </PriceHistorySection>
+  );
+}
+
+function PriceHistorySection({ loading = false, children }) {
+  return (
+    <section className="mb-4">
+      <div className="d-flex align-items-center justify-content-between py-3 border-bottom">
+        <h2 className="h6 fw-bold mb-0 text-body-emphasis">
+          1 Month Price History
+        </h2>
+        <small className="text-secondary">Daily close</small>
+      </div>
+      {loading ? (
+        <div role="status" className="table-responsive small">
+          <span className="visually-hidden">Loading price history...</span>
+          {/* Reserve the three price lines, cell spacing and horizontal scrollbar. */}
+          <div
+            className="bg-body-tertiary"
+            style={{ height: "calc(3lh + 1.5rem)", minWidth: "132rem" }}
+          />
+        </div>
+      ) : (
+        children
+      )}
     </section>
   );
 }
 
 async function resolveIndex(slug) {
-  // const indices = await getExploreIndices();
   const indices = await getIndianIndices();
   const normalizedSlug = toSlug(slug);
 
@@ -427,23 +482,19 @@ function fromSlug(value) {
     .join(" ");
 }
 
-function formatNumber(value, digits = 2) {
-  return Number.isFinite(value)
-    ? new Intl.NumberFormat("en-IN", {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
-      }).format(value)
-    : "—";
+const priceFormatter = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function formatNumber(value) {
+  return Number.isFinite(value) ? priceFormatter.format(value) : "—";
 }
 
 function formatSigned(value) {
   return Number.isFinite(value)
     ? `${value > 0 ? "+" : ""}${formatNumber(value)}`
     : "—";
-}
-
-function formatPercent(value) {
-  return Number.isFinite(value) ? `${formatNumber(value)}%` : "—";
 }
 
 function changeClass(value) {
@@ -469,13 +520,15 @@ function formatDate(value) {
       }).format(date);
 }
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "Asia/Kolkata",
+});
+
 function formatShortDate(value) {
   const date = new Date(String(value).replace(" ", "T") + "+05:30");
   return Number.isNaN(date.getTime())
     ? value
-    : new Intl.DateTimeFormat("en-IN", {
-        day: "2-digit",
-        month: "short",
-        timeZone: "Asia/Kolkata",
-      }).format(date);
+    : shortDateFormatter.format(date);
 }
