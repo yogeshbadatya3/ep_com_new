@@ -107,10 +107,12 @@ export function AccessibilityHeaderButton() {
       {/* Same 32px circle as the account avatar beside it. */}
       <button
         type="button"
-        className={`rounded-circle border-0 text-white d-inline-flex align-items-center justify-content-center p-0 ${
-          open ? "bg-primary" : "bg-white bg-opacity-10"
-        }`}
-        style={{ width: 32, height: 32 }}
+        className="rounded-circle border-0 text-white d-inline-flex align-items-center justify-content-center p-0"
+        style={{
+          width: 32,
+          height: 32,
+          backgroundColor: open ? "var(--bs-primary)" : "rgba(255, 255, 255, 0.1)",
+        }}
         aria-label="Accessibility settings"
         aria-haspopup="true"
         aria-expanded={open}
