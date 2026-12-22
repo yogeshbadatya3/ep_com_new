@@ -43,6 +43,7 @@ $site-icons: (
 
 @each $name in $site-icons {
   .fa-#{$name} {
-    #{fa.$icon-property}: string.quote(map.get(fa.$icons, $name));
+    // Match Font Awesome's interpolation so the escape in \+ stays a CSS escape.
+    #{fa.$icon-property}: string.unquote('"#{map.get(fa.$icons, $name)}"');
   }
 }

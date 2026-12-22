@@ -19,7 +19,7 @@
   src: url("../public/fonts/ep-icons/regular-400.woff2") format("woff2");
 }
 
-body:has(.dashboard-main, .share-price-detail-page, main.fii-dii-page, .news-index, .prediction-page, .weekly-outlook-page, main.market-movers-page, .screener-landing-page) :is(.fa-solid, .fa-regular, .fas, .far) {
+body:has(.dashboard-main, .share-price-detail-page, .historical-data-page, main.fii-dii-page, .news-index, .prediction-page, .weekly-outlook-page, main.market-movers-page, .screener-landing-page) :is(.fa-solid, .fa-regular, .fas, .far) {
   --fa-family: "EP Icons", var(--fa-family-classic);
 }
 
@@ -1668,17 +1668,17 @@ body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-p
 
   /* Load the rupee font when the Screener menu opens. */
   @supports (transition-behavior: allow-discrete) {
-    body:has(.sgx-page, .gift-nifty-page, .dashboard-main) .topbar .nav-item > .nav-menu.w-100 {
+    body:has(.sgx-page, .gift-nifty-page, .dashboard-main, .historical-data-page) .topbar .nav-item > .nav-menu.w-100 {
       transition-property: opacity, transform, visibility, display;
       transition-behavior: allow-discrete;
     }
 
-    body:has(.sgx-page, .gift-nifty-page, .dashboard-main) .topbar .nav-item:not(:hover, :focus-within, [open]) > .nav-menu.w-100 {
+    body:has(.sgx-page, .gift-nifty-page, .dashboard-main, .historical-data-page) .topbar .nav-item:not(:hover, :focus-within, [open]) > .nav-menu.w-100 {
       display: none;
     }
 
     @starting-style {
-      body:has(.sgx-page, .gift-nifty-page, .dashboard-main) .topbar .nav-item > .nav-menu.w-100 {
+      body:has(.sgx-page, .gift-nifty-page, .dashboard-main, .historical-data-page) .topbar .nav-item > .nav-menu.w-100 {
         opacity: 0;
         transform: translateY(6px);
       }
