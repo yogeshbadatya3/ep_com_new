@@ -245,6 +245,8 @@ export default async function RootLayout({ children }) {
                 root.dataset.theme = theme;
                 root.dataset.bsTheme = theme;
                 root.dataset.fontScale = saved.fontScale || "normal";
+                var fontPercentages = { smallest: 80, smaller: 88, normal: 100, large: 112, larger: 125 };
+                root.style.fontSize = (fontPercentages[saved.fontScale] || 100) + "%";
                 root.dataset.contrast = saved.highContrast ? "high" : "standard";
                 root.dataset.motion = saved.reduceMotion ? "reduced" : "standard";
               } catch (error) {}

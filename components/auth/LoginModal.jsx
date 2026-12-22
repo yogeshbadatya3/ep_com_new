@@ -231,7 +231,7 @@ export function LoginModal({ GoogleAuth }) {
     (user) => {
       dispatch(completeLogin(user));
       closeLoginModal();
-      router.refresh();
+      window.location.reload();
     },
     [closeLoginModal, dispatch, router],
   );
@@ -672,11 +672,11 @@ export function LoginModal({ GoogleAuth }) {
   const otpSuccessNotice =
     success && !error && isOtpStep ? (
       <div
-        className="alert alert-success py-2 px-3 small d-flex align-items-center gap-1"
+        className="alert alert-success py-2 px-3 small d-flex align-items-center gap-2"
         role="status"
       >
         <span
-          className="flex-grow-1 text-nowrap"
+          className="flex-grow-1 text-center"
           style={{ fontSize: "0.6875rem" }}
         >
           Enter the 4-digit OTP sent to {MOBILE_COUNTRY_CODE} {maskedMobile}
@@ -933,12 +933,6 @@ export function LoginModal({ GoogleAuth }) {
                       type: "text",
                       autoComplete: "address-level1",
                     },
-                    {
-                      key: "dob",
-                      label: "Date of birth (optional)",
-                      type: "date",
-                      autoComplete: "bday",
-                    },
                   ].map((field) => (
                     <div className="mb-3" key={field.key}>
                       <label
@@ -1040,25 +1034,6 @@ export function LoginModal({ GoogleAuth }) {
                         setProfileDetails((previous) => ({
                           ...previous,
                           state: event.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label htmlFor="profile-dob" className="form-label small">
-                      Date of birth (optional)
-                    </label>
-                    <input
-                      id="profile-dob"
-                      className="form-control"
-                      type="date"
-                      autoComplete="bday"
-                      value={profileDetails.dob}
-                      disabled={loading}
-                      onChange={(event) =>
-                        setProfileDetails((previous) => ({
-                          ...previous,
-                          dob: event.target.value,
                         }))
                       }
                     />

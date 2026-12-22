@@ -60,8 +60,8 @@ export function MobileBottomNav() {
     setIsSearchOpen(false);
   }, [pathname]);
 
-  // While open, a tap/click outside the search bar (or on its dimmed
-  // backdrop) or scrolling the page closes it.
+  // While open, a tap/click outside the search bar closes it. Page scrolling
+  // stays available while the search is open.
   useEffect(() => {
     if (!isSearchOpen) return;
 
@@ -77,12 +77,8 @@ export function MobileBottomNav() {
     };
 
     document.addEventListener("pointerdown", closeIfOutside);
-    document.addEventListener("touchmove", closeIfOutside, { passive: true });
-    document.addEventListener("wheel", closeIfOutside, { passive: true });
     return () => {
       document.removeEventListener("pointerdown", closeIfOutside);
-      document.removeEventListener("touchmove", closeIfOutside);
-      document.removeEventListener("wheel", closeIfOutside);
     };
   }, [isSearchOpen]);
 

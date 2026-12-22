@@ -1,9 +1,13 @@
 "use client";
 
-import { CommonSidebar } from "../../../components/common/common-sidebar";
+import { TopIndexPerformers } from "../../../components/common/top-index-performers";
+import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 
-export function PredictionSidebar({
-  ariaLabel = "Prediction related links",
-}) {
-  return <CommonSidebar ariaLabel={ariaLabel} prefetch={false} deferIcons />;
+export function PredictionSidebar() {
+  return (
+    <div className="d-grid gap-3">
+      <TopIndexPerformers />
+      <IntradayTradersCard />
+    </div>
+  );
 }

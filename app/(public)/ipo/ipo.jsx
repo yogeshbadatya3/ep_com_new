@@ -385,14 +385,14 @@ export function Ipo({
           <div className="row g-2 mb-3 flex-nowrap overflow-x-auto overflow-y-hidden hide-scrollbar pb-1">
             {[
               {
-                label: "Open IPOs",
-                count: filteredDatasets.open.length,
-                href: "/ipo/open",
-              },
-              {
                 label: "Upcoming IPOs",
                 count: filteredDatasets.upcoming.length,
                 href: "/ipo/upcoming",
+              },
+              {
+                label: "Open IPOs",
+                count: filteredDatasets.open.length,
+                href: "/ipo/open",
               },
               {
                 label: "Closed IPOs",

@@ -830,7 +830,7 @@ function FinancialStatementDataTable({
 
               return (
                 <tr
-                  key={row.id || index}
+                  key={`${row.id ?? "row"}-${index}`}
                   ref={
                     blinkChildRows && isChildRow
                       ? (element) =>
@@ -1053,11 +1053,11 @@ function CashFlowSection({
           </div>
           {rows
             .filter((row) => row.showInList !== false)
-            .map((row) => {
+            .map((row, rowIndex) => {
               const hasChildren = Boolean(row.children?.length);
 
               return (
-                <div className="border-bottom" key={row.label}>
+                <div className="border-bottom" key={`${row.label}-${rowIndex}`}>
                   <button
                     aria-expanded={Boolean(expandedCashFlow[row.label])}
                     className="btn btn-link w-100 d-flex align-items-center justify-content-between gap-2 px-0 py-3 text-body text-decoration-none text-start"
@@ -1087,10 +1087,10 @@ function CashFlowSection({
                   </button>
                   {expandedCashFlow[row.label] && hasChildren ? (
                     <div className="small pb-2">
-                      {row.children.map((child) => (
+                      {row.children.map((child, childIndex) => (
                         <div
                           className="d-flex align-items-center justify-content-between gap-2 py-2 ps-3 text-secondary"
-                          key={child.label}
+                          key={`${child.label}-${childIndex}`}
                         >
                           <span className="text-break">{child.label}</span>
                           <span className="text-nowrap">

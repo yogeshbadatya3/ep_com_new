@@ -60,7 +60,8 @@ export default function AccountMenu({ active, variant = "default", user }) {
       <aside className="border rounded-3 p-3" aria-label="Account menu">
         <div className="text-center pb-3 mb-3 border-bottom">
           <span
-            className="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success fw-bold fs-5 p-3"
+            className="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success fw-bold fs-5 flex-shrink-0"
+            style={{ width: 56, height: 56 }}
             aria-hidden="true"
           >
             {initials}

@@ -2452,7 +2452,7 @@ export function HomeDashboard({
         <div className="row g-4 mb-4 align-items-start">
           {/* News */}
           <div className="col-12 col-xl-9 d-flex flex-column">
-            <div style={{ order: marketLive?.isMarketOpen ? -1 : -2 }}>
+            <div style={{ order: marketLive?.isMarketOpen === false ? -1 : 1 }}>
               <div>
                 <h2 className="fs-4 fw-semibold mb-2 pb-1 text-nowrap">
                   <PressableLink
@@ -2740,11 +2740,11 @@ export function HomeDashboard({
 
             <div
               className="mb-4"
-              style={{ order: marketLive?.isMarketOpen ? -2 : -1 }}
+              style={{ order: marketLive?.isMarketOpen === false ? 1 : -1 }}
             >
               <div className="overflow-hidden d-flex flex-column">
                 {/* One card: Market Breadth on top, Market Action table below */}
-                <div className="border rounded-4 bg-body overflow-hidden shadow-sm">
+                <div className="border rounded-3 bg-body overflow-hidden">
                   {/* Body: gauge + counts on the left, sector tiles on the right */}
                   <div className="row g-0 flex-grow-1 border-bottom bg-body overflow-hidden mx-0">
                     {/* Market Breadth */}
@@ -3206,7 +3206,7 @@ export function HomeDashboard({
               />
             )}
             {(fiiDii || initialFiiDiiData) && (
-              <div className="mb-3 mt-3 rounded-4 border p-3">
+              <div className="mb-3 mt-3 rounded-3 border p-3">
                 {fiiDii ? (
                   <>
                     {/* Header: calendar badge, title, View details */}

@@ -567,6 +567,24 @@ function HomeLoading({ indices, gift }) {
         </div>
       </section>
       <BootstrapPageShell>
+        <div className="row g-4 mb-4 align-items-start" aria-hidden="true">
+          <div className="col-12 col-xl-9">
+            <h2 className="fs-4 fw-semibold mb-3 pb-1">Market Today</h2>
+            <div className="border rounded-3 p-3">
+              <div className="placeholder col-4 rounded mb-3" />
+              <div className="row g-3">
+                <div className="col-12 col-md-6">
+                  <div className="placeholder w-100 rounded" style={{ height: 180 }} />
+                </div>
+                <div className="col-12 col-md-6">
+                  <div className="placeholder w-100 rounded mb-3" style={{ height: 28 }} />
+                  <div className="placeholder w-100 rounded mb-2" style={{ height: 16 }} />
+                  <div className="placeholder w-75 rounded" style={{ height: 16 }} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <h2 className="fs-4 fw-semibold mb-2 pb-1">Latest News</h2>
         <div className="col-12 col-xl-9" aria-hidden="true">
           <div className="py-2 border-bottom mb-4">

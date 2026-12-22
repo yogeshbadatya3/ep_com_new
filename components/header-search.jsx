@@ -218,6 +218,7 @@ export function HeaderSearch({
           className="header-search-backdrop position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50"
           style={{
             zIndex: 1040,
+            pointerEvents: "none",
             transition: "opacity 150ms ease",
           }}
           aria-hidden="true"
@@ -337,7 +338,7 @@ export function HeaderSearch({
               zIndex: 1050,
             }}
           >
-            {isShowingRecentSearches && (
+            {isShowingRecentSearches && visibleRecentSearches.length > 0 && (
               <li
                 role="presentation"
                 className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom sticky-top bg-body"
@@ -431,6 +432,7 @@ export function HeaderSearch({
                         <button
                           type="button"
                           className="btn btn-link btn-sm p-1 text-muted flex-shrink-0 rounded-circle ms-auto order-2"
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => removeRecentSearch(e, item.id)}
                           aria-label={`Remove ${item.name}`}
                         >

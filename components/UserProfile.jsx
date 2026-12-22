@@ -269,14 +269,7 @@ export default function UserProfile() {
         return;
       }
 
-      const populated = toFormData({
-        ...knownUser,
-        ...Object.fromEntries(
-          Object.entries(profile).filter(
-            ([, value]) => value != null && value !== "",
-          ),
-        ),
-      });
+      const populated = toFormData(profile);
       setFormData(populated);
       setHasSavedMobile(Boolean(populated.mobile));
       const savedName =
@@ -285,12 +278,11 @@ export default function UserProfile() {
           .join(" ") || populated.name.trim();
       dispatch(
         updateStoredProfile({
-          ...knownUser,
           ...profile,
           name: savedName,
           firstName: populated.firstName,
           lastName: populated.lastName,
-          email: populated.email || knownUser.email || "",
+          email: populated.email,
         }),
       );
     } catch (error) {
