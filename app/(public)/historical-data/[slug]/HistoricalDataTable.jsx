@@ -3,46 +3,20 @@
 import { useMemo, useState } from "react";
 import { CommonTable } from "../../../../components/CommonTable";
 
-function formatNumber(value, digits = 2) {
-  if (value === null || value === undefined || value === "") {
-    return "—";
-  }
+const priceFormat = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const volumeFormat = new Intl.NumberFormat("en-IN");
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit", month: "short", year: "numeric",
+});
 
+function formatNumber(value, formatter = priceFormat) {
+  if (value == null || value === "") return "—";
   const number = Number(value);
-
-  if (!Number.isFinite(number)) {
-    return "—";
-  }
-
-  return new Intl.NumberFormat("en-IN", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(number);
+  return Number.isFinite(number) ? formatter.format(number) : "—";
 }
-
-function formatVolume(value) {
-  if (value === null || value === undefined || value === "") {
-    return "—";
-  }
-
-  const number = Number(value);
-
-  if (!Number.isFinite(number)) {
-    return "—";
-  }
-
-  return new Intl.NumberFormat("en-IN").format(number);
-}
-
-// function formatSignedNumber(value) {
-//   const number = Number(value);
-
-//   if (!Number.isFinite(number)) {
-//     return "—";
-//   }
-
-//   return `${number > 0 ? "+" : ""}${formatNumber(number)}`;
-// }
 
 function getChangeClass(value) {
   const number = Number(value);
@@ -69,13 +43,7 @@ function formatTableDate(value) {
     return "—";
   }
 
-  return date
-    .toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
-    .replace(/ /g, "-");
+  return dateFormat.format(date).replace(/ /g, "-");
 }
 
 export default function HistoricalDataTable({
@@ -184,7 +152,7 @@ export default function HistoricalDataTable({
     {
       key: "volume",
       label: "Volume",
-      render: (row) => formatVolume(row?.volume),
+      render: (row) => formatNumber(row?.volume, volumeFormat),
     },
   ];
 
@@ -283,7 +251,7 @@ export default function HistoricalDataTable({
         title: "Volume",
         headerClassName: "d-none d-md-table-cell text-end text-nowrap py-2",
         cellClassName: "d-none d-md-table-cell py-2 text-end text-nowrap",
-        render: (row) => formatVolume(row?.volume),
+        render: (row) => formatNumber(row?.volume, volumeFormat),
       },
       // {
       //   key: "changePercent",
@@ -300,29 +268,12 @@ export default function HistoricalDataTable({
     [mobileMetric],
   );
 
-  const tableData = useMemo(() => {
-    // return (Array.isArray(rows) ? rows : []).map((row, rowIndex) => ({
-    return (Array.isArray(sortedRows) ? sortedRows : []).map(
-      (row, rowIndex) => ({
-        id: row?.id ?? `${row?.date || "date"}-${rowIndex}`,
-        date: row?.date,
-        price: row?.price,
-        open: row?.open,
-        high: row?.high,
-        low: row?.low,
-        volume: row?.volume,
-        changePercent: row?.changePercent,
-      }),
-    );
-    // }, [rows]);
-  }, [sortedRows]);
-
   return (
     <>
       <div aria-label="Historical price data">
         <CommonTable
           columns={columns}
-          data={tableData}
+          data={sortedRows}
           caption="Historical price data"
           emptyTitle="No Historical Data"
           emptyMessage="Historical price data is currently unavailable."

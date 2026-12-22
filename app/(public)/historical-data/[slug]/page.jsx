@@ -1,3 +1,5 @@
+import { cache, Suspense } from "react";
+import { historicalRows } from "../../../../lib/page-data/historical-data.mjs";
 import { notFound } from "next/navigation";
 
 import {
@@ -7,14 +9,11 @@ import {
   getHistoricalDataCompanyName,
 } from "../../../../lib/services/stocks";
 
-import StockPerformanceChart from "../../../../components/StockPerformanceChart";
-
 import DhanActions from "../../../../components/DhanActions";
 import ExchangeQuote from "../ExchangeQuote";
 
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import HistoricalDataTable from "./HistoricalDataTable";
-import { CommonSidebar } from "../../../../components/common/common-sidebar";
 import {
   WatchlistLayout,
   WatchlistPhoneButton,
@@ -34,48 +33,14 @@ const WATCHLIST_OFFSET_SELECTORS = [".site-header", ".stock-section-nav-wrap"];
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-/* ==========================================================================
-   Historical Table Columns
-   ========================================================================== */
-const historicalTableColumns = [
-  {
-    key: "date",
-    title: "Date",
-  },
-  {
-    key: "price",
-    title: "CMP",
-  },
-  {
-    key: "changePercent",
-    title: "Change(%)",
-  },
-  {
-    key: "open",
-    title: "Open",
-  },
-  {
-    key: "high",
-    title: "High",
-  },
-  {
-    key: "low",
-    title: "Low",
-  },
-  {
-    key: "volume",
-    title: "Volume",
-  },
-];
+// Metadata and the page share a lookup only within this server render.
+const getCompany = cache(getCompanyBySlug);
 
-/* ==========================================================================
-   Metadata
-   ========================================================================== */
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const routeMetadata = createRouteMetadata(`/historical-data/${slug}`);
 
-  const company = await getCompanyBySlug(slug);
+  const company = await getCompany(slug);
 
   if (!company) notFound();
 
@@ -197,29 +162,11 @@ function getCompanySymbol(company, historicalData) {
   return "—";
 }
 
-function calculateChange(price, previousClose) {
-  const currentPrice = Number(price);
-  const previousClosingPrice = Number(previousClose);
-
-  if (
-    !Number.isFinite(currentPrice) ||
-    !Number.isFinite(previousClosingPrice) ||
-    previousClosingPrice === 0
-  ) {
-    return null;
-  }
-
-  return ((currentPrice - previousClosingPrice) / previousClosingPrice) * 100;
-}
-
-/* ==========================================================================
-   Main Page
-   ========================================================================== */
 export default async function HistoricalDataPage({ params, searchParams }) {
   const { slug } = await params;
   const query = await searchParams;
 
-  const company = await getCompanyBySlug(slug);
+  const company = await getCompany(slug);
 
   if (!company) {
     notFound();
@@ -248,41 +195,162 @@ export default async function HistoricalDataPage({ params, searchParams }) {
   const availableExchange = getAvailableExchange(historicalData);
   const companySymbol = getCompanySymbol(company, historicalData);
 
-  /* ------------------------------------------------------------------------
-     Historical Price Data
-     ------------------------------------------------------------------------ */
-  const priceChartData = availableExchange
-    ? await getPriceChartData(coCode, {
-        exchange: availableExchange,
-      })
-    : [];
+  const prices = availableExchange
+    ? getPriceChartData(coCode, { exchange: availableExchange })
+    : Promise.resolve([]);
 
-  /* ------------------------------------------------------------------------
-     Historical Table Data
-     ------------------------------------------------------------------------ */
-  const tableData = Array.isArray(priceChartData)
-    ? priceChartData.map((item, index) => {
-        const previousItem = priceChartData[index + 1];
-        const changePercent = calculateChange(item.price, previousItem?.price);
+  return (
+    <main className="historical-data-page">
+      <StockSectionNav
+        symbol={company.Symbol}
+        slug={slug}
+        initialSection="#historical-data"
+        currentPage="historical-data"
+      />
+      <BootstrapPageShell>
+        <WatchlistLayout
+          activeCoCode={String(coCode)}
+          offsetSelectors={WATCHLIST_OFFSET_SELECTORS}
+        >
+          <div className="seo-layout">
+            <div className="d-flex flex-column flex-md-row justify-content-between gap-2">
+              <div className="d-flex align-items-start justify-content-between gap-2 min-w-0">
+                <div className="min-w-0">
+                  <Breadcrumbs breadcrumbs={breadcrumbs} />
+                </div>
+                {/* Phones: watchlist button in the breadcrumb row */}
+                <WatchlistPhoneButton />
+              </div>
 
-        return {
-          id: `${item.upd_Date}-${index}`,
-          date: item.upd_Date,
-          price: item.price,
-          open: item.Open,
-          high: item.High,
-          low: item.Low,
-          volume: item.volume,
-          changePercent,
-        };
-      })
-    : [];
+              <div className="flex-shrink-0">
+                <DhanActions isin={dhanIsin} variant="historical" />
+              </div>
+            </div>
 
+            {/* Tablet and up: watchlist tab on the left edge */}
+            <div className="d-flex">
+              <WatchlistPopupButton />
+            </div>
+
+            {/* NSE + BSE */}
+            <div className="mt-3">
+              <ExchangeQuote
+                companyName={companyName}
+                symbol={companySymbol}
+                sector={company?.sect_name}
+                bseCode={historicalData?.bse?.Sc_code || company?.Sc_Code || ""}
+                slug={slug}
+                availableExchange={availableExchange}
+                nse={historicalData?.nse}
+                bse={historicalData?.bse}
+              />
+            </div>
+
+            {/* Gift Nifty */}
+            <div className="mt-3 small">
+              <a href="/sgxnifty" className="text-primary">
+                <span
+                  className="d-inline-block bg-primary rounded-circle me-1"
+                  style={{ width: "1em", height: "1em", verticalAlign: "-.1em" }}
+                  aria-hidden="true"
+                />
+                Check Gift Nifty (SGX Nifty) Live Price to predict the market.
+                <i className="fa-solid fa-arrow-right text-primary ms-1" />
+              </a>
+            </div>
+
+            {/* Historical Data */}
+            <div id="historical-data" className="mt-3">
+              <HistoryHeader
+                companyName={companyName}
+                slug={slug}
+                exchange={availableExchange}
+                prices={prices}
+              />
+              <Suspense
+                fallback={
+                  <div role="status" className="mt-3 text-secondary" style={{ minHeight: "70vh" }}>
+                    Loading historical prices…
+                  </div>
+                }
+              >
+                <HistoryRecords
+                  prices={prices}
+                  company={company}
+                  slug={slug}
+                  exchange={availableExchange}
+                  query={query}
+                />
+              </Suspense>
+            </div>
+          </div>
+        </WatchlistLayout>
+      </BootstrapPageShell>
+    </main>
+  );
+}
+
+function DownloadLink({ href }) {
+  return (
+    <a
+      href={href}
+      download
+      className={`btn btn-sm btn-outline-success ${href ? "" : "disabled"}`}
+      aria-disabled={!href}
+    >
+      <i className="fa-solid fa-download me-2" aria-hidden="true" />
+      Download Now
+    </a>
+  );
+}
+
+async function HistoryDownload({ prices, slug, exchange }) {
+  const rows = await prices;
+  const href = rows.length
+    ? `/api/stocks/historical-data/${encodeURIComponent(slug)}?exchange=${exchange}`
+    : undefined;
+  return <DownloadLink href={href} />;
+}
+
+function HistoryHeader({ companyName, slug, exchange, prices }) {
+  return (
+    <div className="row g-3">
+      <div className="col-12 col-xl-7">
+        <h1 className="h4 fw-bold mb-0 text-body-emphasis">
+          {companyName} Historical Data
+        </h1>
+      </div>
+
+      <div className="col-12 col-xl-5">
+        <div className="d-flex justify-content-md-end">
+          <Suspense fallback={<DownloadLink />}>
+            <HistoryDownload prices={prices} slug={slug} exchange={exchange} />
+          </Suspense>
+
+          <a
+            href={`/share-price/${slug}#chart`}
+            className="btn btn-sm btn-outline-primary ms-2"
+          >
+            <i
+              className="fa-solid fa-chart-simple me-2"
+              aria-hidden="true"
+            />
+            View Chart
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function HistoryRecords({ prices, company, slug, exchange, query }) {
+  const priceChartData = await prices;
+  const companyName = getHistoricalDataCompanyName(company);
   const requestedPerPage = [25, 50, 100].includes(Number(query?.perPage))
     ? Number(query?.perPage)
     : 25;
 
-  const totalRecords = tableData.length;
+  const totalRecords = priceChartData.length;
   const totalPages = totalRecords
     ? Math.ceil(totalRecords / requestedPerPage)
     : 0;
@@ -291,49 +359,8 @@ export default async function HistoricalDataPage({ params, searchParams }) {
   const currentPage = totalPages ? Math.min(requestedPage, totalPages) : 1;
 
   const pageStart = (currentPage - 1) * requestedPerPage;
-  const pageTableData = tableData.slice(
-    pageStart,
-    pageStart + requestedPerPage,
-  );
+  const pageTableData = historicalRows(priceChartData, pageStart, requestedPerPage);
 
-  /* ------------------------------------------------------------------------
-     CSV
-     ------------------------------------------------------------------------ */
-  const csvHeaders = historicalTableColumns
-    .map((column) => {
-      const value = String(column.title ?? "");
-
-      return `"${value.replace(/"/g, '""')}"`;
-    })
-    .join(",");
-
-  const csvRows = tableData.map((row) =>
-    historicalTableColumns
-      .map((column) => {
-        const value = String(row[column.key] ?? "")
-          .replace(/"/g, '""')
-          .replace(/\r?\n|\r/g, " ");
-
-        return `"${value}"`;
-      })
-      .join(","),
-  );
-
-  const csvContent = [csvHeaders, ...csvRows].join("\r\n");
-
-  const csvHref = `data:text/csv;charset=utf-8,%EF%BB%BF${encodeURIComponent(
-    csvContent,
-  )}`;
-
-  const csvFileName = `${String(companyName || "historical-data")
-    .trim()
-    .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")}-historical-data.csv`;
-
-  /* ------------------------------------------------------------------------
-     Structured Data
-     ------------------------------------------------------------------------ */
   const companyUrl = `${siteUrl}/historical-data/${slug}`;
 
   const structuredData = {
@@ -398,7 +425,7 @@ export default async function HistoricalDataPage({ params, searchParams }) {
         "@type": "Dataset",
         "@id": `${companyUrl}#dataset`,
         name: `${companyName} Historical Market Data`,
-        description: `Historical NSE market data for ${companyName}, including price, open, high, low and volume.`,
+        description: `Historical ${exchange?.toUpperCase() || "stock"} market data for ${companyName}, including price, open, high, low and volume.`,
         url: companyUrl,
         inLanguage: "en-IN",
         isPartOf: {
@@ -416,8 +443,8 @@ export default async function HistoricalDataPage({ params, searchParams }) {
           url: siteUrl,
         },
         temporalCoverage:
-          tableData.length > 0
-            ? `${tableData[tableData.length - 1]?.date || ""}/${tableData[0]?.date || ""}`
+          totalRecords > 0
+            ? `${priceChartData[totalRecords - 1]?.upd_Date || ""}/${priceChartData[0]?.upd_Date || ""}`
             : undefined,
         variableMeasured: [
           "Closing Price",
@@ -434,11 +461,11 @@ export default async function HistoricalDataPage({ params, searchParams }) {
       "@id": `${companyUrl}#historical-records`,
       name: `${companyName} Historical Price Records`,
       description: `Historical daily price records for ${companyName}.`,
-      numberOfItems: tableData.length,
+      numberOfItems: totalRecords,
       itemListOrder: "https://schema.org/ItemListOrderDescending",
-      itemListElement: tableData.map((row, position) => ({
+      itemListElement: pageTableData.map((row, position) => ({
         "@type": "ListItem",
-        position: position + 1,
+        position: pageStart + position + 1,
         name: `${companyName} historical price on ${row.date}`,
       })),
     },
@@ -453,246 +480,24 @@ export default async function HistoricalDataPage({ params, searchParams }) {
     },
   };
 
-  /* ==========================================================================
-     ONE RETURN
-     ========================================================================== */
   return (
-    <main className="historical-data-page">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <StockSectionNav
-        symbol={company.Symbol}
-        slug={slug}
-        initialSection="#historical-data"
-        currentPage="historical-data"
-      />
-      <BootstrapPageShell>
-        <WatchlistLayout
-          activeCoCode={String(coCode)}
-          offsetSelectors={WATCHLIST_OFFSET_SELECTORS}
-        >
-          <div className="seo-layout">
-            <div className="d-flex flex-column flex-md-row justify-content-between gap-2">
-              <div className="d-flex align-items-start justify-content-between gap-2 min-w-0">
-                <div className="min-w-0">
-                  <Breadcrumbs breadcrumbs={breadcrumbs} />
-                </div>
-                {/* Phones: watchlist button in the breadcrumb row */}
-                <WatchlistPhoneButton />
-              </div>
-
-              <div className="flex-shrink-0">
-                <DhanActions isin={dhanIsin} variant="historical" />
-              </div>
-            </div>
-
-            {/* Tablet and up: watchlist tab on the left edge */}
-            <div className="d-flex">
-              <WatchlistPopupButton />
-            </div>
-
-            {/* Company Header */}
-            <div className="d-flex flex-column flex-xl-row gap-2 align-items-stretch">
-              <div className="order-1 order-xl-2 flex-shrink-0 mb-1 mb-md-0 d-none">
-                <DhanActions isin={dhanIsin} variant="historical" />
-              </div>
-
-              <div className="order-2 order-xl-1 flex-grow-1 d-none">
-                <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
-                  {companyName}
-                </h1>
-
-                <div className="d-flex flex-wrap gap-3 small lh-sm text-secondary">
-                  {hasUsableExchangeData(historicalData?.nse) && (
-                    <div className="text-nowrap">
-                      <strong>NSE</strong>
-                      {" : "}
-                      {historicalData.nse.symbol?.trim() ||
-                        company.Symbol?.trim() ||
-                        "—"}
-                    </div>
-                  )}
-
-                  {hasUsableExchangeData(historicalData?.bse) && (
-                    <div className="text-nowrap">
-                      <strong>BSE</strong>
-                      {" : "}
-                      {historicalData.bse.Sc_code || company.Sc_Code || "—"}
-                    </div>
-                  )}
-
-                  {company.sect_name && (
-                    <div className="text-nowrap">
-                      <strong>Sector</strong>
-                      {" : "}
-                      {company.sect_name}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="order-3 d-none flex-shrink-0">
-                <form
-                  method="POST"
-                  action="/ask-the-analyst"
-                  className="d-inline"
-                >
-                  <input
-                    type="hidden"
-                    name="companySymbol"
-                    value={company.Symbol?.trim() || ""}
-                  />
-
-                  <button
-                    type="submit"
-                    className="border-0 bg-transparent p-0 m-0 text-decoration-none"
-                  >
-                    <span className="d-inline-block p-2 rounded-3 bg-primary bg-opacity-10 text-primary text-nowrap">
-                      <small className="text-primary">
-                        Buy, Sell or Hold{" "}
-                        {company.Symbol?.trim() || companyName} ?{" "}
-                        <b className="text-primary-emphasis">Ask The Analyst</b>
-                        <i className="ms-2 fa fa-arrow-right" />
-                      </small>
-                    </span>
-                  </button>
-                </form>
-              </div>
-            </div>
-
-            {/* Mobile Links */}
-            <div className="d-none gap-3 mt-3 overflow-auto">
-              <a
-                href="/fii-dii-data"
-                className="flex-fill text-decoration-none p-2 rounded-3 bg-primary bg-opacity-10 text-primary"
-              >
-                <small className="text-primary-emphasis d-flex justify-content-between align-items-center">
-                  <span>Check FII DII Activity</span>
-                  <i className="ms-2 fa fa-arrow-right" />
-                </small>
-              </a>
-
-              <a
-                href="/prediction"
-                className="flex-fill text-decoration-none p-2 rounded-3 bg-primary bg-opacity-10 text-primary"
-              >
-                <small className="text-primary-emphasis d-flex justify-content-between align-items-center">
-                  <span>Market Prediction</span>
-                  <i className="ms-2 fa fa-arrow-right" />
-                </small>
-              </a>
-
-              <a
-                href="/weekly-outlook"
-                className="flex-fill text-decoration-none p-2 rounded-3 bg-primary bg-opacity-10 text-primary"
-              >
-                <small className="text-primary-emphasis d-flex justify-content-between align-items-center">
-                  <span>Weekly Outlook</span>
-                  <i className="ms-2 fa fa-arrow-right" />
-                </small>
-              </a>
-            </div>
-
-            {/* NSE + BSE */}
-            <div className="mt-3">
-              <ExchangeQuote
-                companyName={companyName}
-                symbol={companySymbol}
-                sector={company?.sect_name}
-                bseCode={historicalData?.bse?.Sc_code || company?.Sc_Code || ""}
-                slug={slug}
-                availableExchange={availableExchange}
-                nse={historicalData?.nse}
-                bse={historicalData?.bse}
-              />
-            </div>
-
-            {/* Gift Nifty */}
-            <div className="mt-3 small">
-              <a
-                href="/sgxnifty"
-                className="text-primary"
-                aria-disabled={!tableData?.length}
-              >
-                <i className="fa-solid fa-circle text-primary me-1" />
-                Check Gift Nifty (SGX Nifty) Live Price to predict the market.
-                <i className="fa-solid fa-arrow-right text-primary ms-1" />
-              </a>
-            </div>
-
-            {/* Historical Data */}
-            <div id="historical-data" className="mt-3">
-              <div className="row g-3">
-                <div className="col-12 col-xl-7">
-                  <h2 className="h4 fw-bold mb-0 text-body-emphasis">
-                    {companyName} Historical Data
-                  </h2>
-                </div>
-
-                <div className="col-12 col-xl-5">
-                  <div className="d-flex justify-content-md-end">
-                    <a
-                      href={tableData?.length ? csvHref : undefined}
-                      download={csvFileName}
-                      className={`btn btn-sm btn-outline-success ${
-                        !tableData?.length ? "disabled" : ""
-                      }`}
-                      aria-disabled={!tableData?.length}
-                    >
-                      <i
-                        className="fa-solid fa-download me-2"
-                        aria-hidden="true"
-                      />
-                      Download Now
-                    </a>
-
-                    <a
-                      href={`/share-price/${slug}#chart`}
-                      className="btn btn-sm btn-outline-primary ms-2"
-                    >
-                      <i
-                        className="fa-solid fa-chart-simple me-2"
-                        aria-hidden="true"
-                      />
-                      View Chart
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <HistoricalDataTable
-                  rows={pageTableData}
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  totalRecords={totalRecords}
-                  perPage={requestedPerPage}
-                  slug={slug}
-                />
-              </div>
-
-              <div className="mt-3 d-none">
-                <div className="border rounded-3 p-2">
-                  {/* <StockPerformanceChart
-                    coCode={coCode}
-                    exchange={availableExchange || "nse"}
-                    companySymbol={company.Symbol?.trim() || companyName}
-                  /> */}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right sidebar removed so the watchlist fits, same as share-price.
-          <div className="col-12 col-xl-3">
-            <CommonSidebar ariaLabel={`${companyName} related market links`} />
-          </div> */}
-        </WatchlistLayout>
-      </BootstrapPageShell>
-    </main>
+      <div className="mt-3">
+        <HistoricalDataTable
+          rows={pageTableData}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalRecords={totalRecords}
+          perPage={requestedPerPage}
+          slug={slug}
+        />
+      </div>
+    </>
   );
 }
