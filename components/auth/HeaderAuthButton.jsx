@@ -249,9 +249,12 @@ export function HeaderAuthButton() {
     // Account pages (/user/...) need a signed-in user, so they go home
     // straight away, before the sign-out request finishes. Any other page
     // stays where it is.
-    if (pathname?.startsWith("/user/")) router.replace("/");
     await dispatch(completeLogout());
-    router.refresh();
+    if (pathname?.startsWith("/user/")) {
+      window.location.assign("/");
+      return;
+    }
+    window.location.reload();
   }
 
   return (

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import nextDynamic from "next/dynamic";
-import { BootstrapPageShellFluid } from "../../../components/bootstrap-page-shell-fluid";
+import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { siteUrl } from "../../../lib/routes";
@@ -47,100 +47,100 @@ export default function MarketTodayPage() {
       <Suspense fallback={null}>
         <MarketStructuredData market={market} />
       </Suspense>
-      <BootstrapPageShellFluid>
+      <BootstrapPageShell>
         <MarketRefreshProvider>
           <WatchlistLayout offsetSelectors={[".site-header"]}>
-          <div className="row g-4 align-items-start seo-layout">
-            <div className="col-xl-12">
-              <div className="d-flex align-items-start justify-content-between gap-2">
-                <div className="overflow-hidden" style={{ minWidth: 0 }}>
-                  <Breadcrumbs breadcrumbs={breadcrumbs} />
+            <div className="row g-4 align-items-start seo-layout">
+              <div className="col-xl-12">
+                <div className="d-flex align-items-start justify-content-between gap-2">
+                  <div className="overflow-hidden" style={{ minWidth: 0 }}>
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
+                  </div>
+                  <WatchlistPhoneButton />
                 </div>
-                <WatchlistPhoneButton />
-              </div>
 
-              <div className="d-flex">
-                <WatchlistPopupButton />
-              </div>
+                <div className="d-flex">
+                  <WatchlistPopupButton />
+                </div>
 
-              <div className="d-flex align-items-center gap-2">
-                <h1 className="fs-3 fw-bold lh-sm text-body-emphasis mb-0">
-                  Market Today
-                </h1>
-                <InfoPopover
-                  description={`Live Indian market snapshot with indices, breadth, movers, highs, lows and global cues.`}
+                <div className="d-flex align-items-center gap-2">
+                  <h1 className="fs-3 fw-bold lh-sm text-body-emphasis mb-0">
+                    Market Today
+                  </h1>
+                  <InfoPopover
+                    description={`Live Indian market snapshot with indices, breadth, movers, highs, lows and global cues.`}
+                  />
+                </div>
+                <div className="">
+                  <p className="small text-secondary mb-0 d-inline-flex align-items-center gap-2">
+                    <small>
+                      Last Updated:{" "}
+                      <Suspense fallback={<span>Loading...</span>}>
+                        <UpdatedAt market={market} />
+                      </Suspense>
+                    </small>
+                    <MarketRefreshButton />
+                  </p>
+                </div>
+                <MarketOverview
+                  aside={
+                    <Suspense fallback={<SectorBreadth />}>
+                      <MarketBreadth market={market} />
+                    </Suspense>
+                  }
                 />
               </div>
-              <div className="">
-                <p className="small text-secondary mb-0 d-inline-flex align-items-center gap-2">
-                  <small>
-                    Last Updated:{" "}
-                    <Suspense fallback={<span>Loading...</span>}>
-                      <UpdatedAt market={market} />
-                    </Suspense>
-                  </small>
-                  <MarketRefreshButton />
-                </p>
-              </div>
-              <MarketOverview
-                aside={
-                  <Suspense fallback={<SectorBreadth />}>
-                    <MarketBreadth market={market} />
-                  </Suspense>
-                }
-              />
-            </div>
 
-            <div className="">
-              <MarketTodayMoversTable>
-                <MarketScanTables />
-              </MarketTodayMoversTable>
-              <section className="border rounded-3 bg-body p-3 p-md-4 mb-4">
-                <h2 className="h5 fw-bold mb-2 text-body-emphasis">
-                  How to Read Market Today
-                </h2>
-                <p className="text-secondary mb-3">
-                  Start with Nifty, Sensex and Bank Nifty to understand the
-                  broad market direction, then compare market breadth with top
-                  gainers, losers, 52-week highs and 52-week lows for
-                  stock-level action.
-                </p>
-                <div className="d-flex flex-wrap gap-2">
-                  <Link
-                    prefetch={false}
-                    className="btn btn-sm btn-outline-primary"
-                    href="/fii-dii-data"
-                  >
-                    FII DII Data
-                  </Link>
-                  <Link
-                    prefetch={false}
-                    className="btn btn-sm btn-outline-primary"
-                    href="/screener/top-gainers"
-                  >
-                    Top Gainers
-                  </Link>
-                  <Link
-                    prefetch={false}
-                    className="btn btn-sm btn-outline-primary"
-                    href="/screener/top-losers"
-                  >
-                    Top Losers
-                  </Link>
-                  <Link
-                    prefetch={false}
-                    className="btn btn-sm btn-outline-primary"
-                    href="/news/markets"
-                  >
-                    Market News
-                  </Link>
-                </div>
-              </section>
+              <div className="">
+                <MarketTodayMoversTable>
+                  <MarketScanTables />
+                </MarketTodayMoversTable>
+                <section className="border rounded-3 bg-body p-3 p-md-4 mb-4">
+                  <h2 className="h5 fw-bold mb-2 text-body-emphasis">
+                    How to Read Market Today
+                  </h2>
+                  <p className="text-secondary mb-3">
+                    Start with Nifty, Sensex and Bank Nifty to understand the
+                    broad market direction, then compare market breadth with top
+                    gainers, losers, 52-week highs and 52-week lows for
+                    stock-level action.
+                  </p>
+                  <div className="d-flex flex-wrap gap-2">
+                    <Link
+                      prefetch={false}
+                      className="btn btn-sm btn-outline-primary"
+                      href="/fii-dii-data"
+                    >
+                      FII DII Data
+                    </Link>
+                    <Link
+                      prefetch={false}
+                      className="btn btn-sm btn-outline-primary"
+                      href="/screener/top-gainers"
+                    >
+                      Top Gainers
+                    </Link>
+                    <Link
+                      prefetch={false}
+                      className="btn btn-sm btn-outline-primary"
+                      href="/screener/top-losers"
+                    >
+                      Top Losers
+                    </Link>
+                    <Link
+                      prefetch={false}
+                      className="btn btn-sm btn-outline-primary"
+                      href="/news/markets"
+                    >
+                      Market News
+                    </Link>
+                  </div>
+                </section>
+              </div>
             </div>
-          </div>
           </WatchlistLayout>
         </MarketRefreshProvider>
-      </BootstrapPageShellFluid>
+      </BootstrapPageShell>
     </main>
   );
 }

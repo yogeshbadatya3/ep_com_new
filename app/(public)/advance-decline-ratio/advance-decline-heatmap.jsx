@@ -43,19 +43,21 @@ function queryHref(exchange, indexName) {
 
 function breadthFor(rows, index) {
   const target = normalize(index?.name);
-  const row = rows.find((item) =>
-    [item?.IndexName, item?.IndexLongName, item?.GROUP, item?.symbol].some(
-      (name) => {
-        const candidate = normalize(name);
-        return (
-          candidate &&
-          (candidate === target ||
-            candidate.endsWith(target) ||
-            target.endsWith(candidate))
-        );
-      },
-    ),
-  );
+  const matches = rows.flatMap((item) => {
+    const candidates = [item?.IndexName, item?.IndexLongName, item?.GROUP, item?.symbol]
+      .map(normalize)
+      .filter(Boolean);
+    const candidate = candidates.find((name) => name === target) ||
+      candidates
+        .filter((name) => name.length >= 4 && (name.endsWith(target) || target.endsWith(name)))
+        .sort((a, b) => b.length - a.length)[0];
+    return candidate ? [{ item, candidate }] : [];
+  });
+  const row = matches.sort((a, b) => {
+    const aExact = a.candidate === target ? 1 : 0;
+    const bExact = b.candidate === target ? 1 : 0;
+    return bExact - aExact || b.candidate.length - a.candidate.length;
+  })[0]?.item;
   return {
     advances: number(row?.ADV ?? row?.advances) ?? 0,
     declines: number(row?.DEC ?? row?.declines) ?? 0,

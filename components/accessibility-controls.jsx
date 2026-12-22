@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const fontScales = ["normal", "large", "larger"];
+const fontScales = ["smallest", "smaller", "normal", "large", "larger"];
 const storageKey = "ep-accessibility";
 const changeEvent = "ep-accessibility-change";
 
@@ -32,6 +32,7 @@ function useAccessibilitySettings() {
     root.dataset.theme = next.theme;
     root.dataset.bsTheme = next.theme;
     root.dataset.fontScale = next.fontScale;
+    root.style.fontSize = `${getFontPercent(next.fontScale)}%`;
     root.dataset.contrast = next.highContrast ? "high" : "standard";
     root.dataset.motion = next.reduceMotion ? "reduced" : "standard";
 
@@ -174,7 +175,7 @@ export function AccessibilityHeaderButton() {
                   className="btn btn-outline-primary"
                   aria-label="Decrease font size"
                   onClick={() => changeFontScale(-1)}
-                  disabled={fontScale === "normal"}
+                  disabled={fontScale === "smallest"}
                 >
                   A-
                 </button>
@@ -236,7 +237,7 @@ export function AccessibilityControls() {
               type="button"
               aria-label="Decrease font size"
               onClick={() => changeFontScale(-1)}
-              disabled={fontScale === "normal"}
+              disabled={fontScale === "smallest"}
             >
               A-
             </button>
@@ -319,10 +320,24 @@ function saveAccessibilitySettings(settings) {
 
 function getFontLabel(fontScale) {
   const labels = {
+    smallest: "80%",
+    smaller: "88%",
     normal: "100%",
     large: "112%",
     larger: "125%",
   };
 
   return labels[fontScale];
+}
+
+function getFontPercent(fontScale) {
+  const percentages = {
+    smallest: 80,
+    smaller: 88,
+    normal: 100,
+    large: 112,
+    larger: 125,
+  };
+
+  return percentages[fontScale] ?? 100;
 }

@@ -35,85 +35,77 @@ export default function ShareholdingSection({ patternRows, rows, symbol }) {
 
               <div className="row align-items-center g-3">
                 {/* Donut Chart */}
-               {/* Donut Chart */}
-<div className="col-12 col-sm-5">
-  {/* Mobile - Bigger */}
-  <div
-    className="d-sm-none mx-auto position-relative rounded-circle"
-    style={{
-      width: 150,
-      height: 150,
-      background: `conic-gradient(
+                {/* Donut Chart */}
+                <div className="col-12 col-sm-5">
+                  {/* Mobile - Bigger */}
+                  <div
+                    className="d-sm-none mx-auto position-relative rounded-circle"
+                    style={{
+                      width: 150,
+                      height: 150,
+                      background: `conic-gradient(
         ${data.items
           .map((item, index) => {
             const previousTotal = data.items
               .slice(0, index)
-              .reduce(
-                (sum, current) => sum + Number(current.value || 0),
-                0,
-              );
+              .reduce((sum, current) => sum + Number(current.value || 0), 0);
 
-            const currentTotal =
-              previousTotal + Number(item.value || 0);
+            const currentTotal = previousTotal + Number(item.value || 0);
 
             return `${colors[index % colors.length]}
               ${previousTotal}% ${currentTotal}%`;
           })
           .join(",")}
       )`,
-    }}
-  >
-    <div
-      className="position-absolute top-50 start-50 translate-middle rounded-circle bg-body"
-      style={{
-        width: 105,
-        height: 105,
-      }}
-    />
-  </div>
+                    }}
+                  >
+                    <div
+                      className="position-absolute top-50 start-50 translate-middle rounded-circle bg-body"
+                      style={{
+                        width: 105,
+                        height: 105,
+                      }}
+                    />
+                  </div>
 
-  {/* Tablet / Desktop - Current Size */}
-  <div
-    className="d-none d-sm-block mx-auto position-relative rounded-circle"
-    style={{
-      width: 115,
-      height: 115,
-      background: `conic-gradient(
+                  {/* Tablet / Desktop - Current Size */}
+                  <div
+                    className="d-none d-sm-block mx-auto position-relative rounded-circle"
+                    style={{
+                      width: 115,
+                      height: 115,
+                      background: `conic-gradient(
         ${data.items
           .map((item, index) => {
             const previousTotal = data.items
               .slice(0, index)
-              .reduce(
-                (sum, current) => sum + Number(current.value || 0),
-                0,
-              );
+              .reduce((sum, current) => sum + Number(current.value || 0), 0);
 
-            const currentTotal =
-              previousTotal + Number(item.value || 0);
+            const currentTotal = previousTotal + Number(item.value || 0);
 
             return `${colors[index % colors.length]}
               ${previousTotal}% ${currentTotal}%`;
           })
           .join(",")}
       )`,
-    }}
-  >
-    <div
-      className="position-absolute top-50 start-50 translate-middle rounded-circle bg-body"
-      style={{
-        width: 82,
-        height: 82,
-      }}
-    />
-  </div>
-</div>
+                    }}
+                  >
+                    <div
+                      className="position-absolute top-50 start-50 translate-middle rounded-circle bg-body"
+                      style={{
+                        width: 82,
+                        height: 82,
+                      }}
+                    />
+                  </div>
+                </div>
 
                 {/* Legend */}
                 <div className="col-12 col-sm-7">
                   <div className="d-grid">
                     {data.items.map((item, index) => (
                       <div
-                        key={item.label}
+                        key={`${item.label}-${index}`}
                         className="d-flex align-items-center justify-content-between gap-2 py-2"
                       >
                         <div
