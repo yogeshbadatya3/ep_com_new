@@ -235,9 +235,11 @@ function MarketActionTabbedTable({
           </div>
         )}
       </div>
-      {lockedColumns ? (
+      {lockedColumns && (rowsByTab[active.key] || []).length > 0 ? (
         <LoginRequiredSection
+          centerLock
           label={`Sign in to view ${group.title}`}
+          message="Sign in to view the stock's insight."
           preview={renderTable(lockedColumns, lockedMobileColumns)}
         >
           {renderTable(columns, mobileColumns)}
@@ -256,7 +258,8 @@ function MarketActionTabbedTable({
         data={rowsByTab[active.key] || []}
         caption={`${active.label} stocks`}
         // emptyTitle="No data"
-        emptyTitle={loading ? "Loading..." : "Please wait, loading data..."}
+        emptyTitle="Loading market data…"
+        emptyMessage="Please try again shortly."
         tableClassName="small screener-stock-table mb-0"
         containerClassName="border-0 bg-white"
         tableStyle={tableStyle}
@@ -2452,7 +2455,7 @@ export function HomeDashboard({
         <div className="row g-4 mb-4 align-items-start">
           {/* News */}
           <div className="col-12 col-xl-9 d-flex flex-column">
-            <div style={{ order: marketLive?.isMarketOpen === false ? -1 : 1 }}>
+            <div style={{ order: marketLive?.isMarketOpen === false ? -4 : 1 }}>
               <div>
                 <h2 className="fs-4 fw-semibold mb-2 pb-1 text-nowrap">
                   <PressableLink
@@ -2740,7 +2743,7 @@ export function HomeDashboard({
 
             <div
               className="mb-4"
-              style={{ order: marketLive?.isMarketOpen === false ? 1 : -1 }}
+              style={{ order: marketLive?.isMarketOpen === false ? -3 : -1 }}
             >
               <div className="overflow-hidden d-flex flex-column">
                 {/* One card: Market Breadth on top, Market Action table below */}
@@ -3111,7 +3114,10 @@ export function HomeDashboard({
 
             {/* Today's IPO, below Market Today */}
             {hasVisibleIpos && (
-              <div className="overflow-hidden mt-4 mb-4">
+              <div
+                className="overflow-hidden mt-4 mb-4"
+                style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
+              >
                 {/* Title, then underline tabs like the Stock Insights table */}
                 <div className="d-flex flex-column align-items-start gap-2">
                   <h2 className="fs-4 fw-semibold mb-1 mb-0 text-nowrap">
@@ -3180,7 +3186,11 @@ export function HomeDashboard({
 
             {/* Top Rating Stocks + Near 52 Week High / Low */}
             {/* One tabbed table for all sizes, like Market Today */}
-            <div className="mt-4 border-bottom" ref={marketScanSectionRef}>
+            <div
+              className="mt-4 border-bottom"
+              ref={marketScanSectionRef}
+              style={{ order: marketLive?.isMarketOpen === false ? -1 : 3 }}
+            >
               <MarketActionTabbedTable
                 group={marketScanMergedGroup}
                 tabVariant="underline"

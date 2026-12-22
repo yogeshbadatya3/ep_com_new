@@ -43,7 +43,13 @@ function ChangePercent({ value, withBrackets = false }) {
   );
 }
 
-export function RangeCell({ low, high, current, markerClass = "bg-success" }) {
+export function RangeCell({
+  low,
+  high,
+  current,
+  markerClass = "bg-success",
+  blurValues = false,
+}) {
   const numericLow = Number(low);
   const numericHigh = Number(high);
   const numericCurrent = Number(current);
@@ -62,8 +68,12 @@ export function RangeCell({ low, high, current, markerClass = "bg-success" }) {
       style={{ width: "100%", minWidth: 112, maxWidth: 130 }}
     >
       <div className="d-flex justify-content-between gap-1 small text-secondary">
-        <span>{formatNumber(low)}</span>
-        <span>{formatNumber(high)}</span>
+        <span style={blurValues ? { filter: "blur(5px)", opacity: 0.8 } : undefined}>
+          {formatNumber(low)}
+        </span>
+        <span style={blurValues ? { filter: "blur(5px)", opacity: 0.8 } : undefined}>
+          {formatNumber(high)}
+        </span>
       </div>
       <div
         className="position-relative rounded-pill bg-secondary-subtle"
@@ -415,9 +425,11 @@ export function MarketMoverDataTable({
         <div className="flex-shrink-0 align-self-end mb-2">{filters}</div>
       </div>
 
-      {locked ? (
+      {locked && rows.length > 0 ? (
         <LoginRequiredSection
+          centerLock
           label="Sign in to view these stocks"
+          message="Sign in to view the stock's insight."
           preview={renderTable(lockedTableColumns(columns))}
         >
           {renderTable(columns)}

@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import { preload } from "react-dom";
 import { getImageProps } from "next/image";
-import { homeHeroImageProps, isHomeHeroPhoto } from "../lib/page-data/home-hero.mjs";
+import {
+  homeHeroImageProps,
+  isHomeHeroPhoto,
+} from "../lib/page-data/home-hero.mjs";
 import { HomeDashboard } from "../components/home-dashboard";
 import { MarketIndexStrip } from "../components/market-index-strip";
 import { BootstrapPageShell } from "../components/bootstrap-page-shell";
@@ -313,7 +316,10 @@ async function getHomeMarketCalendarLatest(date) {
   const sources = [
     // Corporate actions come unsorted, so fetch as many as allowed to find
     // the newest; the others come newest first or carry only a date.
-    ["Corporate Actions", getCorporateActionCalendar({ ...options, limit: 100 })],
+    [
+      "Corporate Actions",
+      getCorporateActionCalendar({ ...options, limit: 100 }),
+    ],
     ["Announcements", getAnnouncements({ ...options, limit: 25 })],
     ["Insider Trading", getInsiderTrading({ ...options, limit: 25 })],
     ["Block/Bulk Deals", getDeals({ ...options, kind: "all", limit: 25 })],
@@ -453,11 +459,7 @@ async function getHomeDashboardSection(section) {
       return Object.fromEntries(chartEntries);
     }
     case "must-reads":
-      return safelyLoadHomeData(
-        "must-reads news",
-        loadMustReads(),
-        [],
-      );
+      return safelyLoadHomeData("must-reads news", loadMustReads(), []);
     case "market-breadth": {
       const [nse, bse] = await Promise.all([
         safelyLoadHomeData(
@@ -526,7 +528,9 @@ const asOfFormatter = new Intl.DateTimeFormat("en-IN", {
   minute: "2-digit",
   hour12: true,
 });
-const homeIndexCodes = new Set(HOME_MARKET_INDICES.map((index) => index.coCode));
+const homeIndexCodes = new Set(
+  HOME_MARKET_INDICES.map((index) => index.coCode),
+);
 
 export default function HomePage() {
   // Show quotes during a slow news response, reusing the same requests for
@@ -539,7 +543,21 @@ export default function HomePage() {
     return getHomeDashboardSection(section);
   });
   return (
-    <Suspense fallback={<HomeLoading indices={indices} gift={gift} />}>
+    <Suspense
+      fallback={
+        <main
+          className="dashboard-main min-vh-100 d-flex align-items-center justify-content-center pt-5"
+          aria-busy="true"
+        >
+          <span
+            className="spinner-border"
+            role="status"
+            aria-label="Loading"
+            style={{ color: "#00a2ff", width: 30, height: 30, borderWidth: 3 }}
+          />
+        </main>
+      }
+    >
       <DashboardContent sections={sections} />
     </Suspense>
   );
@@ -561,7 +579,9 @@ function HomeLoading({ indices, gift }) {
     <main className="dashboard-main min-vh-100" aria-busy="true">
       <section className="home-index-band">
         <div className="container-fluid px-2 px-xl-4 py-2">
-          <Suspense fallback={<MarketIndexStrip indexes={HOME_MARKET_INDICES} />}>
+          <Suspense
+            fallback={<MarketIndexStrip indexes={HOME_MARKET_INDICES} />}
+          >
             <LoadingIndexStrip indices={indices} gift={gift} />
           </Suspense>
         </div>
@@ -574,12 +594,24 @@ function HomeLoading({ indices, gift }) {
               <div className="placeholder col-4 rounded mb-3" />
               <div className="row g-3">
                 <div className="col-12 col-md-6">
-                  <div className="placeholder w-100 rounded" style={{ height: 180 }} />
+                  <div
+                    className="placeholder w-100 rounded"
+                    style={{ height: 180 }}
+                  />
                 </div>
                 <div className="col-12 col-md-6">
-                  <div className="placeholder w-100 rounded mb-3" style={{ height: 28 }} />
-                  <div className="placeholder w-100 rounded mb-2" style={{ height: 16 }} />
-                  <div className="placeholder w-75 rounded" style={{ height: 16 }} />
+                  <div
+                    className="placeholder w-100 rounded mb-3"
+                    style={{ height: 28 }}
+                  />
+                  <div
+                    className="placeholder w-100 rounded mb-2"
+                    style={{ height: 16 }}
+                  />
+                  <div
+                    className="placeholder w-75 rounded"
+                    style={{ height: 16 }}
+                  />
                 </div>
               </div>
             </div>
@@ -683,12 +715,32 @@ async function DashboardContent({ sections }) {
 
   async function getHomeDashboardSectionsAction(sections) {
     "use server";
-    const allowed = new Set(["market-indices", "index-charts", "gift-nifty", "market-news", "market-live", "ipo", "market-breadth", "advance-decline", "market-action-tabs", "must-reads"]);
-    const requested = Array.isArray(sections) ? [...new Set(sections.filter((s) => allowed.has(s)))] : [];
-    return Object.fromEntries(await Promise.all(requested.map(async (section) => {
-      try { return [section, await getHomeDashboardSection(section)]; }
-      catch { return [section, null]; }
-    })));
+    const allowed = new Set([
+      "market-indices",
+      "index-charts",
+      "gift-nifty",
+      "market-news",
+      "market-live",
+      "ipo",
+      "market-breadth",
+      "advance-decline",
+      "market-action-tabs",
+      "must-reads",
+    ]);
+    const requested = Array.isArray(sections)
+      ? [...new Set(sections.filter((s) => allowed.has(s)))]
+      : [];
+    return Object.fromEntries(
+      await Promise.all(
+        requested.map(async (section) => {
+          try {
+            return [section, await getHomeDashboardSection(section)];
+          } catch {
+            return [section, null];
+          }
+        }),
+      ),
+    );
   }
 
   async function getHomeDashboardSectionAction(section) {
@@ -762,7 +814,10 @@ async function DashboardContent({ sections }) {
         fiiDiiData={null}
         marketBreadthData={ready["market-breadth"] ?? null}
         openIpoRows={ready.ipo ?? []}
-        marketActionTabData={{ nse: ready["market-action-tabs"] ?? {}, bse: {} }}
+        marketActionTabData={{
+          nse: ready["market-action-tabs"] ?? {},
+          bse: {},
+        }}
         getMarketActionDataAction={getHomeMarketActionAction}
         getWeeklyOutlookSectorAction={getHomeWeeklyOutlookSectorAction}
         getWeeklyOutlookSectorsAction={getHomeWeeklyOutlookSectorsAction}
