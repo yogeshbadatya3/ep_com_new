@@ -523,11 +523,7 @@ export function MarketScanTables({ initialData = {} }) {
         columns={columns}
         data={data[key] || []}
         caption={tab.label}
-        emptyTitle={
-          loading[key]
-            ? "Loading market data…"
-            : "Market data is temporarily unavailable"
-        }
+        emptyTitle="Loading market data…"
         emptyMessage="Please try again shortly."
         containerClassName="border-0"
         containerStyle={{ "--bs-border-radius-lg": "0.5rem" }}
@@ -622,9 +618,11 @@ export function MarketScanTables({ initialData = {} }) {
                 ? renderDurations(activeTab, "d-md-none mb-2")
                 : null}
 
-              {group.locked ? (
+              {group.locked && (data[dataKey(activeTab)] || []).length > 0 ? (
                 <LoginRequiredSection
+                  centerLock
                   label={`Sign in to view ${group.title}`}
+                  message={`Sign in to view ${group.title.toLowerCase()}.`}
                   preview={renderTable(
                     activeTab,
                     lockedTableColumns(groupColumns(group)),

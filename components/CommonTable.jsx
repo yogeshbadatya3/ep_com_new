@@ -8,7 +8,6 @@ import { Pagination } from "./Pagination";
 const EMPTY_ARRAY = [];
 const DEFAULT_PAGE_SIZE_OPTIONS = [25, 50, 100];
 const SEARCH_DEBOUNCE_MS = 300;
-
 // Filter panel for server-filtered tables (same look as the share-price
 // filters): a "FILTERS" header with CLEAR ALL, a search box and collapsible
 // checkbox groups. The search term goes to ?<paramName> (debounced); each checked
@@ -574,10 +573,11 @@ export function CommonTable({
 
   function renderCell(column, row, absoluteIndex) {
     const safeRow = row || {};
-
-    return column.render
+    const content = column.render
       ? column.render(safeRow, absoluteIndex)
       : (safeRow[column.key] ?? "-");
+
+    return content;
   }
 
   return (

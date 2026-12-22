@@ -1,7 +1,7 @@
 "use client";
 
 import { useSelector } from "react-redux";
-import { useEffect, useState } from "react";
+import { cloneElement, isValidElement, useEffect, useState } from "react";
 import { selectAuth } from "../../lib/store/auth-slice";
 
 const LOCKED_BLUR_STYLE = { filter: "blur(5px)", opacity: 0.8 };
@@ -11,46 +11,59 @@ export function LockedValue({ children = "000.00" }) {
   return <span style={LOCKED_BLUR_STYLE}>{children}</span>;
 }
 
-// Dark round padlock shown in front of each locked row
-function LockIcon() {
-  return (
-    <span
-      className="bg-dark text-white rounded-circle shadow-sm d-inline-flex align-items-center justify-content-center flex-shrink-0"
-      style={{ height: 24, width: 24, fontSize: 11 }}
-      aria-hidden="true"
-    >
-      <i className="fa-solid fa-lock" />
-    </span>
-  );
-}
-
 // Table columns for a locked preview: the company column is a blurred dummy,
 // the other columns show as usual
 export function lockedTableColumns(columns) {
-  return columns.map((column, index) =>
-    index === 0
-      ? {
+  return columns.map((column, index) => {
+    if (index === 0) {
+      return {
           ...column,
           // Divider after the company column, shown only while locked
           headerClassName: `${column.headerClassName || "p-3"} border-end`,
           cellClassName: `${column.cellClassName || "p-3 fw-normal"} border-end`,
           cellClassNameKey: undefined,
           render: () => (
-            <span className="d-flex align-items-center gap-2">
-              <LockIcon />
-              <span className="d-flex flex-column">
-                <LockedValue>
-                  <span className="fw-bold">SYMBOL</span>
-                </LockedValue>
-                <LockedValue>
-                  <small className="text-muted">Company Name</small>
-                </LockedValue>
-              </span>
+            <span className="d-flex flex-column">
+              <LockedValue>
+                <span className="fw-bold">SYMBOL</span>
+              </LockedValue>
+              <LockedValue>
+                <small className="text-muted">Company Name</small>
+              </LockedValue>
             </span>
           ),
-        }
-      : column,
-  );
+      };
+    }
+
+    if (column.key === "dayRange" || column.key === "weekRange") {
+      return {
+        ...column,
+        render: (...args) => {
+          const content = column.render
+            ? column.render(...args)
+            : (args[0]?.[column.key] ?? "-");
+          return isValidElement(content)
+            ? cloneElement(content, { blurValues: true })
+            : <LockedValue>{content}</LockedValue>;
+        },
+      };
+    }
+
+    if (column.key !== "watchlist") {
+      return {
+        ...column,
+        render: (...args) => (
+          <LockedValue>
+            {column.render
+              ? column.render(...args)
+              : (args[0]?.[column.key] ?? "-")}
+          </LockedValue>
+        ),
+      };
+    }
+
+    return column;
+  });
 }
 
 export function LoginRequiredSection({
@@ -95,21 +108,24 @@ export function LoginRequiredSection({
             <button
               type="button"
               data-open-login
-              className="bg-body border rounded-3 shadow d-flex flex-column align-items-center gap-2 text-center px-4 py-3"
-              style={{ maxWidth: 320 }}
+              className="bg-body border rounded-3 shadow d-flex flex-column align-items-center justify-content-center gap-2 text-center px-4 py-3"
+              style={{
+                width: "min(286px, 100%)",
+                minHeight: 160,
+              }}
               aria-label={label}
             >
               <span
                 className="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center"
-                style={{ height: 40, width: 40 }}
+                style={{ height: 40, width: 40, fontSize: 15 }}
                 aria-hidden="true"
               >
                 <i className="fa-solid fa-lock" />
               </span>
-              <span className="small text-body-emphasis fw-semibold">
+              <span className="small text-body-emphasis fw-semibold lh-base">
                 {message}
               </span>
-              <span className="btn btn-primary btn-sm px-4">Sign in</span>
+              <span className="btn btn-primary btn-sm px-4 mt-1">Sign in</span>
             </button>
           ) : (
             <button

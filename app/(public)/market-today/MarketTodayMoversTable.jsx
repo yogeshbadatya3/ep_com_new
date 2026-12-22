@@ -313,9 +313,11 @@ function TabbedStockTable({
         </div>
       )}
 
-      {locked ? (
+      {locked && rows.length > 0 ? (
         <LoginRequiredSection
+          centerLock
           label="Sign in to view Top Rating Stocks"
+          message="Sign in to view the stock's insight."
           preview={renderTable(lockedTableColumns(tableColumns))}
         >
           {renderTable(tableColumns)}
@@ -332,12 +334,8 @@ function TabbedStockTable({
         columns={visibleColumns}
         data={rows}
         caption={activeSection.caption}
-        emptyTitle={
-          pending
-            ? "Loading market data…"
-            : "Market data is temporarily unavailable"
-        }
-        emptyMessage={pending ? "" : "Please try again shortly."}
+        emptyTitle="Loading market data…"
+        emptyMessage="Please try again shortly."
         tableClassName="small screener-stock-table mb-0"
         containerClassName="border-0"
         containerStyle={{
