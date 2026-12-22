@@ -12,6 +12,7 @@ import { Providers } from "./providers";
 import { HeaderAuthClientOnly } from "../components/auth/HeaderAuthClientOnly";
 import {
   companyLetters,
+  indexCompanyLists,
   ipoExamples,
   newsCategories,
   titleFromSlug,
@@ -460,14 +461,9 @@ export default async function RootLayout({ children }) {
                   />
                   <FooterColumn
                     title="Index Composition"
-                    links={[
-                      ["Sensex Companies & Weightage", "/indices/bse-sensex"],
-                      ["Nifty 50 Companies & Weightage", "/indices/nifty-50"],
-                      [
-                        "Bank Nifty Companies & Weightage",
-                        "/indices/nifty-bank",
-                      ],
-                    ]}
+                    links={indexCompanyLists.map(({ name, path }) => [
+                      `${name} Companies & Weightage`, path,
+                    ])}
                   />
                   <div className="footer-stack">
                     <FooterColumn
