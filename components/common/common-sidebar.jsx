@@ -3,15 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CommonAside } from "./common-aside";
+import { indexCompanyLists } from "../../lib/routes";
 
 export const defaultSidebarGroups = [
   {
     title: "Index Composition",
-    links: [
-      ["Nifty 50 Companies", "/indices/nifty-50"],
-      ["Bank Nifty Companies", "/indices/nifty-bank"],
-      ["Sensex Companies", "/indices/bse-sensex"],
-    ],
+    links: indexCompanyLists.map(({ name, path }) => [`${name} Companies`, path]),
   },
 
   {
@@ -74,20 +71,10 @@ const ipoSidebarGroups = [
   },
 ];
 
-const defaultIndexCompositionRows = [
-  {
-    label: "NIFTY 50 Companies",
-    href: "/indices/nifty-50",
-  },
-  {
-    label: "SENSEX Companies",
-    href: "/indices/bse-sensex",
-  },
-  {
-    label: "NIFTY BANK Companies",
-    href: "/indices/nifty-bank",
-  },
-];
+const defaultIndexCompositionRows = indexCompanyLists.map(({ name, path }) => ({
+  label: `${name.toUpperCase()} Companies`,
+  href: path,
+}));
 
 const defaultMarketTodayIcons = {
   "FII / DII": "fa-solid fa-chart-column",
