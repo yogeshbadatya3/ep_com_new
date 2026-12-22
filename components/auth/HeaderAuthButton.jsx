@@ -100,7 +100,7 @@ function NotificationTopicSwitches() {
   }
 
   return (
-    <div className="p-3 border-bottom border-secondary-subtle">
+    <div className="d-none p-3 border-bottom border-secondary-subtle">
       <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
         <span className="small fw-semibold text-body-emphasis">
           All notifications
