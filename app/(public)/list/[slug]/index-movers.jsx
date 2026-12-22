@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ChevronDown, RefreshCw, Share2, TrendingDown, TrendingUp } from "lucide-react";
+import { StickySidebar } from "../../../../components/common/sticky-sidebar";
 import { getIndexMovers, stockPoints } from "../../../../lib/page-data/index-movers.mjs";
 import styles from "./movers.module.css";
 
@@ -232,22 +233,54 @@ function StockTable({ title, rows, index, total, sort, active, tabbed, panelId }
   );
 }
 
-function StockBreakdown({ index, data, total }) {
+function IndexBreakdown({ index, data, total }) {
+  const [sectors, setSectors] = useState(false);
+  const [sort, setSort] = useState("points");
+
   return (
     <div className={styles.breakdown}>
-      <div className={styles.overview}>
+      <StickySidebar
+        className={`sticky-lg-top ${styles.overview} ${sectors ? "d-none d-lg-grid" : ""}`}
+        gap={12}
+      >
         <Summary data={data} total={total} index={index} />
         <TopContributors data={data} />
-      </div>
+      </StickySidebar>
+      <StickySidebar
+        className={`${styles.toolbar} sticky-top d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom`}
+        gap={0}
+      >
+        <div className="nav nav-underline" role="group" aria-label="View by">
+          {[`Stocks (${total})`, `Sectors (${data.sectors.length})`].map((label, i) => (
+            <button key={i} type="button" aria-pressed={sectors === Boolean(i)}
+              className={`nav-link ${sectors === Boolean(i) ? "active text-primary" : styles.muted}`}
+              onClick={() => setSectors(Boolean(i))}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {!sectors && (
+          <label className="d-flex align-items-center gap-2 text-nowrap mb-1">
+            <span className="d-none d-sm-inline">Sort by</span>
+            <select className="form-select form-select-sm w-auto" value={sort}
+              aria-label="Sort stocks by" onChange={(event) => setSort(event.target.value)}>
+              <option value="points">Points</option>
+              <option value="percent">Daily change %</option>
+              <option value="weightage">Weightage</option>
+            </select>
+          </label>
+        )}
+      </StickySidebar>
       <div>
-        <StockContributions index={index} data={data} />
+        {sectors ? <SectorBreakdown sectors={data.sectors} /> : (
+          <StockContributions index={index} data={data} sort={sort} />
+        )}
       </div>
     </div>
   );
 }
 
-function StockContributions({ index, data }) {
-  const [sort, setSort] = useState("points");
+function StockContributions({ index, data, sort }) {
   const [selected, setSelected] = useState(null);
   const groups = [];
   if (data.covered > 0) {
@@ -264,18 +297,6 @@ function StockContributions({ index, data }) {
 
   return (
     <>
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 mb-lg-2">
-        <h2 className="fs-5 fw-bold mb-0">Stock contributions</h2>
-        <label className="d-flex align-items-center gap-2 text-nowrap">
-          Sort by
-          <select className="form-select form-select-sm w-auto" value={sort}
-            onChange={(event) => setSort(event.target.value)}>
-            <option value="points">Points</option>
-            <option value="percent">Daily change %</option>
-            <option value="weightage">Weightage</option>
-          </select>
-        </label>
-      </div>
       {tabbed && (
         <div className={styles.stockTabs} role="group" aria-label="Stock contribution groups">
           {groups.map((group) => (
@@ -299,19 +320,44 @@ function StockContributions({ index, data }) {
 }
 
 function SectorBreakdown({ sectors }) {
+  const [expanded, setExpanded] = useState(() => new Set());
+  const allOpen = sectors.every(({ name }) => expanded.has(name));
   const max = Math.max(...sectors.map((sector) => Math.abs(sector.percent)), 0.01);
+
+  function toggleSector(name, open) {
+    setExpanded((current) => {
+      if (current.has(name) === open) return current;
+      const next = new Set(current);
+      if (open) next.add(name);
+      else next.delete(name);
+      return next;
+    });
+  }
+
   return (
     <>
-      <h2 className="fs-5 fw-bold mt-4">Sector performance</h2>
+      <h2 className="fs-5 fw-bold">Sector performance</h2>
       <p className={styles.muted}>
         Daily change is the average change of stocks in each sector. Stocks without a reported change are excluded.
       </p>
       <div className={styles.panel}>
         <div className={styles.sector}>
-          <span>Sector</span><span>Stocks used</span><span>Avg. change</span>
+          <span className="d-flex align-items-center flex-wrap gap-2">
+            Sector
+            <button
+              type="button"
+              className="btn btn-link btn-sm p-0 border-0 fw-semibold text-decoration-underline"
+              aria-expanded={allOpen}
+              onClick={() => setExpanded(new Set(allOpen ? [] : sectors.map(({ name }) => name)))}
+            >
+              {allOpen ? "Collapse All" : "View All"}
+            </button>
+          </span>
+          <span>Stocks used</span><span>Avg. change</span>
         </div>
         {sectors.map(({ name, rows, count, percent }) => (
-          <details key={name}>
+          <details key={name} open={expanded.has(name)}
+            onToggle={(event) => toggleSector(name, event.currentTarget.open)}>
             <summary className={styles.sector}>
               <span><ChevronDown size={16} aria-hidden="true" /> {name}</span>
               <span>{count} / {rows.length}</span>
@@ -323,12 +369,21 @@ function SectorBreakdown({ sectors }) {
                 {format(percent, true, "%")}
               </span>
             </summary>
-            {rows.map((stock) => (
-              <div className={styles.member} key={stock.id}>
-                <StockLink stock={stock} />
-                <span className={tone(stock.percent)}>{format(stock.percent, true, "%")}</span>
-              </div>
-            ))}
+            <ul className={styles.members}>
+              {rows.map((stock) => (
+                <li className={`${styles.member} ${tone(stock.change ?? stock.percent)}`} key={stock.id}>
+                  <span className={styles.memberName}><StockLink stock={stock} /></span>
+                  <strong>{stock.price == null ? "—" : `₹${format(stock.price)}`}</strong>
+                  <span>
+                    {stock.change != null && format(stock.change, true)}
+                    {stock.change != null && stock.percent != null && " "}
+                    {stock.change == null
+                      ? format(stock.percent, true, "%")
+                      : stock.percent != null && `(${format(stock.percent, true, "%")})`}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </details>
         ))}
       </div>
@@ -337,7 +392,6 @@ function SectorBreakdown({ sectors }) {
 }
 
 export default function IndexMovers({ quotes, path, stocks }) {
-  const [sectors, setSectors] = useState(false);
   const index = quotes.find((item) => item.path === path);
   const data = getIndexMovers(index.last, stocks);
   return (
@@ -347,20 +401,7 @@ export default function IndexMovers({ quotes, path, stocks }) {
       {!stocks.length ? (
         <p role="status" className="my-4">Company data is unavailable. Please refresh to try again.</p>
       ) : (
-        <>
-          <div className="nav nav-underline border-bottom my-3 my-lg-2" role="group" aria-label="View by">
-            {[`Stocks (${stocks.length})`, `Sectors (${data.sectors.length})`].map((label, i) => (
-              <button key={i} type="button" aria-pressed={sectors === Boolean(i)}
-                className={`nav-link ${sectors === Boolean(i) ? "active text-primary" : styles.muted}`}
-                onClick={() => setSectors(Boolean(i))}>
-                {label}
-              </button>
-            ))}
-          </div>
-          {sectors ? <SectorBreakdown sectors={data.sectors} /> : (
-            <StockBreakdown index={index} data={data} total={stocks.length} />
-          )}
-        </>
+        <IndexBreakdown index={index} data={data} total={stocks.length} />
       )}
     </div>
   );
