@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ChevronsUpDown } from "lucide-react";
 
 export default function ExchangeQuote({
   companyName,
@@ -112,7 +113,7 @@ export default function ExchangeQuote({
                       title="Switch to BSE"
                       aria-label="Switch to BSE"
                     >
-                      <i className="fa-solid fa-sort fa-2xs" />
+                      <ChevronsUpDown size={14} aria-hidden="true" />
                     </button>
                   ) : null}
 
@@ -132,7 +133,7 @@ export default function ExchangeQuote({
                       title="Switch to NSE"
                       aria-label="Switch to NSE"
                     >
-                      <i className="fa-solid fa-sort fa-2xs" />
+                      <ChevronsUpDown size={14} aria-hidden="true" />
                     </button>
                   ) : null}
 
