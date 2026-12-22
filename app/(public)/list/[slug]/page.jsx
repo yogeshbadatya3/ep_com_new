@@ -29,8 +29,8 @@ async function loadStocks(coCode) {
   const stocks = rows.concat(...remaining.map((page) => page.rows));
   // Avoid publishing partial totals if a page could not be loaded.
   if (stocks.length < meta.totalRecords) return [];
-  return stocks.map(({ id, name, symbol, bseCode, price, percent, weightage, sector }) => ({
-    id, name, symbol, bseCode, price, percent, weightage, sector,
+  return stocks.map(({ id, name, symbol, bseCode, price, change, percent, weightage, sector }) => ({
+    id, name, symbol, bseCode, price, change, percent, weightage, sector,
   }));
 }
 
