@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getRobots } from "../../../lib/seo-env";
-import { siteUrl } from "../../../lib/routes";
+import { indexCompanyLists, siteUrl } from "../../../lib/routes";
 import { createRouteMetadata } from "../../route-metadata";
 import {
   getGiftNiftyQuote,
@@ -9,6 +9,7 @@ import {
 import GiftNiftyPageClient from "./gift-nifty-page-client";
 import { giftNiftyFaqItems } from "./gift-nifty-faqs";
 import { getMarketPredictions } from "../../../lib/services/predictions";
+import { getIndianIndices } from "../../../lib/services/indices";
 import { MarketPulseCard } from "../../../components/common/market-pulse-card";
 import { EP_ORIGIN } from "../../../lib/server-api-config";
 import { fetchEpJson } from "../../../lib/services/clients/ep-origin-client";
@@ -82,6 +83,16 @@ export default function GiftNiftyPage() {
   // Each quote can render independently. Only the prediction needs both.
   const quotePromise = getGiftNiftyQuote(0);
   const futurePromise = getNiftyFutureQuote(0);
+  const indicesPromise = getIndianIndices({ timeoutMs: 5000 })
+    .then((rows) =>
+      Object.fromEntries(
+        indexCompanyLists.map(({ coCode }) => [
+          coCode,
+          rows.find((row) => row.coCode === coCode),
+        ]),
+      ),
+    )
+    .catch(() => ({}));
   const marketPredictionsPromise = getMarketPredictions(undefined, {
     symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
   }).catch(() => []);
@@ -107,6 +118,7 @@ export default function GiftNiftyPage() {
       <GiftNiftyPageClient
         quotePromise={quotePromise}
         futurePromise={futurePromise}
+        indicesPromise={indicesPromise}
         predictionPromise={predictionPromise}
         marketPredictionsPromise={marketPredictionsPromise}
         marketPulse={
@@ -146,29 +158,14 @@ async function QuoteStructuredData({ quotePromise }) {
 function generatePredictionMessage(giftPrice, niftyFuturePrice) {
   const diff = Math.floor(giftPrice - niftyFuturePrice);
 
-  if (diff > 5) {
-    return {
-      text: "Current Gift Nifty levels indicate that Nifty will open around",
-      value: `${diff} pts. positive`,
-      className: "text-success",
-      suffix: " in the next trading session.",
-    };
-  }
-
-  if (diff < -5) {
-    return {
-      text: "Current Gift Nifty levels indicate that Nifty will open around",
-      value: `${Math.abs(diff)} pts. negative`,
-      className: "text-danger",
-      suffix: " in the next trading session.",
-    };
-  }
+  if (!Number.isFinite(diff)) return null;
+  const flat = Math.abs(diff) <= 5;
 
   return {
-    text: "Current Gift Nifty levels indicate that Nifty will open flat in the next trading session.",
-    value: "",
-    className: "",
-    suffix: "",
+    text: "GIFT Nifty suggests Nifty may open",
+    value: flat ? "flat" : `${Math.abs(diff)} points ${diff > 0 ? "higher" : "lower"}`,
+    className: flat ? "" : diff > 0 ? "text-success" : "text-danger",
+    suffix: " next session.",
   };
 }
 
