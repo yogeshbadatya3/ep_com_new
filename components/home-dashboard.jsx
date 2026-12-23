@@ -3248,7 +3248,15 @@ export function HomeDashboard({
                     </div> */}
 
                     <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                      <h3 className="fs-6 fw-bold mb-0">Fii Dii (₹ Cr)</h3>
+                      <PressableLink
+                        href="/fii-dii-data"
+                        className="text-decoration-none text-body"
+                      >
+                        <h3 className="fs-6 fw-bold mb-0 text-body-emphasis">
+                          Fii Dii (₹ Cr)
+                          <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
+                        </h3>
+                      </PressableLink>
                       <span className="small text-secondary text-nowrap">
                         {fiiDiiDate.day} {fiiDiiDate.month}, {fiiDiiDate.year}
                       </span>

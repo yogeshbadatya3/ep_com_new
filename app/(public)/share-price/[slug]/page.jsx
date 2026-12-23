@@ -440,7 +440,7 @@ export default async function SharePriceDetailPage({ params }) {
             </Suspense>
           </section>
           <DeferredSectionsClient
-            key={coCode}
+            key={`deferred-sections-${coCode}`}
             coCode={coCode}
             company={company}
             companyName={companyName}
@@ -1463,11 +1463,25 @@ function buildRatioRows(rows) {
       displayLabel: definition?.displayLabel,
       label: definition?.label || ratioLabel,
       value: formatRatioValue(
-        getValue(row, definition?.keys || []),
+        ratioLabel === "Market Cap"
+          ? getPositiveRatioValue(row, definition?.keys || [])
+          : getValue(row, definition?.keys || []),
         ratioLabel,
       ),
     };
   });
+}
+
+function getPositiveRatioValue(source, keys) {
+  for (const key of keys) {
+    const value = source?.[key];
+    if (value === null || value === undefined || value === "") continue;
+
+    const number = Number(String(value).replace(/,/g, ""));
+    if (Number.isFinite(number) && number > 0) return value;
+  }
+
+  return "";
 }
 
 

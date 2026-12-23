@@ -367,7 +367,9 @@ export function HeaderSearch({
                 item.changePercent !== undefined &&
                 Number.isFinite(changePercent);
               return (
-                <Fragment key={item.id}>
+                <Fragment
+                  key={`${isRecentItem ? "recent" : "result"}-${item.id}-${index}`}
+                >
                   {isShowingRecentSearches &&
                     index === visibleRecentSearches.length && (
                       <li role="presentation" className="px-3 py-2 border-top">

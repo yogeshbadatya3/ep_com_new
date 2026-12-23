@@ -702,7 +702,7 @@ export function LoginModal({ GoogleAuth }) {
     >
       By logging in, you agree to our{" "}
       <a
-        href="https://equitypandit.in/terms-conditions"
+        href="/terms-and-conditions"
         className="text-decoration-none"
         target="_blank"
         rel="noreferrer"

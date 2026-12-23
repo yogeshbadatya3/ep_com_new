@@ -258,7 +258,8 @@ export function MarketPulseCard({ data, loading = false }) {
         <header className="d-flex align-items-start justify-content-between gap-2">
           <div className="flex-grow-1">
             <h2 className="fs-6 fw-bold mb-1">
-              Market Pulse <small className="text-secondary">by IDT</small>{" "}
+              Market Pulse{" "}
+              {/* <small className="text-secondary">by IDT</small> */}
               <span className="badge text-bg-warning ms-1">NEW</span>
             </h2>
             <p className="small text-body-secondary mb-0">

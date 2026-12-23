@@ -200,9 +200,7 @@ export default function FiiDiiDataPageClient({
           caption="FII and DII buying, selling and net cash market activity data"
           emptyTitle="No Live Data Available"
           emptyMessage="Please check again later."
-          rowClassName={(row) =>
-            row.summary ? "table-light fw-semibold" : ""
-          }
+          rowClassName={(row) => (row.summary ? "table-light fw-semibold" : "")}
           itemLabel="records"
           pagination={false}
           pageSize={25}
@@ -235,7 +233,10 @@ export function ActivityLoading({ description }) {
         loading
       />
       <FiiDiiSummaryCards tab={tabs[0]} loading />
-      <div className="border rounded-3 bg-body-tertiary" style={{ height: 420 }} />
+      <div
+        className="border rounded-3 bg-body-tertiary"
+        style={{ height: 420 }}
+      />
     </div>
   );
 }
@@ -258,12 +259,12 @@ function ActivityHeader({
           </h1>
           <InfoPopover description={description} />
         </div>
-        <p className="small d-flex align-items-center gap-1 mt-1 mb-0 text-secondary">
+        {/* <p className="small d-flex align-items-center gap-1 mt-1 mb-0 text-secondary">
           <small>
             Last Updated At:{" "}
             <span className="text-secondary">{lastUpdated}</span>
           </small>
-        </p>
+        </p> */}
       </div>
       <div
         className="d-flex flex-wrap gap-2 flex-shrink-0 mt-0"
@@ -311,7 +312,7 @@ function FiiDiiSummaryCards({ row, tab, loading = false }) {
     summaryValues.second,
     { label: summaryValues.combinedLabel, value: combinedNet },
     {
-      label: "Latest Data Date",
+      label: "Last Updated At",
       date: row?.date ? formatDate(row.date) : "—",
     },
   ];
@@ -336,7 +337,7 @@ function FiiDiiSummaryCards({ row, tab, loading = false }) {
                 {loading ? (
                   <span className="placeholder col-7" aria-hidden="true" />
                 ) : (
-                  card.date ?? formatSignedSummaryAmount(card.value)
+                  (card.date ?? formatSignedSummaryAmount(card.value))
                 )}
               </div>
               <p className="mb-0 text-body-emphasis">{card.label}</p>
@@ -1259,7 +1260,9 @@ function getTabId(tab) {
     .replace(/[^a-z0-9]+/g, "-")}`;
 }
 
-const amountFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+const amountFormatter = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 2,
+});
 
 function formatAmount(value, signed = false) {
   const amount = Number(value);

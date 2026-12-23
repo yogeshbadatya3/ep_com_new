@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { CommonTable } from "../../../../components/CommonTable";
 import { WatchlistButton } from "../../../../components/watchlist-button";
+import { getStockSlug } from "../../../../lib/routes";
 
 const priceFormatter = new Intl.NumberFormat("en-IN", {
   minimumFractionDigits: 2,
@@ -55,15 +56,6 @@ function getChangeClass(value) {
   }
 
   return "text-secondary";
-}
-
-function toSlug(value) {
-  return String(value || "stock")
-    .trim()
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 export default function ConstituentsTable({
@@ -383,7 +375,7 @@ export default function ConstituentsTable({
         company: (
           <Link
             className="d-flex flex-column text-decoration-none text-body text-nowrap"
-            href={`/share-price/${toSlug(companyName)}`}
+            href={`/share-price/${getStockSlug(companyName)}`}
             prefetch={false}
           >
             <span className="fw-semibold primary-hover title-link">{stock?.symbol || "—"}</span>

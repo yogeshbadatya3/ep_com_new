@@ -645,7 +645,7 @@ export function CommonTable({
                     primaryMobileColumn.cellTag === "th" ? "th" : "td";
 
                   return (
-                    <Fragment key={safeRow.id || absoluteIndex}>
+                    <Fragment key={`${safeRow.id ?? "row"}-${absoluteIndex}`}>
                       {renderGroupRow(safeRow, index, 2)}
                       <tr>
                         <PrimaryCell
@@ -789,7 +789,7 @@ export function CommonTable({
                   : index;
 
                 return (
-                  <Fragment key={safeRow.id || absoluteIndex}>
+                  <Fragment key={`${safeRow.id ?? "row"}-${absoluteIndex}`}>
                     {renderGroupRow(
                       safeRow,
                       index,
