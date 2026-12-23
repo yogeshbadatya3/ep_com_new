@@ -2790,6 +2790,31 @@ body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-p
   padding-top: 0.75rem !important;
 }
 
+.gift-nifty-page .geojit-banner-link {
+  --banner-height: 55vh;
+  height: var(--banner-height);
+}
+
+@supports (height: 1dvh) {
+  .gift-nifty-page .geojit-banner-link {
+    --banner-height: 55dvh;
+  }
+}
+
+.gift-nifty-page .geojit-banner-link img {
+  max-width: calc(var(--banner-height) * 970 / 460);
+}
+
+@media (max-width: 767.98px) {
+  .gift-nifty-page .geojit-banner-link {
+    height: auto;
+  }
+
+  .gift-nifty-page .geojit-banner-link img {
+    max-width: 100%;
+  }
+}
+
 .gift-nifty-page .gift-breadcrumbs {
   margin-bottom: 0 !important;
 }
@@ -2800,6 +2825,12 @@ body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-p
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+}
+
+@media (max-width: 767.98px) {
+  .gift-nifty-page .gift-quote-grid {
+    --bs-gutter-y: 0.75rem;
+  }
 }
 
 .gift-quote,

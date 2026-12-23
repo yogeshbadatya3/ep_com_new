@@ -15,7 +15,6 @@ import LeadForm from "../../../components/LeadForm";
 import { indexCompanyLists } from "../../../lib/routes";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { giftNiftyFaqItems as faqItems } from "./gift-nifty-faqs";
-import banner from "./geojit-banner.module.css";
 
 const giftLogo = "/images/markets/gift-nifty/gift-nifty";
 const dhanLogo = "/images/partners/dhan";
@@ -71,7 +70,7 @@ export default function GiftNiftyPageClient({
             </div>
 
             <div className="mb-3">
-              <div className="row g-2">
+              <div className="row g-2 gift-quote-grid">
                 <div className="col-md-6">
                   <section className="gift-quote border rounded-3">
                     <div className="d-flex align-items-center gap-1 px-3 pt-2">
@@ -144,7 +143,7 @@ function GeojitBanner() {
       href="https://fliplink.geojit.com/d/zq3od0doOB"
       target="_blank"
       rel="sponsored noopener noreferrer"
-      className={`${banner.link} d-flex align-items-center justify-content-center w-100 mb-2`}
+      className="geojit-banner-link d-flex align-items-center justify-content-center w-100 mb-2"
     >
       <Image
         src="/images/partners/geojit-fno.jpg"
