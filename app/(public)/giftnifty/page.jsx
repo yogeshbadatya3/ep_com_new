@@ -10,9 +10,6 @@ import GiftNiftyPageClient from "./gift-nifty-page-client";
 import { giftNiftyFaqItems } from "./gift-nifty-faqs";
 import { getMarketPredictions } from "../../../lib/services/predictions";
 import { getIndianIndices } from "../../../lib/services/indices";
-import { MarketPulseCard } from "../../../components/common/market-pulse-card";
-import { EP_ORIGIN } from "../../../lib/server-api-config";
-import { fetchEpJson } from "../../../lib/services/clients/ep-origin-client";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -121,25 +118,10 @@ export default function GiftNiftyPage() {
         indicesPromise={indicesPromise}
         predictionPromise={predictionPromise}
         marketPredictionsPromise={marketPredictionsPromise}
-        marketPulse={
-          <Suspense fallback={<MarketPulseCard loading />}>
-            <GiftNiftyMarketPulse />
-          </Suspense>
-        }
         description={description}
       />
     </>
   );
-}
-
-async function GiftNiftyMarketPulse() {
-  const path = EP_ORIGIN.endsWith("/v1")
-    ? "users/market-pulse"
-    : "v1/users/market-pulse";
-  const payload = await fetchEpJson(path, { timeoutMs: 5000 });
-  const data = payload?.status && payload.data?.trend ? payload.data : null;
-
-  return <MarketPulseCard data={data} />;
 }
 
 async function QuoteStructuredData({ quotePromise }) {
@@ -162,10 +144,12 @@ function generatePredictionMessage(giftPrice, niftyFuturePrice) {
   const flat = Math.abs(diff) <= 5;
 
   return {
-    text: "GIFT Nifty suggests Nifty may open",
-    value: flat ? "flat" : `${Math.abs(diff)} points ${diff > 0 ? "higher" : "lower"}`,
+    text: "Current GIFT Nifty levels indicate that Nifty will open around",
+    value: flat
+      ? "flat"
+      : `${Math.abs(diff)} pts. ${diff > 0 ? "positive" : "negative"}`,
     className: flat ? "" : diff > 0 ? "text-success" : "text-danger",
-    suffix: " next session.",
+    suffix: " in the next trading session.",
   };
 }
 

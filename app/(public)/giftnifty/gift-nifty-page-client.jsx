@@ -8,7 +8,6 @@ import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { TopIndexPerformers } from "../../../components/common/top-index-performers";
 import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
-import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
 import LeadForm from "../../../components/LeadForm";
@@ -26,7 +25,6 @@ export default function GiftNiftyPageClient({
   indicesPromise,
   predictionPromise,
   marketPredictionsPromise,
-  marketPulse,
   description,
 }) {
   return (
@@ -70,7 +68,7 @@ export default function GiftNiftyPageClient({
             </div>
 
             <div className="mb-3">
-              <div className="row g-2 gift-quote-grid">
+              <div className="row g-3 gy-4 gy-md-3">
                 <div className="col-md-6">
                   <section className="gift-quote border rounded-3">
                     <div className="d-flex align-items-center gap-1 px-3 pt-2">
@@ -90,7 +88,7 @@ export default function GiftNiftyPageClient({
                   </Suspense>
                 </div>
               </div>
-              <p className="gift-outlook d-flex flex-wrap align-items-baseline column-gap-2 row-gap-1 fw-bold my-2 px-2 py-2 rounded-3 text-body-emphasis">
+              <p className="gift-outlook fst-italic fw-bold mt-4 px-2 py-2 rounded-3 text-body-emphasis">
                 <Suspense
                   fallback={
                     <i role="status">
@@ -100,13 +98,14 @@ export default function GiftNiftyPageClient({
                 >
                   <PredictionMessage predictionPromise={predictionPromise} />
                 </Suspense>
+                {" "}
                 <a
                   href="https://launch.equitypandit.in/platform.php?sr=giftnifty"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="fst-italic text-decoration-underline"
                 >
-                  Click here to get index options recommendations daily.
+                  Click here to get live index options trades daily.
                 </a>
               </p>
               <Suspense fallback={<IndianIndices />}>
@@ -123,12 +122,10 @@ export default function GiftNiftyPageClient({
 
           <StickySidebar as="aside" className="col-12 col-xl-3">
             <div className="d-grid gap-3">
-              <TopIndexPerformers />
-              <IntradayTradersCard />
-              {marketPulse}
               <Suspense fallback={<MarketPredictionCardFallback />}>
                 <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
               </Suspense>
+              <TopIndexPerformers />
             </div>
           </StickySidebar>
         </div>
@@ -285,7 +282,7 @@ function Metric({ label, value, className = "text-body-emphasis" }) {
 function IndianIndices({ indicesPromise }) {
   const quotes = indicesPromise ? use(indicesPromise) : {};
   return (
-    <section className="mt-3" aria-busy={!indicesPromise}>
+    <section className="mt-4" aria-busy={!indicesPromise}>
       <div className="d-flex justify-content-between align-items-center mb-2">
         <h2 className="fs-5 fw-bold mb-0 text-body-emphasis">Indian Indices</h2>
         <Link href="/indices" prefetch={false} className="small fw-semibold text-decoration-none">
