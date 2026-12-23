@@ -17,21 +17,21 @@ export function lockedTableColumns(columns) {
   return columns.map((column, index) => {
     if (index === 0) {
       return {
-          ...column,
-          // Divider after the company column, shown only while locked
-          headerClassName: `${column.headerClassName || "p-3"} border-end`,
-          cellClassName: `${column.cellClassName || "p-3 fw-normal"} border-end`,
-          cellClassNameKey: undefined,
-          render: () => (
-            <span className="d-flex flex-column">
-              <LockedValue>
-                <span className="fw-bold">SYMBOL</span>
-              </LockedValue>
-              <LockedValue>
-                <small className="text-muted">Company Name</small>
-              </LockedValue>
-            </span>
-          ),
+        ...column,
+        // Divider after the company column, shown only while locked
+        headerClassName: `${column.headerClassName || "p-3"} border-end`,
+        cellClassName: `${column.cellClassName || "p-3 fw-normal"} border-end`,
+        cellClassNameKey: undefined,
+        render: () => (
+          <span className="d-flex flex-column">
+            <LockedValue>
+              <span className="fw-bold">SYMBOL</span>
+            </LockedValue>
+            <LockedValue>
+              <small className="text-muted">Company Name</small>
+            </LockedValue>
+          </span>
+        ),
       };
     }
 
@@ -42,9 +42,11 @@ export function lockedTableColumns(columns) {
           const content = column.render
             ? column.render(...args)
             : (args[0]?.[column.key] ?? "-");
-          return isValidElement(content)
-            ? cloneElement(content, { blurValues: true })
-            : <LockedValue>{content}</LockedValue>;
+          return isValidElement(content) ? (
+            cloneElement(content, { blurValues: true })
+          ) : (
+            <LockedValue>{content}</LockedValue>
+          );
         },
       };
     }
@@ -103,7 +105,7 @@ export function LoginRequiredSection({
         >
           {preview}
         </div>
-        <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3">
+        <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-start justify-content-center px-3 pb-3 mt-5 pt-5">
           {message ? (
             <button
               type="button"
