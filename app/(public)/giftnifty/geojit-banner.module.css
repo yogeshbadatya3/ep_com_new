@@ -1,0 +1,14 @@
+.link {
+  --banner-height: 55vh;
+  height: var(--banner-height);
+}
+
+@supports (height: 1dvh) {
+  .link {
+    --banner-height: 55dvh;
+  }
+}
+
+.link img {
+  max-width: calc(var(--banner-height) * 970 / 460);
+}

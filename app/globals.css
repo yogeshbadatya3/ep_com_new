@@ -2786,10 +2786,104 @@ body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-p
   box-shadow: none !important;
 }
 
-/* The outlook is streamed into an existing paragraph. Hide it if a quote
-   is unavailable and match the highlight to the reported direction. */
-.gift-nifty-page .gift-outlook:empty {
-  display: none;
+.gift-nifty-page .bootstrap-page-shell > .container-fluid {
+  padding-top: 0.75rem !important;
+}
+
+.gift-nifty-page .gift-breadcrumbs {
+  margin-bottom: 0 !important;
+}
+
+.gift-quote {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.gift-quote,
+.gift-indices {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme="dark"] .gift-nifty-page :is(.gift-quote, .gift-indices, .gift-outlook) {
+  --bs-success-rgb: 85, 212, 154;
+  --bs-danger-rgb: 255, 128, 138;
+}
+
+.gift-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-block: 0.5rem;
+  text-align: center;
+  background: var(--table-header-bg);
+}
+
+.gift-metrics > div + div {
+  border-inline-start: 1px solid var(--line);
+}
+
+@container (width < 26rem) {
+  .gift-metrics {
+    font-size: 0.875rem;
+  }
+}
+
+@container (width < 21rem) {
+  .gift-change {
+    font-size: 0.875rem;
+  }
+
+  .gift-metrics {
+    font-size: 0.8125rem;
+  }
+}
+
+@container (width < 18rem) {
+  .gift-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 0.5rem;
+  }
+}
+
+.gift-indices.table {
+  --bs-table-bg: var(--panel);
+  --bs-table-color: var(--foreground);
+  --bs-table-border-color: var(--line);
+}
+
+.gift-indices.table > :is(thead, tbody) > tr > * {
+  padding: 0.55rem 0.75rem;
+}
+
+.gift-indices.table thead th {
+  background: var(--table-header-bg);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.gift-indices tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+@media (max-width: 575.98px), (min-width: 768px) and (max-width: 899.98px) {
+  .gift-indices.table {
+    font-size: 0.875rem;
+  }
+
+  .gift-indices.table > :is(thead, tbody) > tr > * {
+    padding-inline: 0.4rem;
+  }
+}
+
+.gift-nifty-page .gift-outlook {
+  container-type: inline-size;
+}
+
+.gift-outlook > * {
+  font-size: clamp(0.8125rem, 1.55cqw, 1rem);
 }
 
 .gift-nifty-page .gift-outlook:has(.text-success) {
