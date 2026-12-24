@@ -10,7 +10,6 @@ import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
-import LeadForm from "../../../components/LeadForm";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { giftNiftyFaqItems as faqItems } from "./gift-nifty-faqs";
 
@@ -103,7 +102,6 @@ export default function GiftNiftyPageClient({
                 <GiftNiftyArticle />
               </article>
 
-              <LeadForm source="giftNIFTY" page="giftnifty" />
             </div>
           </div>
 

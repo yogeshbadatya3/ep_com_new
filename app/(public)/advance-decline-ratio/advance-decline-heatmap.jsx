@@ -174,7 +174,11 @@ export default function AdvanceDeclineHeatmap({
             label: name,
             href: queryHref(
               name,
-              name === exchange ? activeIndex?.name : null,
+              name === exchange
+                ? activeIndex?.name
+                : name === "BSE"
+                  ? "BSE SENSEX"
+                  : "NIFTY 50",
             ),
           }))}
           activeKey={exchange}
@@ -472,7 +476,7 @@ function AdvanceDeclinePanel({
                     title={`${stock.name}: ${format(stock.percent)}%`}
                   >
                     <strong className="small text-truncate w-100">
-                      {stock.shortName || stock.name}
+                      {stock.symbol || stock.name}
                     </strong>
                     <span className="small">{format(stock.price)}</span>
                     <span className="small fw-semibold">
