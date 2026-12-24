@@ -3014,6 +3014,32 @@ thead .market-table-sticky-cell {
   line-height: 1.5;
 }
 
+.rating-ring-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr);
+  align-items: center;
+}
+
+.rating-ring-neighbor-previous {
+  justify-self: start;
+}
+
+.rating-ring-neighbor-next {
+  justify-self: end;
+}
+
+@media (min-width: 1200px) {
+  .rating-overall-panel {
+    min-height: 330px;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .rating-overall-panel {
+    min-height: 0;
+  }
+}
+
 @media (max-width: 767.98px) {
   .share-price-detail-page .bootstrap-page-shell>.container-fluid {
     padding-left: 0.75rem;

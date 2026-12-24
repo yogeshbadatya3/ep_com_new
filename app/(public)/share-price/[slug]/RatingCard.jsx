@@ -186,7 +186,7 @@ export function RatingHero({
         {/* =========================
         LEFT SIDE
     ========================= */}
-        <div className="col-12 col-xl-5 order-1">
+        <div className="col-12 col-xl-4 order-1">
           {/* Company Information */}
           <div className="p-3 pb-2">
             <div className="d-flex align-items-center gap-2 mb-3">
@@ -338,12 +338,11 @@ export function RatingHero({
         {/* =========================
         OVERALL RATING
     ========================= */}
-        <div className="col-12 col-xl-3 order-2">
+        <div className="col-12 col-xl-4 order-2">
           <div className="d-xl-none border-top border-secondary border-opacity-50" />
 
           <div
-            className="border-start border-end border-secondary border-opacity-50 h-100 flex-column d-flex justify-content-center py-3"
-            style={{ minHeight: 330 }}
+            className="rating-overall-panel border-start border-end border-secondary border-opacity-50 h-100 flex-column d-flex justify-content-center py-3"
           >
             <h2 className="fs-6 fw-bold lh-sm mb-1 text-body-emphasis text-center">
               {symbol || "Stock"} Overall Rating
@@ -356,16 +355,18 @@ export function RatingHero({
               </div>
             ) : null}
 
-            <div className="position-relative d-flex align-items-center justify-content-center w-100 mx-auto" style={{ maxWidth: 300 }}>
-              {sectorRank?.previous ? (
-                <Link
-                  href={sectorRank.previous.href}
-                  className="btn btn-sm btn-outline-light position-absolute start-0 d-inline-flex align-items-center gap-1"
-                  aria-label={`Previous sector stock, rank ${sectorRank.previous.rank}`}
-                >
-                  <span aria-hidden="true">‹</span> #{sectorRank.previous.rank}
-                </Link>
-              ) : null}
+            <div className="rating-ring-row w-100 mx-auto" style={{ maxWidth: 300 }}>
+              <div className="rating-ring-neighbor rating-ring-neighbor-previous">
+                {sectorRank?.previous ? (
+                  <Link
+                    href={sectorRank.previous.href}
+                    className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1"
+                    aria-label={`Previous sector stock, rank ${sectorRank.previous.rank}`}
+                  >
+                    <span aria-hidden="true">‹</span> #{sectorRank.previous.rank}
+                  </Link>
+                ) : null}
+              </div>
 
               <div
                 className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
@@ -394,15 +395,17 @@ export function RatingHero({
                 </div>
               </div>
 
-              {sectorRank?.next ? (
-                <Link
-                  href={sectorRank.next.href}
-                  className="btn btn-sm btn-outline-light position-absolute end-0 d-inline-flex align-items-center gap-1"
-                  aria-label={`Next sector stock, rank ${sectorRank.next.rank}`}
-                >
-                  #{sectorRank.next.rank} <span aria-hidden="true">›</span>
-                </Link>
-              ) : null}
+              <div className="rating-ring-neighbor rating-ring-neighbor-next">
+                {sectorRank?.next ? (
+                  <Link
+                    href={sectorRank.next.href}
+                    className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1"
+                    aria-label={`Next sector stock, rank ${sectorRank.next.rank}`}
+                  >
+                    #{sectorRank.next.rank} <span aria-hidden="true">›</span>
+                  </Link>
+                ) : null}
+              </div>
             </div>
 
             <RatingLegend />
