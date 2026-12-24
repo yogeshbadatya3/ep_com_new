@@ -3252,7 +3252,7 @@ export function HomeDashboard({
                         href="/fii-dii-data"
                         className="text-decoration-none text-body"
                       >
-                        <h3 className="fs-6 fw-bold mb-0 text-body-emphasis">
+                        <h3 className="fs-6 fw-bold mb-0 text-body-emphasis title-link">
                           Fii Dii (₹ Cr)
                           <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
                         </h3>

@@ -2792,14 +2792,6 @@ body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-p
   display: none;
 }
 
-.gift-nifty-page .gift-outlook:has(.text-success) {
-  background-color: rgba(var(--bs-success-rgb), 0.1);
-}
-
-.gift-nifty-page .gift-outlook:has(.text-danger) {
-  background-color: rgba(var(--bs-danger-rgb), 0.1);
-}
-
 .screener-stock-table thead th {
   border-bottom: 1px solid var(--line) !important;
   background-color: var(--table-header-bg) !important;
