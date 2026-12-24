@@ -3,8 +3,14 @@
 import Image from "next/image";
 import { Suspense, use, useEffect, useRef, useState } from "react";
 import { LayoutLink as NextLink } from "../../../components/layout-link";
-import { isNewsPhotoOptimizable, newsHeroImageProps } from "../../../lib/page-data/home-hero.mjs";
-import { categoryImageProps, categoryPageSize as PER_PAGE } from "../../../lib/page-data/news-list.mjs";
+import {
+  isNewsPhotoOptimizable,
+  newsHeroImageProps,
+} from "../../../lib/page-data/home-hero.mjs";
+import {
+  categoryImageProps,
+  categoryPageSize as PER_PAGE,
+} from "../../../lib/page-data/news-list.mjs";
 import { siteUrl, titleFromSlug } from "../../../lib/routes";
 import { useFastInitialData } from "../../../lib/use-fast-initial-data";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
@@ -242,7 +248,9 @@ function FeaturedStory({ story }) {
           <p className="d-flex align-items-center gap-1 text-muted mb-0">
             <small>
               <i className="fa-regular fa-clock" aria-hidden="true" />{" "}
-              <span suppressHydrationWarning>{relativeTime(rawDate) || date}</span>
+              <span suppressHydrationWarning>
+                {relativeTime(rawDate) || date}
+              </span>
             </small>
           </p>
         </div>
@@ -354,7 +362,7 @@ function CategoryNewsList({
                       <div className="ratio ratio-16x9 overflow-hidden bg-body-tertiary">
                         <NewsPhoto
                           src={image}
-                          alt={title}
+                          alt={storyTitle}
                           {...categoryImageProps}
                           className="w-100 h-100 object-fit-cover border rounded-3"
                           loading={index === 0 ? "eager" : "lazy"}
@@ -479,7 +487,9 @@ function BigImageCard({ story }) {
       <CategoryTag category={category} />
       <p className="fw-semibold lh-sm mb-1 title-link">{title}</p>
       {excerpt ? (
-        <p className="small text-body-secondary mb-0">{truncateExcerpt(excerpt, 120)}</p>
+        <p className="small text-body-secondary mb-0">
+          {truncateExcerpt(excerpt, 120)}
+        </p>
       ) : null}
     </Link>
   );
@@ -524,7 +534,9 @@ function TextOnlyCard({ story }) {
       <CategoryTag category={category} />
       <p className="fw-bold lh-sm mb-2 title-link">{title}</p>
       {excerpt ? (
-        <p className="small text-body-secondary mb-2">{truncateExcerpt(excerpt, 110)}</p>
+        <p className="small text-body-secondary mb-2">
+          {truncateExcerpt(excerpt, 110)}
+        </p>
       ) : null}
       {/* <p className="text-muted mb-0">
         <small>By equitypandit.com</small>
@@ -730,7 +742,10 @@ export function NewsLanding({
             </div>
           </div>
           <div className="d-flex align-items-center gap-2 mb-2">
-            <h1 className="fs-3 fw-bold lh-sm mb-2 text-body-emphasis" title={categoryTitle}>
+            <h1
+              className="fs-3 fw-bold lh-sm mb-2 text-body-emphasis"
+              title={categoryTitle}
+            >
               {categoryTitle}
             </h1>
             <InfoPopover description={route.description} />
@@ -748,7 +763,9 @@ export function NewsLanding({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(getNewsStructuredData(route, categoryTitle)).replace(/</g, "\\u003c"),
+            __html: JSON.stringify(
+              getNewsStructuredData(route, categoryTitle),
+            ).replace(/</g, "\\u003c"),
           }}
         />
         {content}
@@ -801,7 +818,10 @@ function LatestFeed({ initialPosts }) {
   useEffect(() => {
     if (posts.length) return;
     const controller = new AbortController();
-    const params = new URLSearchParams({ per_page: String(pageSize), page: "1" });
+    const params = new URLSearchParams({
+      per_page: String(pageSize),
+      page: "1",
+    });
     fetchNewsJson(params, { signal: controller.signal })
       .then(({ data }) => {
         if (controller.signal.aborted) return;
@@ -819,7 +839,10 @@ function LatestFeed({ initialPosts }) {
     const nextPage = page + 1;
     setLoading(true);
     try {
-      const params = new URLSearchParams({ per_page: String(pageSize), page: String(nextPage) });
+      const params = new URLSearchParams({
+        per_page: String(pageSize),
+        page: String(nextPage),
+      });
       const { data } = await fetchNewsJson(params);
       const next = data.map(mapPost);
       setStories((current) => {
@@ -839,7 +862,10 @@ function LatestFeed({ initialPosts }) {
     <>
       <FeaturedStory story={stories[0]} />
       <LatestNewsStrip
-        stories={stories.slice(1, hasMore ? 1 + page * STRIP_PER_PAGE : undefined)}
+        stories={stories.slice(
+          1,
+          hasMore ? 1 + page * STRIP_PER_PAGE : undefined,
+        )}
         hasMore={hasMore}
         isLoadingMore={loading}
         onLoadMore={loadMore}
@@ -866,11 +892,15 @@ function DeferredNewsSection({ slug, layout }) {
       observer?.disconnect();
       const params = new URLSearchParams({
         category: slug,
-        per_page: String(layout === "grid" ? SECTION_PER_PAGE : SECTION_PER_PAGE + 1),
+        per_page: String(
+          layout === "grid" ? SECTION_PER_PAGE : SECTION_PER_PAGE + 1,
+        ),
         page: "1",
       });
       try {
-        const { data } = await fetchNewsJson(params, { signal: controller.signal });
+        const { data } = await fetchNewsJson(params, {
+          signal: controller.signal,
+        });
         if (!controller.signal.aborted) setStories(data.map(mapPost));
       } catch {
         if (!controller.signal.aborted) setStories([]);
@@ -878,9 +908,12 @@ function DeferredNewsSection({ slug, layout }) {
     }
 
     if (marker.current && "IntersectionObserver" in window) {
-      observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) load();
-      }, { rootMargin: "250px 0px" });
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) load();
+        },
+        { rootMargin: "250px 0px" },
+      );
       observer.observe(marker.current);
     } else {
       load();
@@ -891,11 +924,15 @@ function DeferredNewsSection({ slug, layout }) {
     };
   }, [slug, layout]);
 
-  if (stories) return <CategorySection slug={slug} layout={layout} stories={stories} />;
+  if (stories)
+    return <CategorySection slug={slug} layout={layout} stories={stories} />;
   return (
     <div ref={marker} aria-busy="true" style={{ minHeight: "23rem" }}>
       <CategorySeparator />
-      <SectionHeader title={`${titleFromSlug(slug)} News`} href={`/news/${slug}`} />
+      <SectionHeader
+        title={`${titleFromSlug(slug)} News`}
+        href={`/news/${slug}`}
+      />
       <p className="text-muted py-3">Loading latest news…</p>
     </div>
   );
@@ -975,7 +1012,15 @@ function CategoryFeed({ selected, initialPosts }) {
   );
 }
 
-function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper, initialPosts, marketPulse }) {
+function NewsCategory({
+  route,
+  selected,
+  breadcrumbs,
+  categoryTitle,
+  pageWrapper,
+  initialPosts,
+  marketPulse,
+}) {
   const categoryContent = (
     <>
       <BootstrapPageShell>
@@ -996,8 +1041,14 @@ function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper
           <div className="row gx-3 gx-xl-4">
             <Suspense
               fallback={
-                <div className="col-md-9 min-vh-100" aria-busy="true" data-route-loading>
-                  <p className="text-muted py-5 text-center" role="status">Loading latest news…</p>
+                <div
+                  className="col-md-9 min-vh-100"
+                  aria-busy="true"
+                  data-route-loading
+                >
+                  <p className="text-muted py-5 text-center" role="status">
+                    Loading latest news…
+                  </p>
                 </div>
               }
             >
@@ -1021,7 +1072,9 @@ function NewsCategory({ route, selected, breadcrumbs, categoryTitle, pageWrapper
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(getNewsStructuredData(route, categoryTitle)).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(
+            getNewsStructuredData(route, categoryTitle),
+          ).replace(/</g, "\\u003c"),
         }}
       />
       {categoryContent}
