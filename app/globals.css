@@ -2827,12 +2827,6 @@ body:has(.share-price-detail-page, main.fii-dii-page, .news-index, .prediction-p
   overflow: hidden;
 }
 
-@media (max-width: 767.98px) {
-  .gift-nifty-page .gift-quote-grid {
-    --bs-gutter-y: 0.75rem;
-  }
-}
-
 .gift-quote,
 .gift-indices {
   font-variant-numeric: tabular-nums;
