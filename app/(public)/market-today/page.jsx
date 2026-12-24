@@ -95,7 +95,7 @@ export default function MarketTodayPage() {
                 <MarketTodayMoversTable>
                   <MarketScanTables />
                 </MarketTodayMoversTable>
-                <section className="border rounded-3 bg-body p-3 p-md-4 mb-4">
+                <section className="border rounded-3 p-3 p-md-4 mb-4">
                   <h2 className="h5 fw-bold mb-2 text-body-emphasis">
                     How to Read Market Today
                   </h2>

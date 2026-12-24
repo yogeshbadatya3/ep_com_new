@@ -123,6 +123,8 @@ const sidebarLinkTextStyle = {
 const portfolioSlides = [
   {
     tag: "PORTFOLIO 2026",
+    image: "/images/brand/alpha-india-card.svg",
+    alt: "Alpha India Portfolio: 18 handpicked stocks, research-backed with regular reviews",
     title: "Alpha India Portfolio",
     description: "One focused portfolio, built for the year ahead.",
     features: ["18 handpicked stocks", "Research-backed", "Regular reviews"],
@@ -132,6 +134,8 @@ const portfolioSlides = [
   },
   {
     tag: "MID-TERM INVESTING",
+    image: "/images/brand/multibagger-card.svg",
+    alt: "EP Multibagger: mid-term investing for growth-focused investors",
     title: "EP – Multibagger",
     description: "For investors who think in years, not days.",
     features: ["Mid-term view", "Growth-focused", "Advisor guidance"],
@@ -141,6 +145,8 @@ const portfolioSlides = [
   },
   {
     tag: "SHORT + LONG TERM",
+    image: "/images/brand/wealthx-card.svg",
+    alt: "WealthX: curated stock portfolio with monthly research-backed ideas",
     title: "WealthX",
     description: "Opportunities don't wait. Neither should you.",
     features: [
@@ -230,52 +236,23 @@ export function PortfolioPromoCarousel({ initialIndex = 0 }) {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const slide = portfolioSlides[activeIndex];
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % portfolioSlides.length);
-    }, 4000);
-    return () => window.clearInterval(timer);
-  }, []);
-
   return (
     <div className="d-grid gap-1">
-      <section
-        className="d-flex flex-column rounded-3 p-3 text-white"
-        style={{ background: slide.background, minHeight: 250 }}
-        aria-live="polite"
-        aria-label="Portfolio promotions"
+      <Link
+        href={slide.href}
+        className="d-block rounded-3 overflow-hidden"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={slide.tag}
       >
-        <span
-          className="badge align-self-start rounded-pill fw-bold mb-2"
-          style={{ backgroundColor: "#f5b400", color: "#0b2a5b" }}
-        >
-          {slide.tag}
-        </span>
-        <h2 className="h5 fw-bold mb-1">{slide.title}</h2>
-        <p className="small mb-2">{slide.description}</p>
-        <div className="d-flex flex-wrap gap-1 mb-auto">
-          {slide.features.map((feature) => (
-            <span
-              className="badge rounded-pill text-white fw-normal"
-              style={{ backgroundColor: "rgba(255, 255, 255, .16)" }}
-              key={feature}
-            >
-              {feature}
-            </span>
-          ))}
-        </div>
-        <Link
-          href={slide.href}
-          className="btn btn-light w-100 fw-semibold text-primary mt-auto"
-          style={{ color: "#0b2a5b" }}
-          target={slide.href.startsWith("http") ? "_blank" : undefined}
-          rel={
-            slide.href.startsWith("http") ? "noopener noreferrer" : undefined
-          }
-        >
-          {slide.action} <span aria-hidden="true">{`\u2192`}</span>
-        </Link>
-      </section>
+        <img
+          src={slide.image}
+          alt={slide.alt}
+          width="310"
+          height="246"
+          className="d-block w-100 h-auto"
+        />
+      </Link>
       <div
         className="d-flex justify-content-center align-items-center gap-2 py-1"
         role="group"
@@ -300,45 +277,6 @@ export function PortfolioPromoCarousel({ initialIndex = 0 }) {
           />
         ))}
       </div>
-      <section
-        className="border rounded-3 p-3 mt-2"
-        aria-labelledby="portfolio-how-it-works"
-      >
-        <h2 id="portfolio-how-it-works" className="h6 fw-bold mb-2">
-          How it works
-        </h2>
-        {[
-          ["Free call with our advisor", "Understand your goals and risk"],
-          [
-            "Choose your service",
-            "Alpha India Portfolio, EP – Multibagger or WealthX",
-          ],
-          ["Invest and track", "Regular updates and reviews"],
-        ].map(([title, description], index) => (
-          <div
-            className={`d-flex align-items-start gap-2 py-2 ${index < 2 ? "border-bottom" : ""}`}
-            key={title}
-          >
-            <span
-              className="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold flex-shrink-0"
-              style={{
-                width: 26,
-                height: 26,
-                backgroundColor: "#0b2a5b",
-                fontSize: 12,
-              }}
-            >
-              {index + 1}
-            </span>
-            <div className="small fw-semibold">
-              {title}
-              <span className="d-block text-body-secondary fw-normal">
-                {description}
-              </span>
-            </div>
-          </div>
-        ))}
-      </section>
     </div>
   );
 }
