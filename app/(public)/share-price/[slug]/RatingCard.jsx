@@ -186,7 +186,7 @@ export function RatingHero({
         {/* =========================
         LEFT SIDE
     ========================= */}
-        <div className="col-12 col-xl-4 order-1">
+        <div className="col-12 col-xl-4 order-1 d-flex flex-column">
           {/* Company Information */}
           <div className="p-3 pb-2">
             <div className="d-flex align-items-center gap-2 mb-3">
@@ -280,7 +280,7 @@ export function RatingHero({
           {/* =========================
           METRICS
       ========================= */}
-          <div className="border-top border-secondary border-opacity-50">
+          <div className="border-top border-secondary border-opacity-50 flex-grow-1 d-flex flex-column">
             {/* Top 3 metrics */}
             <div className="row g-0">
               {topHeroMetrics.map(([label, value], index) => (
@@ -308,7 +308,7 @@ export function RatingHero({
             </div>
 
             {/* Bottom 2 metrics */}
-            <div className="row g-0 border-top border-secondary border-opacity-50">
+            <div className="row g-0 border-top border-secondary border-opacity-50 flex-grow-1">
               {bottomHeroMetrics.map(([label, value], index) => (
                 <div className="col-6" key={label}>
                   <div
