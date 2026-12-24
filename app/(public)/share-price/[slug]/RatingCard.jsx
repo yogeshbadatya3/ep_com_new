@@ -2,6 +2,7 @@
 
 import { ChevronsUpDown, ExternalLink } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { WatchlistButton } from "../../../../components/watchlist-button";
 import { hasUsableQuote } from "../../../../lib/stock-exchange";
 import { useStockExchange } from "./stock-exchange-context";
@@ -109,6 +110,7 @@ export function RatingHero({
   price,
   priceDiff,
   sector,
+  sectorRank,
   slug,
   symbol,
   volume,
@@ -339,36 +341,68 @@ export function RatingHero({
         <div className="col-12 col-xl-3 order-2">
           <div className="d-xl-none border-top border-secondary border-opacity-50" />
 
-          <div className="border-start border-end border-secondary border-opacity-50 h-100 flex-column d-flex justify-content-center py-2 py-md-0">
-            <h2 className="fs-6 fw-bold lh-sm mb-3 text-body-emphasis text-center">
+          <div
+            className="border-start border-end border-secondary border-opacity-50 h-100 flex-column d-flex justify-content-center py-3"
+            style={{ minHeight: 330 }}
+          >
+            <h2 className="fs-6 fw-bold lh-sm mb-1 text-body-emphasis text-center">
               {symbol || "Stock"} Overall Rating
             </h2>
 
-            <div
-              className="d-flex align-items-center justify-content-center rounded-circle mx-auto"
-              style={{
-                background: `conic-gradient(#1478ff ${overall.percent}%, #eef3fb 0)`,
-                height: 160,
-                width: 160,
-              }}
-              aria-label={`Overall rating ${overall.value} out of 10`}
-            >
-              <div
-                className="rounded-circle d-flex flex-column align-items-center justify-content-center"
-                style={{
-                  background: "#132655",
-                  height: 124,
-                  width: 124,
-                }}
-              >
-                <strong className="fs-2 lh-1 text-body-emphasis">
-                  {overall.value}
-                </strong>
-
-                <span className="small text-body-secondary">out of 10</span>
-
-                <small className={overall.className}>{overall.label}</small>
+            {sectorRank ? (
+              <div className="text-center small lh-sm mb-2">
+                <span className="d-block text-body-secondary">Current Sector Rank</span>
+                <strong className="fs-6">#{sectorRank.current} of {sectorRank.total}</strong>
               </div>
+            ) : null}
+
+            <div className="position-relative d-flex align-items-center justify-content-center w-100 mx-auto" style={{ maxWidth: 300 }}>
+              {sectorRank?.previous ? (
+                <Link
+                  href={sectorRank.previous.href}
+                  className="btn btn-sm btn-outline-light position-absolute start-0 d-inline-flex align-items-center gap-1"
+                  aria-label={`Previous sector stock, rank ${sectorRank.previous.rank}`}
+                >
+                  <span aria-hidden="true">‹</span> #{sectorRank.previous.rank}
+                </Link>
+              ) : null}
+
+              <div
+                className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                style={{
+                  background: `conic-gradient(#1478ff ${overall.percent}%, #eef3fb 0)`,
+                  height: 160,
+                  width: 160,
+                }}
+                aria-label={`Overall rating ${overall.value} out of 10`}
+              >
+                <div
+                  className="rounded-circle d-flex flex-column align-items-center justify-content-center"
+                  style={{
+                    background: "#132655",
+                    height: 124,
+                    width: 124,
+                  }}
+                >
+                  <strong className="fs-2 lh-1 text-body-emphasis">
+                    {overall.value}
+                  </strong>
+
+                  <span className="small text-body-secondary">out of 10</span>
+
+                  <small className={overall.className}>{overall.label}</small>
+                </div>
+              </div>
+
+              {sectorRank?.next ? (
+                <Link
+                  href={sectorRank.next.href}
+                  className="btn btn-sm btn-outline-light position-absolute end-0 d-inline-flex align-items-center gap-1"
+                  aria-label={`Next sector stock, rank ${sectorRank.next.rank}`}
+                >
+                  #{sectorRank.next.rank} <span aria-hidden="true">›</span>
+                </Link>
+              ) : null}
             </div>
 
             <RatingLegend />
@@ -485,7 +519,7 @@ export function ProtectedRatingTiles({ fundamental, technical, locked = false })
           <RatingTile
             title={
               <>
-                Fundamental
+                Fundamental{" "}
                 <br className="d-xl-none" />
                 Rating
               </>
@@ -500,7 +534,7 @@ export function ProtectedRatingTiles({ fundamental, technical, locked = false })
           <RatingTile
             title={
               <>
-                Technical
+                Technical{" "}
                 <br className="d-xl-none" />
                 Rating
               </>

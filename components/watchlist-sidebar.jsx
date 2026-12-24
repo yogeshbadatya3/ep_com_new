@@ -1351,7 +1351,7 @@ export function WatchlistLayout({
         showSidebar: () => updateClosed(false),
       }}
     >
-      <div className="row g-3 align-items-start">
+      <div className="row gx-2 gy-3 align-items-start">
         {closed ? null : (
           <StickySidebar
             className="d-none d-md-block col-12 col-xl-3 order-2 order-xl-1"
