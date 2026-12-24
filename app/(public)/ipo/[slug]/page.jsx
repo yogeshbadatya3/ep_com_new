@@ -19,6 +19,9 @@ import {
 } from "../../../../lib/services/ipo";
 import InfoPopover from "../../../../components/InfoPopover";
 import { getRobots } from "../../../../lib/seo-env";
+import { Suspense } from "react";
+import { MarketPredictionCard } from "../../../../components/common/market-prediction-card";
+import { getMarketPredictions } from "../../../../lib/services/predictions";
 
 export const dynamicParams = true;
 export const dynamic = "force-dynamic";
@@ -86,6 +89,9 @@ export default async function IpoDetailPage({ params }) {
   const breadcrumbs = getBreadcrumbs(`/ipo/${slug}`);
   const pageUrl = `${siteUrl}/ipo/${slug}`;
   const website = normalizeWebsite(ipo.internet);
+  const marketPredictionsPromise = getMarketPredictions(undefined, {
+    symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
+  }).catch(() => []);
 
   const structuredData = [
     {
@@ -307,11 +313,27 @@ export default async function IpoDetailPage({ params }) {
             </div>
           </div>
         <StickySidebar as="aside" className="col-12 col-xl-3">
+          <div className="mb-3">
+            <Suspense fallback={<MarketPredictionCardFallback />}>
+              <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
+            </Suspense>
+          </div>
             <CommonSidebar ariaLabel="IPO related market links" excludeGroups={["Index Composition", "News", "Download Historical Data", "Screener"]} titleOverrides={{ "Market Today": "Investor Tools" }} showPortfolioPromo />
         </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>
+  );
+}
+
+function MarketPredictionCardFallback() {
+  return (
+    <section className="overflow-hidden rounded-3 border bg-body" aria-label="Market prediction">
+      <header className="px-3 py-3 text-white" style={{ backgroundColor: "#102344" }}>
+        <h2 className="h6 fw-bold mb-0">Market prediction</h2>
+      </header>
+      <p className="small text-secondary p-3 mb-0">Loading predictions…</p>
+    </section>
   );
 }
 

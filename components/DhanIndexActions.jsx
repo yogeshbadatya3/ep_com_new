@@ -6,7 +6,7 @@ export default function DhanIndexActions() {
     "https://dhan.co/indices/bse-sensex-share-price/?utm_source=equitypandit&utm_medium=referral";
 
   return (
-    <div className="rounded-3 px-3 py-2 d-flex flex-wrap align-items-center gap-2 border">
+    <div className="rounded-3 px-3 py-2 d-flex flex-wrap align-items-center gap-2 bg-body">
       {/* "Explore On" and the Dhan logo, on the same line as the buttons */}
       <div className="d-flex align-items-center gap-1 flex-shrink-0">
         <small className="fw-normal text-body-emphasis text-nowrap">

@@ -1208,7 +1208,7 @@ export function WatchlistPopupButton() {
           // it while stuck), below the site header (1200)
           zIndex: 1100,
           ...(stuck !== null
-            ? { top: stuck, left: 0 }
+            ? { top: 132, left: 0 }
             : { bottom: -WATCHLIST_BUTTON_DROP, left: -bleed }),
         }}
       >
