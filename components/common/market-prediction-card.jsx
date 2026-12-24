@@ -90,34 +90,32 @@ function IndexPrediction({ label, prediction }) {
 
   return (
     <div className="rounded-3 bg-primary bg-opacity-10 px-3 py-2 mb-2">
-      <div className="small text-center text-primary-emphasis">
-        {label} tentative range
+      <div className="d-flex align-items-center justify-content-between gap-2 small text-primary-emphasis">
+        <span>{label} tentative range</span>
+        <strong className="fs-6 text-body-emphasis">
+          {formatNumber(prediction.price)}
+        </strong>
       </div>
-      <div className="d-flex align-items-center gap-3 mt-2 small fw-semibold text-body-emphasis">
-        <span className="text-nowrap">{formatNumber(low)}</span>
-        <div
-          className="position-relative flex-grow-1"
-          style={{ height: 16 }}
-          role="img"
-          aria-label={`${label} current price ${formatNumber(prediction.price)}, range ${formatNumber(low)} to ${formatNumber(high)}`}
-        >
-          <span
-            className="position-absolute start-0 w-100 rounded-pill bg-primary"
-            style={{ top: "50%", height: 2, transform: "translateY(-50%)" }}
-          />
-          <span
-            className="position-absolute top-50 bg-dark shadow-sm"
-            style={{
-              left: `${marker}%`,
-              width: 12,
-              height: 12,
-              transform: "translate(-50%, -25%)",
-              clipPath: "polygon(50% 0, 0 100%, 100% 100%)",
-            }}
-            aria-hidden="true"
-          />
-        </div>
-        <span className="text-nowrap">{formatNumber(high)}</span>
+      <div className="position-relative my-2" style={{ height: 16 }}>
+        <span
+          className="position-absolute start-0 w-100 rounded-pill bg-secondary-subtle"
+          style={{ top: "50%", height: 4, transform: "translateY(-50%)" }}
+        />
+        <span
+          className="position-absolute top-50 rounded-circle border border-2 border-white bg-dark shadow-sm"
+          style={{
+            left: `${marker}%`,
+            width: 12,
+            height: 12,
+            transform: "translate(-50%, -50%)",
+            outline: "1px solid #102344",
+          }}
+          aria-hidden="true"
+        />
+      </div>
+      <div className="d-flex justify-content-between small fw-semibold text-body-emphasis">
+        <span>{formatNumber(low)}</span>
+        <span>{formatNumber(high)}</span>
       </div>
     </div>
   );
