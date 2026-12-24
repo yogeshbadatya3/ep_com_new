@@ -44,8 +44,10 @@ import { LockedValue } from "../../../../components/auth/LoginRequiredSection";
 
 export const revalidate = 0;
 
-// The watchlist sticks below the site header and the stock section nav.
-const WATCHLIST_OFFSET_SELECTORS = [".site-header", ".stock-section-nav-wrap"];
+// The watchlist occupies its own column beside the stock section nav, so it
+// only needs to stick below the site header.
+const WATCHLIST_OFFSET_SELECTORS = [".site-header"];
+const MAX_SECTOR_STOCKS = 10;
 
 // Per-request dedupe only (not a data cache): generateMetadata and the page
 // both need the company, so the CompanySearch call runs once per request.
@@ -243,7 +245,7 @@ export default async function SharePriceDetailPage({ params }) {
   const sector =
     asDisplayText(getValue(quote, ["sect_name", "Sector", "sector"])) ||
     asDisplayText(getValue(company, ["sect_name", "Sector", "sector"]));
-  const relatedStocks = getRelatedStocks({
+  const relatedStocksData = await getRelatedStocks({
     sector,
     coCode,
     symbol,
@@ -324,31 +326,26 @@ export default async function SharePriceDetailPage({ params }) {
         }}
       />
 
-      <StockSectionNav symbol={symbol} />
-
       <BootstrapPageShellFluid>
+        <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 gap-md-3 mb-3">
+          <div className="overflow-hidden ps-2" style={{ minWidth: 0 }}>
+            <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
+          </div>
+          {isin ? (
+            <div className="d-flex justify-content-end flex-shrink-0 col-12 col-md-auto" style={{ minHeight: 41 }}>
+              <Suspense fallback={null}>
+                <DhanActions isin={isin} />
+              </Suspense>
+            </div>
+          ) : null}
+        </div>
+
         <WatchlistLayout
           activeCoCode={String(coCode)}
           offsetSelectors={WATCHLIST_OFFSET_SELECTORS}
         >
-          <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 gap-md-3 mb-3">
-            <div
-              className="d-flex align-items-start justify-content-between gap-2"
-              style={{ minWidth: 0 }}
-            >
-              <div className="overflow-hidden" style={{ minWidth: 0 }}>
-                <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
-              </div>
-              {/* Phones: watchlist button in the breadcrumb row */}
-              <WatchlistPhoneButton />
-            </div>
-            {isin ? (
-              <div className="flex-shrink-0 col-12 col-md-auto" style={{ minHeight: 41 }}>
-                <Suspense fallback={null}>
-                  <DhanActions isin={isin} />
-                </Suspense>
-              </div>
-            ) : null}
+          <div className="d-flex justify-content-end d-md-none mb-2">
+            <WatchlistPhoneButton />
           </div>
 
           {/* Tablet and up: tab on the left edge of the screen, just above
@@ -396,12 +393,15 @@ export default async function SharePriceDetailPage({ params }) {
               price={price}
               priceDiff={priceDiff}
               sector={ratings.sectorName || sector}
+              sectorRank={relatedStocksData.sectorRank}
               slug={slug}
               symbol={ratings.symbol || symbol}
               volume={getNumber(quote, ["Volume", "volume"])}
               weekHigh={getNumber(quote, ["HI_52_WK"])}
               weekLow={getNumber(quote, ["LO_52_WK"])}
             />
+
+            <StockSectionNav symbol={symbol} />
 
             <section id="chart" className="mt-3 mt-lg-4">
               <div className="row gy-3 gx-3">
@@ -448,9 +448,7 @@ export default async function SharePriceDetailPage({ params }) {
             symbol={symbol}
           />
 
-          <Suspense fallback={null}>
-            <DeferredRelatedStocks stocksPromise={relatedStocks} sector={sector} />
-          </Suspense>
+          <RelatedStocksSection stocks={relatedStocksData.stocks} sector={sector} />
 
           <Suspense fallback={<div id="faqs" aria-busy="true" />}>
             <StockFaq faqPromise={faqPromise} />
@@ -489,7 +487,7 @@ async function StockFaq({ faqPromise }) {
 }
 
 async function getRelatedStocks({ sector, coCode, symbol }) {
-  if (!sector) return [];
+  if (!sector) return { stocks: [], sectorRank: null };
   const sectors = await settle(
     getMarketScanSectors({ perPage: 1000, currentPage: 1 }),
     [],
@@ -499,21 +497,42 @@ async function getRelatedStocks({ sector, coCode, symbol }) {
     normalize(item?.sectorName ?? item?.SectorName ?? item?.name ?? item?.Name) === normalize(sector),
   );
   const sectorCode = matchingSector?.sectorCode ?? matchingSector?.SectorCode ?? matchingSector?.code ?? matchingSector?.Code ?? matchingSector?.id;
-  if (sectorCode == null || sectorCode === "") return [];
+  if (sectorCode == null || sectorCode === "") {
+    return { stocks: [], sectorRank: null };
+  }
 
-  const { data: peers } = await settle(
-    getMarketStocks({ sectorCode, perPage: 12, currentPage: 1 }),
-    { data: [] },
+  const { data: peers, meta } = await settle(
+    getMarketStocks({ sectorCode, perPage: 1000, currentPage: 1 }),
+    { data: [], meta: {} },
   );
   const currentCode = String(coCode);
   const currentSymbol = String(symbol || "").trim().toLowerCase();
-  const candidates = (peers || [])
+  const visiblePeers = (peers || []).slice(0, MAX_SECTOR_STOCKS);
+  const currentIndex = visiblePeers.findIndex((item) =>
+    String(item?.coCode ?? item?.Co_Code ?? item?.co_code ?? "") === currentCode ||
+    String(item?.symbol ?? item?.Symbol ?? "").trim().toLowerCase() === currentSymbol,
+  );
+  const toRankLink = (item, index) => {
+    const stockSymbol = asDisplayText(getValue(item, ["symbol", "Symbol"]));
+    return stockSymbol
+      ? { rank: index + 1, href: `/share-price/${stockSymbol.toLowerCase()}` }
+      : null;
+  };
+  const sectorRank = currentIndex >= 0
+    ? {
+        current: currentIndex + 1,
+        total: Math.min(Number(meta?.totalRecords) || peers.length, MAX_SECTOR_STOCKS),
+        previous: currentIndex > 0 ? toRankLink(visiblePeers[currentIndex - 1], currentIndex - 1) : null,
+        next: currentIndex < visiblePeers.length - 1 ? toRankLink(visiblePeers[currentIndex + 1], currentIndex + 1) : null,
+      }
+    : null;
+  const candidates = visiblePeers
     .filter((item) => String(item?.coCode ?? item?.Co_Code ?? item?.co_code ?? "") !== currentCode)
     .filter((item) => String(item?.symbol ?? item?.Symbol ?? "").trim().toLowerCase() !== currentSymbol)
     .filter((item) => item?.symbol ?? item?.Symbol)
-    .slice(0, 6);
+    .slice(0, MAX_SECTOR_STOCKS);
 
-  return Promise.all(candidates.map(async (item) => {
+  const stocks = await Promise.all(candidates.map(async (item) => {
     const peerCode = item?.coCode ?? item?.Co_Code ?? item?.co_code;
     const payload = peerCode ? await settle(getStockRatings(peerCode), null) : null;
     const rating = getRatingsSource(payload);
@@ -534,10 +553,7 @@ async function getRelatedStocks({ sector, coCode, symbol }) {
       price: getNumber(item, ["price", "Price", "currentPrice", "current_price", "ltp", "LTP", "close"]),
     };
   }));
-}
-
-async function DeferredRelatedStocks({ stocksPromise, sector }) {
-  return <RelatedStocksSection stocks={await stocksPromise} sector={sector} />;
+  return { stocks, sectorRank };
 }
 
 function RelatedStocksSection({ stocks, sector }) {

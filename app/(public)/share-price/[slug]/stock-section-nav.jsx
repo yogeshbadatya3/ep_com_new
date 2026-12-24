@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { UserRound } from "lucide-react";
 import { SECTION_REQUEST_EVENT } from "./stock-section-loader.mjs";
 
 const NAV_ITEMS = [
@@ -432,7 +431,7 @@ export default function StockSectionNav({
     <>
       <div
         ref={navRef}
-        className="border-bottom shadow-sm stock-section-nav-wrap position-sticky"
+        className="border-bottom shadow-sm stock-section-nav-wrap position-sticky mt-2"
         style={{
           top: stickyOffset,
           zIndex: 1190,
@@ -449,7 +448,7 @@ export default function StockSectionNav({
             }}
           >
             <nav
-              className="nav stock-section-tabs d-inline-flex align-items-stretch flex-nowrap gap-3 mb-0 px-2 px-md-0"
+              className="nav stock-section-tabs d-inline-flex align-items-stretch flex-nowrap gap-1 mb-0 px-2"
               role="tablist"
               aria-label="Stock page sections"
               style={{ width: "max-content" }}
@@ -463,10 +462,10 @@ export default function StockSectionNav({
                   <a
                     aria-current={isActive ? "page" : undefined}
                     data-section={href}
-                    className={`nav-link position-relative d-inline-flex align-items-center justify-content-center align-self-stretch flex-shrink-0 text-center text-nowrap rounded-0 px-2 px-md-1 py-2 bg-transparent fw-semibold ${
+                    className={`nav-link stock-section-tab position-relative d-inline-flex align-items-center justify-content-center align-self-stretch flex-shrink-0 text-center text-nowrap px-2 py-1 fw-semibold ${
                       isActive
-                        ? "active text-primary border-0 border-bottom border-primary border-2"
-                        : "text-body border-0"
+                        ? "active text-primary"
+                        : "text-body"
                     }`}
                     href={navHref}
                     key={href}
@@ -494,7 +493,7 @@ export default function StockSectionNav({
           </div>
 
           <nav
-            className="stock-section-tabs nav nav-tabs d-none d-md-flex flex-nowrap justify-content-md-between border-0 fw-semibold flex-grow-1 w-100 px-md-0 overflow-x-auto overflow-y-hidden"
+            className="stock-section-tabs nav d-none d-md-flex flex-nowrap justify-content-md-start gap-1 fw-semibold flex-grow-1 w-100 px-md-2 overflow-x-auto overflow-y-hidden"
             role="tablist"
             aria-label="Stock page sections"
             style={{
@@ -513,10 +512,10 @@ export default function StockSectionNav({
                 <a
                   aria-current={isActive ? "page" : undefined}
                   data-section={href}
-                  className={`nav-link position-relative text-nowrap text-center rounded-0 flex-shrink-0 flex-md-shrink-1 flex-md-fill px-2 px-md-1 py-2 bg-transparent ${
+                  className={`nav-link stock-section-tab position-relative text-nowrap text-center flex-shrink-0 px-2 py-1 ${
                     isActive
-                      ? "fw-bold text-primary border-0 border-bottom border-3 border-primary"
-                      : "text-secondary border-0"
+                      ? "active fw-bold text-primary"
+                      : "text-secondary"
                   }`}
                   href={navHref}
                   key={href}
@@ -542,13 +541,6 @@ export default function StockSectionNav({
             })}
           </nav>
 
-          <a
-            href={`/ask-the-analyst`}
-            className="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center gap-1 text-nowrap flex-shrink-0 ps-2 d-none d-md-block ms-auto"
-          >
-            <UserRound size={15} aria-hidden="true" />
-            <span>Ask The Analyst</span>
-          </a>
         </div>
       </div>
     </>
