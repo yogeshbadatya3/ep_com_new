@@ -695,19 +695,19 @@ async function StockRatios({ ratiosPromise }) {
 function KeyRatiosCard({ ratios, loading = false }) {
   return (
     <article className="border rounded-3 bg-body h-100 overflow-hidden d-flex flex-column">
-      <div className="d-flex align-items-start justify-content-between gap-3 px-3 pt-3 pb-2 flex-shrink-0">
+      <div className="d-flex align-items-start justify-content-between gap-3 px-3 pt-3 pb-2 border-bottom flex-shrink-0">
         <div>
           <h2 className="fs-6 fw-bold mb-1 text-body-emphasis">Key Ratios</h2>
           <p className="small text-secondary mb-0">Latest available values</p>
         </div>
       </div>
-      <div className="border-top flex-grow-1" aria-busy={loading}>
-        <div className="row g-0 h-100 align-content-stretch">
+      <div className="flex-grow-1" aria-busy={loading}>
+        <div className="row g-2 h-100 align-content-stretch p-3">
           {ratios.map((row, index) => (
             <div className="col-6" key={row.label}>
               <div
-                className={`h-100 d-flex flex-column justify-content-center gap-1 px-3 py-2 border-bottom bg-body${
-                  index % 2 === 0 ? " border-end" : ""
+                className={`h-100 d-flex flex-column justify-content-center gap-1 rounded-2 px-3 py-2 ${
+                  index % 2 === 0 ? "bg-body-tertiary" : "bg-body-secondary bg-opacity-25"
                 }`}
               >
                 <small
@@ -924,7 +924,7 @@ function StockAnalysisSection({
         ]}
         data={technicalRows}
         compactMobile={false}
-        tableClassName="small screener-stock-table"
+        tableClassName="small screener-stock-table table-striped table-borderless"
         containerClassName="border-0 rounded-0"
       />
     </article>
