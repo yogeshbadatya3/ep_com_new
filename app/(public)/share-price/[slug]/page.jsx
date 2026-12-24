@@ -249,6 +249,9 @@ export default async function SharePriceDetailPage({ params }) {
     sector,
     coCode,
     symbol,
+    companyName,
+    ratings: coreData.ratings,
+    price: getNumber(quote, ["Price", "price"]),
   });
   const isin = asDisplayText(
     getValue(company, ["ISIN", "Isin", "isin", "ISIN_Code"]),
@@ -486,7 +489,7 @@ async function StockFaq({ faqPromise }) {
   );
 }
 
-async function getRelatedStocks({ sector, coCode, symbol }) {
+async function getRelatedStocks({ sector, coCode, symbol, companyName, ratings: currentRatingsPayload, price }) {
   if (!sector) return { stocks: [], sectorRank: null };
   const sectors = await settle(
     getMarketScanSectors({ perPage: 1000, currentPage: 1 }),
@@ -501,36 +504,18 @@ async function getRelatedStocks({ sector, coCode, symbol }) {
     return { stocks: [], sectorRank: null };
   }
 
-  const { data: peers, meta } = await settle(
+  const { data: peers } = await settle(
     getMarketStocks({ sectorCode, perPage: 1000, currentPage: 1 }),
     { data: [], meta: {} },
   );
   const currentCode = String(coCode);
   const currentSymbol = String(symbol || "").trim().toLowerCase();
   const visiblePeers = (peers || []).slice(0, MAX_SECTOR_STOCKS);
-  const currentIndex = visiblePeers.findIndex((item) =>
-    String(item?.coCode ?? item?.Co_Code ?? item?.co_code ?? "") === currentCode ||
-    String(item?.symbol ?? item?.Symbol ?? "").trim().toLowerCase() === currentSymbol,
-  );
-  const toRankLink = (item, index) => {
-    const stockSymbol = asDisplayText(getValue(item, ["symbol", "Symbol"]));
-    return stockSymbol
-      ? { rank: index + 1, href: `/share-price/${stockSymbol.toLowerCase()}` }
-      : null;
-  };
-  const sectorRank = currentIndex >= 0
-    ? {
-        current: currentIndex + 1,
-        total: Math.min(Number(meta?.totalRecords) || peers.length, MAX_SECTOR_STOCKS),
-        previous: currentIndex > 0 ? toRankLink(visiblePeers[currentIndex - 1], currentIndex - 1) : null,
-        next: currentIndex < visiblePeers.length - 1 ? toRankLink(visiblePeers[currentIndex + 1], currentIndex + 1) : null,
-      }
-    : null;
   const candidates = visiblePeers
     .filter((item) => String(item?.coCode ?? item?.Co_Code ?? item?.co_code ?? "") !== currentCode)
     .filter((item) => String(item?.symbol ?? item?.Symbol ?? "").trim().toLowerCase() !== currentSymbol)
     .filter((item) => item?.symbol ?? item?.Symbol)
-    .slice(0, MAX_SECTOR_STOCKS);
+    .slice(0, MAX_SECTOR_STOCKS - 1);
 
   const stocks = await Promise.all(candidates.map(async (item) => {
     const peerCode = item?.coCode ?? item?.Co_Code ?? item?.co_code;
@@ -553,6 +538,46 @@ async function getRelatedStocks({ sector, coCode, symbol }) {
       price: getNumber(item, ["price", "Price", "currentPrice", "current_price", "ltp", "LTP", "close"]),
     };
   }));
+
+  const currentRatings = normalizeRatings(currentRatingsPayload);
+  const currentStock = {
+    symbol: asDisplayText(symbol),
+    name: asDisplayText(companyName) || asDisplayText(symbol),
+    href: `/share-price/${String(symbol || "").toLowerCase()}`,
+    technicalRating: currentRatings.technicalRating,
+    fundamentalRating: currentRatings.fundamentalRating,
+    finalRating: currentRatings.finalRating,
+    marketCap: null,
+    marketCapType: null,
+    price,
+  };
+  if (!stocks.some((stock) => stock.symbol.trim().toLowerCase() === currentSymbol)) {
+    stocks.push(currentStock);
+  } else {
+    const peerCurrentIndex = stocks.findIndex((stock) => stock.symbol.trim().toLowerCase() === currentSymbol);
+    stocks[peerCurrentIndex] = { ...stocks[peerCurrentIndex], ...currentStock };
+  }
+  stocks.sort((a, b) => {
+    const ratingA = Number(a.finalRating);
+    const ratingB = Number(b.finalRating);
+    const validA = Number.isFinite(ratingA);
+    const validB = Number.isFinite(ratingB);
+    if (validA !== validB) return validA ? -1 : 1;
+    if (validA && ratingA !== ratingB) return ratingB - ratingA;
+    return a.symbol.localeCompare(b.symbol);
+  });
+  const sortedCurrentIndex = stocks.findIndex((stock) => stock.symbol.trim().toLowerCase() === currentSymbol);
+  const toRankLink = (stock, index) => stock?.symbol
+    ? { rank: index + 1, href: stock.href }
+    : null;
+  const sectorRank = sortedCurrentIndex >= 0
+    ? {
+        current: sortedCurrentIndex + 1,
+        total: stocks.length,
+        previous: sortedCurrentIndex > 0 ? toRankLink(stocks[sortedCurrentIndex - 1], sortedCurrentIndex - 1) : null,
+        next: sortedCurrentIndex < stocks.length - 1 ? toRankLink(stocks[sortedCurrentIndex + 1], sortedCurrentIndex + 1) : null,
+      }
+    : null;
   return { stocks, sectorRank };
 }
 
@@ -695,19 +720,19 @@ async function StockRatios({ ratiosPromise }) {
 function KeyRatiosCard({ ratios, loading = false }) {
   return (
     <article className="border rounded-3 bg-body h-100 overflow-hidden d-flex flex-column">
-      <div className="d-flex align-items-start justify-content-between gap-3 px-3 pt-3 pb-2 flex-shrink-0">
+      <div className="d-flex align-items-start justify-content-between gap-3 px-3 pt-3 pb-2 border-bottom flex-shrink-0">
         <div>
           <h2 className="fs-6 fw-bold mb-1 text-body-emphasis">Key Ratios</h2>
           <p className="small text-secondary mb-0">Latest available values</p>
         </div>
       </div>
-      <div className="border-top flex-grow-1" aria-busy={loading}>
-        <div className="row g-0 h-100 align-content-stretch">
+      <div className="flex-grow-1" aria-busy={loading}>
+        <div className="row g-2 h-100 align-content-stretch p-3">
           {ratios.map((row, index) => (
             <div className="col-6" key={row.label}>
               <div
-                className={`h-100 d-flex flex-column justify-content-center gap-1 px-3 py-2 border-bottom bg-body${
-                  index % 2 === 0 ? " border-end" : ""
+                className={`h-100 d-flex flex-column justify-content-center gap-1 rounded-2 px-3 py-2 ${
+                  index % 2 === 0 ? "bg-body-tertiary" : "bg-body-secondary bg-opacity-25"
                 }`}
               >
                 <small
@@ -927,7 +952,7 @@ function StockAnalysisSection({
         ]}
         data={technicalRows}
         compactMobile={false}
-        tableClassName="small screener-stock-table"
+        tableClassName="small screener-stock-table table-striped table-borderless"
         containerClassName="border-0 rounded-0"
       />
     </article>

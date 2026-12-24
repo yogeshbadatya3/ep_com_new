@@ -348,7 +348,7 @@ function CompanyDetailRows({ rows }) {
       data={rows}
       compactMobile={false}
       containerClassName="border-0 rounded-0"
-      tableClassName="small"
+      tableClassName="small table-striped table-borderless"
     />
   );
 }
@@ -380,7 +380,7 @@ function ManagementDetailsTable({ rows }) {
       compactMobile={false}
       containerClassName="border-0 rounded-0"
       responsiveClassName="overflow-auto"
-      tableClassName="small"
+      tableClassName="small table-striped table-borderless"
     />
   );
 }
