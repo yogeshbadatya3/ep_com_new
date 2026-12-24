@@ -6,6 +6,8 @@ import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { CommonSidebar } from "../../../components/common/common-sidebar";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
+import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
+import { Suspense } from "react";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import DhanIpoActions from "./DhanIpoActions";
@@ -300,6 +302,7 @@ export function Ipo({
   upcomingIpos = [],
   closedIpos = [],
   performanceRows = [],
+  marketPredictionsPromise,
   faqs = [],
   description,
 }) {
@@ -509,8 +512,32 @@ export function Ipo({
             titleOverrides={{ "Market Today": "Investor Tools" }}
             showPortfolioPromo
           />
+          <div className="mt-3">
+            <Suspense fallback={<MarketPredictionCardFallback />}>
+              <MarketPredictionCard
+                predictionPromise={marketPredictionsPromise}
+              />
+            </Suspense>
+          </div>
         </StickySidebar>
       </div>
     </BootstrapPageShell>
+  );
+}
+
+function MarketPredictionCardFallback() {
+  return (
+    <section
+      className="overflow-hidden rounded-3 border bg-body"
+      aria-label="Market prediction"
+    >
+      <header
+        className="px-3 py-3 text-white"
+        style={{ backgroundColor: "#102344" }}
+      >
+        <h2 className="h6 fw-bold mb-0">Market prediction</h2>
+      </header>
+      <p className="small text-secondary p-3 mb-0">Loading predictions…</p>
+    </section>
   );
 }

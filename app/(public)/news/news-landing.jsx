@@ -217,45 +217,69 @@ function FeaturedStory({ story }) {
   if (!story) return null;
   const [category, title, date, image, slug, rawDate, excerpt] = story;
 
+  const storyHref = `/news/${category}/${slug}`;
+
   return (
-    <Link
-      href={`/news/${category}/${slug}`}
-      className="d-block text-reset text-decoration-none mb-4 border overflow-hidden bg-white"
-    >
-      <div className="row g-0">
-        <div className="col-md-5">
-          <div className="ratio ratio-16x9">
+    <div className="mb-0 mb-md-4">
+      <Link
+        href={storyHref}
+        className="d-md-none row g-2 align-items-center py-2 text-reset text-decoration-none overflow-hidden bg-white"
+      >
+        <div className="col-4">
+          <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-tertiary">
             <NewsPhoto
               src={image}
-              alt={title}
+              alt=""
               {...newsHeroImageProps}
               loading="eager"
               fetchPriority="high"
-              className="w-100 h-100 object-fit-cover border rounded-3"
+              className="w-100 h-100 object-fit-cover"
             />
           </div>
         </div>
-        <div className="col-md-7 p-3 p-md-4 d-flex flex-column justify-content-center">
-          <span className="text-uppercase small fw-bold text-danger mb-2">
-            {titleFromSlug(category)}
-          </span>
-          <h2 className="fs-4 fw-bold mb-2 lh-sm title-link">{title}</h2>
-          <p className="text-body-secondary mb-2 d-none d-md-block">
-            {excerpt
-              ? truncateExcerpt(excerpt, 400)
-              : "Get the latest development, context and market-relevant details from this story…"}
-          </p>
-          <p className="d-flex align-items-center gap-1 text-muted mb-0">
-            <small>
-              <i className="fa-regular fa-clock" aria-hidden="true" />{" "}
-              <span suppressHydrationWarning>
-                {relativeTime(rawDate) || date}
-              </span>
-            </small>
-          </p>
+        <div className="col">
+          <h2 className="fs-6 fw-semibold mb-0 lh-sm title-link">{title}</h2>
         </div>
-      </div>
-    </Link>
+      </Link>
+      <Link
+        href={storyHref}
+        className="d-none d-md-block text-reset text-decoration-none border overflow-hidden bg-white"
+      >
+        <div className="row g-0">
+          <div className="col-md-5">
+            <div className="ratio ratio-16x9">
+              <NewsPhoto
+                src={image}
+                alt={title}
+                {...newsHeroImageProps}
+                loading="eager"
+                fetchPriority="high"
+                className="w-100 h-100 object-fit-cover border rounded-3"
+              />
+            </div>
+          </div>
+          <div className="col-md-7 p-3 p-md-4 d-flex flex-column justify-content-center">
+            <span className="text-uppercase small fw-bold text-danger mb-2">
+              {titleFromSlug(category)}
+            </span>
+            <h2 className="fs-4 fw-bold mb-2 lh-sm title-link">{title}</h2>
+            <p className="text-body-secondary mb-2">
+              {excerpt
+                ? truncateExcerpt(excerpt, 400)
+                : "Get the latest development, context and market-relevant details from this story…"}
+            </p>
+            <p className="d-flex align-items-center gap-1 text-muted mb-0">
+              <small>
+                <i className="fa-regular fa-clock" aria-hidden="true" />{" "}
+                <span suppressHydrationWarning>
+                  {relativeTime(rawDate) || date}
+                </span>
+              </small>
+            </p>
+          </div>
+        </div>
+      </Link>
+    </div>
   );
 }
 
@@ -265,32 +289,68 @@ function LatestNewsStrip({ stories, hasMore, isLoadingMore, onLoadMore }) {
 
   return (
     <div className="mb-4">
-      <div className="row row-cols-2 row-cols-md-4 g-4">
+      <div className="d-md-none">
         {stories.map((story, idx) => {
           const [category, title, , image, slug] = story;
           return (
-            <div className="col" key={`${slug}-${idx}`}>
-              <Link
-                href={`/news/${category}/${slug}`}
-                className="text-reset text-decoration-none d-block"
-              >
-                <NewsPhoto
-                  src={image}
-                  alt={title}
-                  width={480}
-                  height={270}
-                  sizes="(max-width: 767px) 50vw, 25vw"
-                  loading="lazy"
-                  className="w-100 mb-2 object-fit-cover border rounded-3"
-                  style={{ height: 120 }}
-                />
+            <Link
+              key={`${slug}-${idx}-mobile`}
+              href={`/news/${category}/${slug}`}
+              className={`row g-2 align-items-center py-2 text-reset text-decoration-none${
+                idx === stories.length - 1 ? "" : " border-bottom"
+              }`}
+            >
+              <div className="col-4">
+                <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-tertiary">
+                  <NewsPhoto
+                    src={image}
+                    alt=""
+                    width={320}
+                    height={180}
+                    sizes="33vw"
+                    loading="lazy"
+                    className="w-100 h-100 object-fit-cover"
+                  />
+                </div>
+              </div>
+              <div className="col">
                 <p className="small fw-semibold lh-sm mb-0 title-link">
                   {title}
                 </p>
-              </Link>
-            </div>
+              </div>
+            </Link>
           );
         })}
+      </div>
+
+      <div className="d-none d-md-block">
+        <div className="row row-cols-2 row-cols-md-4 g-4">
+          {stories.map((story, idx) => {
+            const [category, title, , image, slug] = story;
+            return (
+              <div className="col" key={`${slug}-${idx}`}>
+                <Link
+                  href={`/news/${category}/${slug}`}
+                  className="text-reset text-decoration-none d-block"
+                >
+                  <NewsPhoto
+                    src={image}
+                    alt={title}
+                    width={480}
+                    height={270}
+                    sizes="(max-width: 767px) 50vw, 25vw"
+                    loading="lazy"
+                    className="w-100 mb-2 object-fit-cover border rounded-3"
+                    style={{ height: 120 }}
+                  />
+                  <p className="small fw-semibold lh-sm mb-0 title-link">
+                    {title}
+                  </p>
+                </Link>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {hasMore ? (

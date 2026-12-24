@@ -901,7 +901,10 @@ function StockAnalysisSection({
   // Pivots come from the quote and stay in the server HTML; the price zones
   // and indicator tables load after the page (see stock-analysis-client.jsx).
   const pivot = technicals.length ? (
-    <article className="border rounded-3 bg-body h-100 overflow-hidden">
+    <article
+      key="pivot-table"
+      className="border rounded-3 bg-body h-100 overflow-hidden"
+    >
       <div className="px-3 pt-3 pb-2">
         <h3 className="fs-6 fw-bold mb-1 text-body-emphasis">
           {symbol || "Stock"} Intraday Support Resistance

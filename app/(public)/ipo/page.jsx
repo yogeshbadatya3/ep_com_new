@@ -10,6 +10,7 @@ import {
 } from "../../../lib/services/ipo";
 import { Ipo } from "./ipo";
 import { getRobots } from "../../../lib/seo-env.js";
+import { getMarketPredictions } from "../../../lib/services/predictions";
 
 // Same title and description as the live www.equitypandit.com/ipo/ page,
 // which shows the current year (in India, worked out per request). The title
@@ -108,6 +109,9 @@ export default async function IpoPage() {
     getClosedIpos(),
     getIpoPerformance(),
   ]);
+  const marketPredictionsPromise = getMarketPredictions(undefined, {
+    symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
+  }).catch(() => []);
   const allIpos = [...openIpos, ...upcomingIpos, ...closedIpos];
   const structuredData = {
     "@context": "https://schema.org",
@@ -177,6 +181,7 @@ export default async function IpoPage() {
         upcomingIpos={upcomingIpos}
         closedIpos={closedIpos}
         performanceRows={performanceRows}
+        marketPredictionsPromise={marketPredictionsPromise}
         faqs={ipoFaqs}
         description={description}
       />
