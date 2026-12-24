@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense, use, useState } from "react";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
@@ -8,10 +7,10 @@ import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { TopIndexPerformers } from "../../../components/common/top-index-performers";
 import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
+import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
 import LeadForm from "../../../components/LeadForm";
-import { indexCompanyLists } from "../../../lib/routes";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { giftNiftyFaqItems as faqItems } from "./gift-nifty-faqs";
 
@@ -22,97 +21,85 @@ const breadcrumbs = getBreadcrumbs("/giftnifty");
 export default function GiftNiftyPageClient({
   quotePromise,
   futurePromise,
-  indicesPromise,
   predictionPromise,
   marketPredictionsPromise,
+  marketPulse,
   description,
 }) {
   return (
     <main className="gift-nifty-page">
       <BootstrapPageShell>
-        <div className="row g-3 align-items-start seo-layout fii-dii-page">
+        <div className="row g-4 align-items-start seo-layout fii-dii-page">
           <div className="col-xl-9">
-            <GeojitBanner />
-            <div className="d-flex align-items-center justify-content-between flex-wrap gap-1 mb-2">
-              <Breadcrumbs breadcrumbs={breadcrumbs} className="gift-breadcrumbs" />
-              <div className="d-flex align-items-center gap-2">
-                <img
-                  src={`${dhanLogo}-60.webp`}
-                  srcSet={`${dhanLogo}-60.webp 1x, ${dhanLogo}-120.webp 2x, ${dhanLogo}.webp 3x`}
-                  style={{ aspectRatio: "320 / 95" }}
-                  width="60"
-                  height="16"
-                  alt="Dhan Logo"
-                  className="img-fluid"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <Link
-                  target="_blank"
-                  rel="sponsored noopener noreferrer"
-                  href="https://dhan.co/indices/gift-nifty-chart/?utm_source=equitypandit&utm_medium=referral"
-                  className="btn btn-light btn-sm border-warning px-2 py-1"
-                  aria-label="Open GIFT Nifty chart on Dhan"
-                >
-                  <i className="fa-solid fa-chart-column" aria-hidden="true" />
-                </Link>
-                <Link
-                  className="btn btn-sm btn-warning"
-                  target="_blank"
-                  rel="sponsored noopener noreferrer"
-                  href="https://dhan.co/indices/gift-nifty-share-price/?utm_source=equitypandit&utm_medium=referral"
-                >
-                  Analyse
-                </Link>
-              </div>
-            </div>
+            <Breadcrumbs breadcrumbs={breadcrumbs} />
 
             <div className="mb-3">
-              <div className="row g-3 gy-4 gy-md-3">
-                <div className="col-md-6">
-                  <section className="gift-quote border rounded-3">
-                    <div className="d-flex align-items-center gap-1 px-3 pt-2">
-                      <h1 className="fs-5 fw-bold mb-0 text-body-emphasis">
-                        GIFT NIFTY <span className="fw-normal">LIVE</span>
-                      </h1>
-                      <InfoPopover description={description} className="text-secondary lh-1" />
-                    </div>
-                    <Suspense fallback={<GiftQuote />}>
-                      <GiftQuote quotePromise={quotePromise} />
-                    </Suspense>
-                  </section>
-                </div>
-                <div className="col-md-6">
-                  <Suspense fallback={<NiftyFutures />}>
-                    <NiftyFutures futurePromise={futurePromise} />
+              <div className="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 gap-md-4 mb-3">
+                <div>
+                  <div className="d-flex align-items-center gap-2">
+                    <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
+                      GIFT NIFTY <span className="fw-normal">LIVE</span>
+                    </h1>
+                    <InfoPopover description={description} />
+                  </div>
+
+                  <Suspense fallback={<GiftPrice />}>
+                    <GiftPrice quotePromise={quotePromise} />
                   </Suspense>
                 </div>
+
+                <div className="bg-body border border-light-subtle rounded-3 p-2 px-3 d-flex justify-content-center align-items-center gap-2">
+                  <img
+                    src={`${dhanLogo}-60.webp`}
+                    srcSet={`${dhanLogo}-60.webp 1x, ${dhanLogo}-120.webp 2x, ${dhanLogo}.webp 3x`}
+                    style={{ aspectRatio: "320 / 95" }}
+                    width="60"
+                    height="16"
+                    alt="Dhan Logo"
+                    className="img-fluid"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <Link
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    href="https://dhan.co/indices/gift-nifty-chart/?utm_source=equitypandit&utm_medium=referral"
+                    className="btn btn-light btn-sm border-warning px-2 py-1"
+                    aria-label="Open GIFT Nifty chart on Dhan"
+                  >
+                    <i className="fa-solid fa-chart-column" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    className="btn btn-sm btn-warning"
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    href="https://dhan.co/indices/gift-nifty-share-price/?utm_source=equitypandit&utm_medium=referral"
+                  >
+                    Analyse
+                  </Link>
+                </div>
               </div>
-              <p className="gift-outlook fst-italic fw-bold mt-4 px-2 py-2 rounded-3 text-body-emphasis">
+
+              <Suspense fallback={<GiftPerformance />}>
+                <GiftPerformance quotePromise={quotePromise} />
+              </Suspense>
+              <p className="gift-outlook h2 fs-5 fw-semibold my-3 p-3 rounded-3 text-body-emphasis">
                 <Suspense
                   fallback={
                     <i role="status">
-                      Loading the Nifty opening estimate…
+                      Loading GIFT Nifty and Nifty futures prices to estimate
+                      where Nifty may open in the next trading session…
                     </i>
                   }
                 >
                   <PredictionMessage predictionPromise={predictionPromise} />
                 </Suspense>
-                {" "}
-                <a
-                  href="https://launch.equitypandit.in/platform.php?sr=giftnifty"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="fst-italic text-decoration-underline"
-                >
-                  Click here to get live index options trades daily.
-                </a>
               </p>
-              <Suspense fallback={<IndianIndices />}>
-                <IndianIndices indicesPromise={indicesPromise} />
+              <Suspense fallback={<NiftyFutures />}>
+                <NiftyFutures futurePromise={futurePromise} />
               </Suspense>
 
-              <article className="mt-3">
+              <article className="mt-4">
                 <GiftNiftyArticle />
               </article>
 
@@ -122,36 +109,17 @@ export default function GiftNiftyPageClient({
 
           <StickySidebar as="aside" className="col-12 col-xl-3">
             <div className="d-grid gap-3">
+              <TopIndexPerformers />
+              <IntradayTradersCard />
+              {marketPulse}
               <Suspense fallback={<MarketPredictionCardFallback />}>
                 <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
               </Suspense>
-              <TopIndexPerformers />
             </div>
           </StickySidebar>
         </div>
       </BootstrapPageShell>
     </main>
-  );
-}
-
-function GeojitBanner() {
-  return (
-    <a
-      href="https://fliplink.geojit.com/d/zq3od0doOB"
-      target="_blank"
-      rel="sponsored noopener noreferrer"
-      className="geojit-banner-link d-flex align-items-center justify-content-center w-100 mb-2"
-    >
-      <Image
-        src="/images/partners/geojit-fno.jpg"
-        alt="Geojit advertisement. Open an account for unlimited F&O trades for one month at ₹1,500. Terms and market risks apply."
-        width={970}
-        height={460}
-        priority
-        unoptimized
-        className="w-100 h-auto border rounded-0"
-      />
-    </a>
   );
 }
 
@@ -166,22 +134,58 @@ function MarketPredictionCardFallback() {
   );
 }
 
-function GiftQuote({ quotePromise }) {
+// The fallback renders the same rows with dashes. A resolved null means
+// the provider returned no quote, so show the original no-data state.
+function GiftPrice({ quotePromise }) {
   const gift = quotePromise ? use(quotePromise) : null;
-  if (quotePromise && !gift) return <NoDataMessage title="No GIFT Nifty data found" />;
+  if (quotePromise && !gift) {
+    return <NoDataMessage title="No GIFT Nifty data found" />;
+  }
 
   return (
-    <QuoteDetails
-      loading={!quotePromise}
-      price={gift?.Price}
-      change={gift?.PriceDiff}
-      percent={gift?.PerChange}
-      updatedAt={gift?.TradeTime}
-      high={gift?.DayHigh}
-      low={gift?.DayLow}
-      open={gift?.DayOpen}
-      previous={gift?.PrevPrice}
-    />
+    <>
+      <div className="d-flex flex-wrap align-items-end gap-2">
+        <span className="fs-2 fw-bold lh-1 text-body-emphasis">
+          {formatPrice(gift?.Price)}
+        </span>
+        {gift && (
+          <span className={`${getChangeClass(gift.PriceDiff)} fs-6`}>
+            {formatChange(gift.PriceDiff, gift.PerChange)}
+          </span>
+        )}
+      </div>
+      <p className="d-flex align-items-center gap-1 mt-1 mb-0 text-secondary">
+        <small>
+          {gift ? (
+            <>
+              Last Updated At:{" "}
+              <time dateTime={toIsoDate(gift.TradeTime)}>
+                {formatApiDate(gift.TradeTime)}
+              </time>
+            </>
+          ) : (
+            <span role="status">Loading live price…</span>
+          )}
+        </small>
+      </p>
+    </>
+  );
+}
+
+function GiftPerformance({ quotePromise }) {
+  const gift = quotePromise ? use(quotePromise) : null;
+  if (quotePromise && !gift) return null;
+
+  return (
+    <section className="border rounded-3 p-3 mb-3">
+      <h2 className="fs-6 fw-bold mb-2 text-body-emphasis">Performance</h2>
+      <QuoteMetrics
+        high={gift?.DayHigh}
+        low={gift?.DayLow}
+        open={gift?.DayOpen}
+        previous={gift?.PrevPrice}
+      />
+    </section>
   );
 }
 
@@ -190,11 +194,13 @@ function PredictionMessage({ predictionPromise }) {
   if (!prediction) return null;
 
   return (
-    <span>
+    <i>
       {prediction.text}{" "}
-      <strong className={prediction.className}>{prediction.value}</strong>
+      {prediction.value ? (
+        <strong className={prediction.className}>{prediction.value}</strong>
+      ) : null}
       {prediction.suffix}
-    </span>
+    </i>
   );
 }
 
@@ -202,136 +208,69 @@ function NiftyFutures({ futurePromise }) {
   const future = futurePromise ? use(futurePromise) : null;
 
   return (
-    <section className="gift-quote border rounded-3">
-      <div className="d-flex align-items-center justify-content-between flex-wrap gap-1 px-3 pt-2">
-        <h2 className="fs-5 fw-bold mb-0 text-body-emphasis">Nifty 50 Futures</h2>
-        {future?.EXPDATE && (
-          <span className="small text-secondary">
-            Expiry {formatApiDate(future.EXPDATE, { dateOnly: true })}
-          </span>
-        )}
+    <section className="border rounded-3 p-3 mb-3">
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-1">
+        <h2 className="fs-6 fw-bold mb-0 text-body-emphasis">
+          Nifty 50 Futures
+        </h2>
+        <span className="badge rounded-3 bg-secondary bg-opacity-10 text-body-emphasis fw-normal">
+          Expiry {formatApiDate(future?.EXPDATE, { dateOnly: true })}
+        </span>
       </div>
       {futurePromise && !future ? (
         <NoDataMessage title="No Nifty futures data found" />
       ) : (
-        <QuoteDetails
-          loading={!futurePromise}
-          price={future?.LTP}
-          change={future?.FaOdiff}
-          percent={future?.FaOchange}
-          updatedAt={future?.UPDTIME}
-          high={future?.HIGHPRICE}
-          low={future?.LOWPRICE}
-          open={future?.OPENPRICE}
-          previous={future?.PrevLtp}
-        />
+        <>
+          <div className="d-flex align-items-baseline gap-2 flex-wrap">
+            <p className="h3 text-body-emphasis mb-0 fs-2 fw-bold">
+              {formatPrice(future?.LTP)}
+            </p>
+            <p className={`${getChangeClass(future?.FaOdiff)} mb-0 small fw-semibold`}>
+              {future ? formatChange(future.FaOdiff, future.FaOchange) : "-"}
+            </p>
+          </div>
+          <p className="d-block mt-1 mb-2 small text-secondary">
+            Last Updated at {formatApiDate(future?.UPDTIME)}
+          </p>
+          <QuoteMetrics
+            high={future?.HIGHPRICE}
+            low={future?.LOWPRICE}
+            open={future?.OPENPRICE}
+            previous={future?.PrevLtp}
+          />
+        </>
       )}
     </section>
   );
 }
 
-function QuoteDetails({
-  loading,
-  price,
-  change,
-  percent,
-  updatedAt,
-  high,
-  low,
-  open,
-  previous,
-}) {
+function QuoteMetrics({ high, low, open, previous }) {
   return (
-    <>
-      <div className="d-flex flex-wrap align-items-baseline column-gap-2 px-3 mt-1">
-        <span className="fs-2 fw-bold lh-sm text-body-emphasis">{formatPrice(price)}</span>
-        <span className={`gift-change ${getChangeClass(change)}`}>
-          {formatChange(change, percent)}
-        </span>
-      </div>
-      <p className="small text-secondary px-3 mb-2">
-        {loading ? (
-          <span role="status">Loading price…</span>
-        ) : updatedAt ? (
-          <>
-            Updated <time dateTime={toIsoDate(updatedAt)}>{formatApiDate(updatedAt)}</time> IST
-          </>
-        ) : (
-          "Update time unavailable"
-        )}
-      </p>
-      <dl className="gift-metrics border-top mt-auto mb-0">
-        <Metric label="High" value={high} className="text-success" />
-        <Metric label="Low" value={low} className="text-danger" />
-        <Metric label="Open" value={open} />
-        <Metric label="Prev. close" value={previous} />
-      </dl>
-    </>
+    <div className="row g-2">
+      <Metric
+        label="Today's High"
+        value={formatPrice(high)}
+        className="text-success"
+      />
+      <Metric
+        label="Today's Low"
+        value={formatPrice(low)}
+        className="text-danger"
+      />
+      <Metric label="Today's Open" value={formatPrice(open)} />
+      <Metric label="Previous Close" value={formatPrice(previous)} />
+    </div>
   );
 }
 
 function Metric({ label, value, className = "text-body-emphasis" }) {
   return (
-    <div>
-      <dt className="small fw-normal text-secondary">{label}</dt>
-      <dd className={`mb-0 fw-semibold ${className}`}>{formatPrice(value)}</dd>
+    <div className="col-md-3 col-6">
+      <div className="h-100 rounded-3 bg-secondary bg-opacity-10 px-3 py-2">
+        <p className="small text-secondary mb-0">{label}</p>
+        <span className={`${className} fw-semibold`}>{value}</span>
+      </div>
     </div>
-  );
-}
-
-function IndianIndices({ indicesPromise }) {
-  const quotes = indicesPromise ? use(indicesPromise) : {};
-  return (
-    <section className="mt-4" aria-busy={!indicesPromise}>
-      <div className="d-flex justify-content-between align-items-center mb-2">
-        <h2 className="fs-5 fw-bold mb-0 text-body-emphasis">Indian Indices</h2>
-        <Link href="/indices" prefetch={false} className="small fw-semibold text-decoration-none">
-          View all indices <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="table-responsive border rounded-3">
-        <table
-          className="table gift-indices align-middle text-end mb-0"
-          aria-label="Indian stock index prices and daily changes"
-        >
-          <thead>
-            <tr>
-              <th scope="col" className="text-start">Index</th>
-              <th scope="col">Last price</th>
-              <th scope="col">Change (pts / %)</th>
-              <th scope="col" className="d-none d-md-table-cell">High</th>
-              <th scope="col" className="d-none d-md-table-cell">Low</th>
-              <th scope="col" className="d-none d-md-table-cell">Open</th>
-              <th scope="col" className="d-none d-sm-table-cell">Prev. close</th>
-            </tr>
-          </thead>
-          <tbody>
-            {indexCompanyLists.map(({ coCode, indexPath, name }) => {
-              const quote = quotes[coCode];
-              return (
-                <tr key={coCode}>
-                  <th scope="row" className="text-start">
-                    <Link href={indexPath} prefetch={false} className="text-decoration-none">
-                      {name}
-                    </Link>
-                  </th>
-                  <td className="fw-semibold">
-                    {indicesPromise && quote?.last == null ? "Unavailable" : formatPrice(quote?.last)}
-                  </td>
-                  <td className={getChangeClass(quote?.change)}>
-                    {formatChange(quote?.change, quote?.percent)}
-                  </td>
-                  <td className="d-none d-md-table-cell">{formatPrice(quote?.high)}</td>
-                  <td className="d-none d-md-table-cell">{formatPrice(quote?.low)}</td>
-                  <td className="d-none d-md-table-cell">{formatPrice(quote?.open)}</td>
-                  <td className="d-none d-sm-table-cell">{formatPrice(quote?.previousClose)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
   );
 }
 
@@ -350,8 +289,8 @@ function ArticleTable({ columns, rows }) {
       columns={columns.map((column) => ({
         key: column.key,
         title: column.title,
-        headerClassName: "px-3 py-2 text-nowrap",
-        cellClassName: "px-3 py-2 align-middle",
+        headerClassName: "px-3 py-3 text-nowrap",
+        cellClassName: "px-3 py-3 align-middle",
       }))}
       data={rows.map((row, index) => ({ id: index, ...row }))}
       compactMobile={false}
@@ -359,7 +298,7 @@ function ArticleTable({ columns, rows }) {
       containerStyle={{
         // Defer offscreen table layout while keeping all rows in the HTML.
         contentVisibility: "auto",
-        containIntrinsicBlockSize: `auto ${(rows.length + 1) * 2.5}rem`,
+        containIntrinsicBlockSize: `auto ${(rows.length + 1) * 3.5}rem`,
       }}
       tableClassName="small screener-stock-table"
     />
@@ -374,16 +313,20 @@ function GiftNiftyArticle() {
       <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
         What is GIFT Nifty?
       </h2>
-      <img
-        src={`${giftLogo}-173.webp`}
-        srcSet={`${giftLogo}-173.webp 1x, ${giftLogo}-300.webp 2x`}
-        alt="GIFT Nifty logo"
-        width="104"
-        height="87"
-        className="float-end ms-3 mb-1"
-        loading="eager"
-        decoding="async"
-      />
+      <div className="mx-auto text-center">
+        <figure>
+          <img
+            src={`${giftLogo}-173.webp`}
+            srcSet={`${giftLogo}-173.webp 1x, ${giftLogo}-300.webp 2x`}
+            alt="GIFT Nifty logo"
+            width="173"
+            height="145"
+            loading="eager"
+            decoding="async"
+          />
+          <figcaption>GiftNifty</figcaption>
+        </figure>
+      </div>
       <p className="text-body-secondary">
         GIFT Nifty is a USD-denominated futures contract based on India&apos;s
         Nifty 50 index, traded on the NSE International Exchange (NSE IX) at
@@ -952,11 +895,6 @@ function GiftNiftyArticle() {
   );
 }
 
-const priceFormatter = new Intl.NumberFormat("en-IN", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 function formatPrice(value) {
   if (value === null || value === undefined || value === "") {
     return "-";
@@ -964,19 +902,21 @@ function formatPrice(value) {
 
   const amount = Number(value);
 
-  return Number.isFinite(amount) ? priceFormatter.format(amount) : "-";
+  return Number.isFinite(amount)
+    ? new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(amount)
+    : "-";
 }
 
 function formatChange(diff, percent) {
-  if (diff == null || diff === "") return "-";
   const amount = Number(diff);
   const change = Number(percent);
   const prefix = amount > 0 ? "+" : "";
   const percentPrefix = change > 0 ? "+" : "";
 
-  const points = `${prefix}${formatPrice(amount)}`;
-  if (percent == null || percent === "" || !Number.isFinite(change)) return points;
-  return `${points} (${percentPrefix}${change.toFixed(2)}%)`;
+  return `${prefix}${formatPrice(amount)} (${percentPrefix}${Number.isFinite(change) ? change.toFixed(2) : "0.00"}%)`;
 }
 
 function getChangeClass(value) {
@@ -1006,7 +946,7 @@ function formatApiDate(value, options = {}) {
 }
 
 function toIsoDate(value) {
-  return parseApiDate(value)?.toISOString();
+  return parseApiDate(value)?.toISOString() || new Date().toISOString();
 }
 
 function parseApiDate(value) {

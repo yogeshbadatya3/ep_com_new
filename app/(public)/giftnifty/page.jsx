@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getRobots } from "../../../lib/seo-env";
-import { indexCompanyLists, siteUrl } from "../../../lib/routes";
+import { siteUrl } from "../../../lib/routes";
 import { createRouteMetadata } from "../../route-metadata";
 import {
   getGiftNiftyQuote,
@@ -9,7 +9,9 @@ import {
 import GiftNiftyPageClient from "./gift-nifty-page-client";
 import { giftNiftyFaqItems } from "./gift-nifty-faqs";
 import { getMarketPredictions } from "../../../lib/services/predictions";
-import { getIndianIndices } from "../../../lib/services/indices";
+import { MarketPulseCard } from "../../../components/common/market-pulse-card";
+import { EP_ORIGIN } from "../../../lib/server-api-config";
+import { fetchEpJson } from "../../../lib/services/clients/ep-origin-client";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -80,16 +82,6 @@ export default function GiftNiftyPage() {
   // Each quote can render independently. Only the prediction needs both.
   const quotePromise = getGiftNiftyQuote(0);
   const futurePromise = getNiftyFutureQuote(0);
-  const indicesPromise = getIndianIndices({ timeoutMs: 5000 })
-    .then((rows) =>
-      Object.fromEntries(
-        indexCompanyLists.map(({ coCode }) => [
-          coCode,
-          rows.find((row) => row.coCode === coCode),
-        ]),
-      ),
-    )
-    .catch(() => ({}));
   const marketPredictionsPromise = getMarketPredictions(undefined, {
     symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
   }).catch(() => []);
@@ -115,13 +107,27 @@ export default function GiftNiftyPage() {
       <GiftNiftyPageClient
         quotePromise={quotePromise}
         futurePromise={futurePromise}
-        indicesPromise={indicesPromise}
         predictionPromise={predictionPromise}
         marketPredictionsPromise={marketPredictionsPromise}
+        marketPulse={
+          <Suspense fallback={<MarketPulseCard loading />}>
+            <GiftNiftyMarketPulse />
+          </Suspense>
+        }
         description={description}
       />
     </>
   );
+}
+
+async function GiftNiftyMarketPulse() {
+  const path = EP_ORIGIN.endsWith("/v1")
+    ? "users/market-pulse"
+    : "v1/users/market-pulse";
+  const payload = await fetchEpJson(path, { timeoutMs: 5000 });
+  const data = payload?.status && payload.data?.trend ? payload.data : null;
+
+  return <MarketPulseCard data={data} />;
 }
 
 async function QuoteStructuredData({ quotePromise }) {
@@ -140,16 +146,29 @@ async function QuoteStructuredData({ quotePromise }) {
 function generatePredictionMessage(giftPrice, niftyFuturePrice) {
   const diff = Math.floor(giftPrice - niftyFuturePrice);
 
-  if (!Number.isFinite(diff)) return null;
-  const flat = Math.abs(diff) <= 5;
+  if (diff > 5) {
+    return {
+      text: "Current Gift Nifty levels indicate that Nifty will open around",
+      value: `${diff} pts. positive`,
+      className: "text-success",
+      suffix: " in the next trading session.",
+    };
+  }
+
+  if (diff < -5) {
+    return {
+      text: "Current Gift Nifty levels indicate that Nifty will open around",
+      value: `${Math.abs(diff)} pts. negative`,
+      className: "text-danger",
+      suffix: " in the next trading session.",
+    };
+  }
 
   return {
-    text: "Current GIFT Nifty levels indicate that Nifty will open around",
-    value: flat
-      ? "flat"
-      : `${Math.abs(diff)} pts. ${diff > 0 ? "positive" : "negative"}`,
-    className: flat ? "" : diff > 0 ? "text-success" : "text-danger",
-    suffix: " in the next trading session.",
+    text: "Current Gift Nifty levels indicate that Nifty will open flat in the next trading session.",
+    value: "",
+    className: "",
+    suffix: "",
   };
 }
 
