@@ -293,7 +293,7 @@ export default async function RootLayout({ children }) {
                       <HeaderSearch placeholder="Search a company" />
                     </div>
                     <div className="d-flex align-items-center order-2 order-lg-4 ms-auto">
-                      <AccessibilityHeaderButton />
+                      {/* <AccessibilityHeaderButton /> */}
                       <HeaderAuthClientOnly />
                     </div>
 

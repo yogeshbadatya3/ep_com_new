@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { PredictionSidebar } from "./prediction-sidebar";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
-import LeadForm from "../../../components/LeadForm";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
 
 const INDEX_ORDER = ["SENSEX", "NIFTY", "BANKNIFTY", "FINNIFTY"];
@@ -249,9 +248,6 @@ export default function MarketPrediction({ predictions }) {
             </Suspense>
           </div>
 
-          <div className="mt-3 bg-body rounded-3">
-            <LeadForm source="PREDICTION" page="prediction" />
-          </div>
         </div>
 
         <StickySidebar as="aside" className="col-12 col-xl-3">

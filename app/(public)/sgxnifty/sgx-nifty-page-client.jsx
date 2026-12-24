@@ -10,7 +10,6 @@ import { MarketPredictionCard } from "../../../components/common/market-predicti
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
-import LeadForm from "../../../components/LeadForm";
 import { sgxNiftyFaqItems as faqs } from "./sgx-nifty-faqs";
 
 const sgxLogo = "/images/markets/sgx-nifty/sgx-nifty";
@@ -92,7 +91,6 @@ export default function SgxNiftyPageClient({
 
               <SgxArticle quotePromise={quotePromise} />
 
-              <LeadForm source="SGXNIFTY" page="sgxnifty" />
             </div>
           </div>
 

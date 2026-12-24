@@ -602,7 +602,7 @@ export function WatchlistSidebar({ activeCoCode = "", onClose, fill = false }) {
 
   return (
     <section
-      className={`overflow-hidden bg-body d-flex flex-column ${
+      className={`overflow-hidden d-flex flex-column ${
         fill ? "h-100" : "border rounded-3"
       }`}
       // Same height whatever the list holds: the screen below the sticky bars.
@@ -669,7 +669,7 @@ export function WatchlistSidebar({ activeCoCode = "", onClose, fill = false }) {
       >
         <div className="d-flex align-items-center gap-2">
           <div className="input-group input-group-sm flex-grow-1">
-            <span className="input-group-text bg-body border-end-0">
+            <span className="input-group-text border-end-0">
               <i
                 className="fa-solid fa-magnifying-glass text-secondary"
                 aria-hidden="true"
