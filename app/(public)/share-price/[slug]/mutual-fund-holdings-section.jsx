@@ -57,7 +57,7 @@ export default function MutualFundHoldingsSection({ rows, symbol }) {
           data={tableRows}
           compactMobile={false}
           containerClassName="border-0 rounded-0"
-          tableClassName="small"
+          tableClassName="small table-striped table-borderless"
         />
       </article>
     </section>

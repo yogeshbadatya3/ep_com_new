@@ -157,7 +157,7 @@ function TechnicalsSection({ loading, pivot, summary, symbol }) {
                   data={movingAverageRows}
                   compactMobile={false}
                   containerClassName="border-0 rounded-0"
-                  tableClassName="small"
+                  tableClassName="small table-striped table-borderless"
                 />
               </article>
             ) : (
@@ -229,7 +229,7 @@ function TechnicalSignalTable({ columns, rows }) {
       data={tableRows}
       compactMobile={false}
       containerClassName="border-0 rounded-0"
-      tableClassName="small"
+      tableClassName="small table-striped table-borderless"
     />
   );
 }

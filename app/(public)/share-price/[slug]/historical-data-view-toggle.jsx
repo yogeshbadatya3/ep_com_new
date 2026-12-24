@@ -80,7 +80,7 @@ function HistoricalDataTable({ columns, rows }) {
 
   return (
     <div className="table-responsive overflow-auto flex-grow-1 border-top">
-      <table className="table table-sm table-hover align-middle mb-0 small" style={{ minWidth: 760 }}>
+      <table className="table table-sm table-hover table-striped table-borderless align-middle mb-0 small" style={{ minWidth: 760 }}>
         <thead>
           <tr>
             {columns.map((column, index) => {
@@ -117,7 +117,7 @@ function HistoricalDataTable({ columns, rows }) {
                   <td
                     className={`${cellClassName} ${
                       isDateColumn
-                        ? "position-sticky start-0 bg-body border-end"
+                        ? "position-sticky start-0 border-end"
                         : ""
                     }`.trim()}
                     key={column.key}
