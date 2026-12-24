@@ -37,7 +37,7 @@ export default function GiftNiftyPageClient({
               <div className="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 gap-md-4 mb-3">
                 <div>
                   <div className="d-flex align-items-center gap-2">
-                    <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
+                    <h1 className="fs-5 fw-bold lh-sm mb-1 text-body-emphasis">
                       GIFT NIFTY <span className="fw-normal">LIVE</span>
                     </h1>
                     <InfoPopover description={description} />
@@ -83,7 +83,7 @@ export default function GiftNiftyPageClient({
               <Suspense fallback={<GiftPerformance />}>
                 <GiftPerformance quotePromise={quotePromise} />
               </Suspense>
-              <p className="gift-outlook h2 fs-5 fw-semibold my-3 p-3 rounded-3 text-body-emphasis">
+              <p className="gift-outlook h2 fs-6 fw-semibold my-2 text-body-emphasis">
                 <Suspense
                   fallback={
                     <i role="status">
@@ -145,7 +145,7 @@ function GiftPrice({ quotePromise }) {
   return (
     <>
       <div className="d-flex flex-wrap align-items-end gap-2">
-        <span className="fs-2 fw-bold lh-1 text-body-emphasis">
+        <span className="fs-4 fw-bold lh-1 text-body-emphasis">
           {formatPrice(gift?.Price)}
         </span>
         {gift && (
@@ -177,7 +177,7 @@ function GiftPerformance({ quotePromise }) {
   if (quotePromise && !gift) return null;
 
   return (
-    <section className="border rounded-3 p-3 mb-3">
+    <section className="mb-2">
       <h2 className="fs-6 fw-bold mb-2 text-body-emphasis">Performance</h2>
       <QuoteMetrics
         high={gift?.DayHigh}
@@ -266,7 +266,7 @@ function QuoteMetrics({ high, low, open, previous }) {
 function Metric({ label, value, className = "text-body-emphasis" }) {
   return (
     <div className="col-md-3 col-6">
-      <div className="h-100 rounded-3 bg-secondary bg-opacity-10 px-3 py-2">
+      <div className="h-100 px-0 py-1">
         <p className="small text-secondary mb-0">{label}</p>
         <span className={`${className} fw-semibold`}>{value}</span>
       </div>
