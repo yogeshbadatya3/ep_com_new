@@ -168,10 +168,21 @@ const mobileMetrics = [
       <RangeCell low={stock.low} high={stock.high} current={stock.price} />
     ),
   },
+  {
+    label: "52W range",
+    render: (stock) => (
+      <RangeCell
+        low={stock.weekLow}
+        high={stock.weekHigh}
+        current={stock.price}
+        markerClass="bg-info"
+      />
+    ),
+  },
 ];
 
-// Mobile shows one value column, like the screener page, with the watchlist
-// bookmark drawn beside it instead of as its own column
+// Mobile shows one value column, like the screener page, with the hidden
+// bookmark retained.
 function mobileMetricColumn(watchlistColumn, metricIndex, onNextMetric) {
   const metric = mobileMetrics[metricIndex % mobileMetrics.length];
 
@@ -191,13 +202,12 @@ function mobileMetricColumn(watchlistColumn, metricIndex, onNextMetric) {
       </button>
     ),
     render: (stock) => {
-      const value = metric.render(stock);
-      if (!watchlistColumn) return value;
-
       return (
         <span className="d-flex align-items-center justify-content-end gap-2">
-          {value}
-          {watchlistColumn.render(stock)}
+          {metric.render(stock)}
+          {watchlistColumn ? (
+            <span className="d-none">{watchlistColumn.render(stock)}</span>
+          ) : null}
         </span>
       );
     },
@@ -230,8 +240,7 @@ function TabbedStockTable({
   }, []);
   // `title` may be a function of the active tab, e.g. to link to its screener
   const heading = typeof title === "function" ? title(activeSection) : title;
-  // One table for all sizes, spaced like the screener page: on mobile only
-  // Company and the price (with the bookmark beside it) show
+  // One table for all sizes, spaced like the screener page.
   const tableColumns = [
     columns[0],
     {
@@ -245,8 +254,14 @@ function TabbedStockTable({
     },
     ...columns.slice(1).map((column) => ({
       ...column,
-      headerClassName: `d-none d-md-table-cell ${column.headerClassName || ""}`,
-      cellClassName: `d-none d-md-table-cell ${column.cellClassName || ""}`,
+      headerClassName:
+        column.key === "watchlist"
+          ? "d-none"
+          : `d-none d-md-table-cell ${column.headerClassName || ""}`,
+      cellClassName:
+        column.key === "watchlist"
+          ? "d-none"
+          : `d-none d-md-table-cell ${column.cellClassName || ""}`,
     })),
   ];
   const rows = ((isDefault ? rowsBySection[activeSection.key] : tabRows) ?? []).map((row, index) => {
@@ -516,12 +531,26 @@ export function MarketTodayMoversTable({ children }) {
         <RangeCell low={stock.low} high={stock.high} current={stock.price} />
       ),
     },
+    {
+      key: "weekRange",
+      title: "52W range",
+      headerClassName: screenerHeaderClass,
+      cellClassName: screenerCellClass,
+      render: (stock) => (
+        <RangeCell
+          low={stock.weekLow}
+          high={stock.weekHigh}
+          current={stock.price}
+          markerClass="bg-info"
+        />
+      ),
+    },
   ];
   const watchlistColumn = {
     key: "watchlist",
     title: <span className="visually-hidden">Watchlist</span>,
-    headerClassName: "py-2 ps-2 pe-3",
-    cellClassName: "py-2 ps-2 pe-3 text-end",
+    headerClassName: "d-none",
+    cellClassName: "d-none",
     render: (stock) => (
       <WatchlistButton
         coCode={stock.coCode}

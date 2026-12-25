@@ -133,7 +133,11 @@ function toRow(stock, quote) {
     price: getNumber(quote, ["Price", "price"]),
     priceDiff,
     changePercent,
-    href: symbol ? `/share-price/${stockSlug(symbol)}` : null,
+    // Keep ampersand symbols in the same literal route form used by the
+    // share-price page (for example /share-price/M&M).
+    href: symbol
+      ? `/share-price/${symbol.includes("&") ? symbol : stockSlug(symbol)}`
+      : null,
   };
 }
 
@@ -1199,7 +1203,7 @@ export function WatchlistPopupButton() {
 
   return (
     // Tablet and up only; phones use WatchlistPhoneButton in the breadcrumb row
-    <span ref={spotRef} className="d-none d-md-block position-relative">
+    <span ref={spotRef} className="d-none position-relative">
       <span
         ref={tabRef}
         className={`d-inline-flex ${stuck ? "position-fixed" : "position-absolute"}`}
@@ -1237,7 +1241,7 @@ export function WatchlistPhoneButton() {
   return (
     <button
       type="button"
-      className="btn btn-sm btn-primary d-md-none flex-shrink-0"
+      className="btn btn-sm btn-primary d-none flex-shrink-0"
       onClick={openPopup}
       aria-label="Open watchlist"
       title="Open watchlist"
@@ -1354,7 +1358,7 @@ export function WatchlistLayout({
       <div className="row gx-2 gy-3 align-items-start">
         {closed ? null : (
           <StickySidebar
-            className="d-none d-md-block col-12 col-xl-3 order-2 order-xl-1"
+            className="d-none col-12 col-xl-3 order-2 order-xl-1"
             offsetSelectors={offsetSelectors}
             gap={8}
           >
@@ -1365,9 +1369,7 @@ export function WatchlistLayout({
           </StickySidebar>
         )}
 
-        <div
-          className={`col-12 order-1 order-xl-2${closed ? "" : " col-xl-9"}`}
-        >
+        <div className="col-12 order-1">
           {children}
         </div>
       </div>
@@ -1375,7 +1377,7 @@ export function WatchlistLayout({
       {/* Phones: Bootstrap offcanvas sliding in from the left. Both layers sit
           above the site header (z-index 1200) and the stock section nav. */}
       {popupOpen ? (
-        <div className="d-md-none">
+        <div className="d-none">
           <div
             className={`offcanvas-backdrop fade${popupShown ? " show" : ""}`}
             style={{ zIndex: 1290 }}

@@ -228,8 +228,8 @@ const ratingColumns = [
 const watchlistColumn = {
   key: "watchlist",
   title: <span className="visually-hidden">Watchlist</span>,
-  headerClassName: "py-2 pe-3 ps-0",
-  cellClassName: "text-end py-2 pe-3 ps-0",
+  headerClassName: "d-none",
+  cellClassName: "d-none",
   render: (row) => (
     <WatchlistButton coCode={row.coCode} name={row.symbol || row.name} />
   ),
@@ -304,9 +304,23 @@ const insightColumns = [
     ),
   },
   {
+    key: "weekRange",
+    title: "52W range",
+    headerClassName: screenerHeaderClass,
+    cellClassName: screenerCellClass,
+    render: (row) => (
+      <RangeCell
+        low={row.weekLow}
+        high={row.weekHigh}
+        current={row.price}
+        markerClass="bg-info"
+      />
+    ),
+  },
+  {
     ...watchlistColumn,
-    headerClassName: "py-2 ps-2 pe-3",
-    cellClassName: "py-2 ps-2 pe-3 text-end",
+    headerClassName: "d-none",
+    cellClassName: "d-none",
   },
 ];
 
@@ -335,10 +349,21 @@ const mobileMetrics = [
       <RangeCell low={row.low} high={row.high} current={row.price} />
     ),
   },
+  {
+    label: "52W range",
+    render: (row) => (
+      <RangeCell
+        low={row.weekLow}
+        high={row.weekHigh}
+        current={row.price}
+        markerClass="bg-info"
+      />
+    ),
+  },
 ];
 
 // One table for all sizes, spaced like the screener page: on mobile only
-// Company and one value column (with the bookmark beside it) show
+// Company and one value column show, with the hidden bookmark retained.
 function insightTableColumns(metricIndex, onNextMetric) {
   const metric = mobileMetrics[metricIndex % mobileMetrics.length];
 
@@ -364,14 +389,20 @@ function insightTableColumns(metricIndex, onNextMetric) {
       render: (row) => (
         <span className="d-flex align-items-center justify-content-end gap-2">
           {metric.render(row)}
-          {watchlistColumn.render(row)}
+          <span className="d-none">{watchlistColumn.render(row)}</span>
         </span>
       ),
     },
     ...insightColumns.slice(1).map((column) => ({
       ...column,
-      headerClassName: `d-none d-md-table-cell ${column.headerClassName || ""}`,
-      cellClassName: `d-none d-md-table-cell ${column.cellClassName || ""}`,
+      headerClassName:
+        column.key === "watchlist"
+          ? "d-none"
+          : `d-none d-md-table-cell ${column.headerClassName || ""}`,
+      cellClassName:
+        column.key === "watchlist"
+          ? "d-none"
+          : `d-none d-md-table-cell ${column.cellClassName || ""}`,
     })),
   ];
 }

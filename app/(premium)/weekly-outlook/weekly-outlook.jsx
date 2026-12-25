@@ -240,7 +240,7 @@ export function WeeklyOutlook({
                   />
 
                   <div
-                    className="overflow-auto"
+                    className="overflow-auto thin-scrollbar"
                     style={{
                       maxHeight: "420px",
                       WebkitOverflowScrolling: "touch",

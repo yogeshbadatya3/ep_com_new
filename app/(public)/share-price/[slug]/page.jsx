@@ -335,7 +335,7 @@ export default async function SharePriceDetailPage({ params }) {
             <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
           </div>
           {isin ? (
-            <div className="d-flex justify-content-end flex-shrink-0 col-12 col-md-auto" style={{ minHeight: 41 }}>
+            <div className="d-flex justify-content-start justify-content-md-end flex-shrink-0 col-12 col-md-auto" style={{ minHeight: 41 }}>
               <Suspense fallback={null}>
                 <DhanActions isin={isin} />
               </Suspense>
