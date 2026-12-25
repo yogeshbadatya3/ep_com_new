@@ -22,8 +22,8 @@ function getIpoSeo() {
   }).format(new Date());
 
   return {
-    pageTitle: `IPO List ${year} - IPO Tracker & Latest IPO Analysis`,
-    description: `Get latest update on upcoming IPOs ${year}, IPO Calendar, offer price of new IPOs & much more IPO detailed news on EquityPandit`,
+    pageTitle: `IPO List ${year}: Upcoming IPOs, Dates & Latest Updates`,
+    description: `Track IPOs in India with upcoming dates, issue prices, offer details and latest market updates for new public issues.`,
   };
 }
 const pageUrl = `${siteUrl}/ipo`;
@@ -127,6 +127,7 @@ export default async function IpoPage() {
       name: "EquityPandit",
       url: siteUrl,
     },
+    publisher: { "@id": `${siteUrl}/#organization` },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [

@@ -3,6 +3,7 @@ import {
   isIndexableRoute,
   resolveRoute,
   routeToSlug,
+  newsCategories,
   siteUrl
 } from "../lib/routes";
 import { marketScanPages } from "../lib/market-scan-pages";
@@ -13,6 +14,7 @@ import {
   WORDPRESS_POST_LIST_FIELDS,
 } from "../lib/services/news";
 import { shouldIndexSite } from "../lib/seo-env";
+import { getIpoCompanyName, getIpoListing, getIpoSlug } from "../lib/services/ipo";
 
 export const revalidate = 0;
 
@@ -49,14 +51,40 @@ export default async function sitemap() {
       priority: route.path === "/" ? 1 : route.dynamic ? 0.75 : 0.85
     }));
 
-  const newsEntries = await getNewsArticleEntries();
+  const [newsEntries, ipoEntries] = await Promise.all([
+    getNewsArticleEntries(),
+    getIpoEntries(),
+  ]);
   const seen = new Set();
 
-  return [...routeEntries, ...newsEntries].filter((entry) => {
+  return [...routeEntries, ...newsEntries, ...ipoEntries].filter((entry) => {
     if (seen.has(entry.url)) return false;
     seen.add(entry.url);
     return true;
   });
+}
+
+async function getIpoEntries() {
+  const results = await Promise.allSettled([
+    getIpoListing("OpenIssues/-/-/200"),
+    getIpoListing("forthcomingipo/-/-/200"),
+    getIpoListing("ClosedIssues/-/-/250/-/-"),
+  ]);
+  const items = results.flatMap((result) =>
+    result.status === "fulfilled" && Array.isArray(result.value)
+      ? result.value
+      : [],
+  );
+
+  return items
+    .map((item) => getIpoCompanyName(item))
+    .filter((companyName) => String(companyName).trim())
+    .map((companyName) => getIpoSlug(companyName))
+    .map((slug) => ({
+      url: `${siteUrl}/ipo/${slug}`,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
 }
 
 // Article URLs match the article page's canonical: /news/<category>/<slug>.
@@ -91,7 +119,10 @@ async function getNewsArticleEntries() {
     }
 
     return posts
-      .filter((post) => post?.slug && post?.categorySlug)
+      .filter(
+        (post) =>
+          post?.slug && newsCategories.includes(post?.categorySlug),
+      )
       .map((post) => ({
         url: `${siteUrl}/news/${post.categorySlug}/${post.slug}`,
         ...(post.modified || post.date

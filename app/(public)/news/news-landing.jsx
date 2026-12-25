@@ -746,22 +746,27 @@ function CategorySection({ slug, layout, stories }) {
 }
 
 export function getNewsStructuredData(route, title) {
+  const pageUrl = `${siteUrl}${route.canonicalPath}`;
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
+    "@id": `${pageUrl}#webpage`,
     name: route.metaTitle ?? route.title,
     description: route.metaDescription ?? route.description,
-    url: `${siteUrl}${route.canonicalPath}`,
-    isPartOf: { "@type": "WebSite", name: "EquityPandit", url: siteUrl },
+    url: pageUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    publisher: { "@id": `${siteUrl}/#organization` },
     breadcrumb: {
       "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
         {
           "@type": "ListItem",
           position: 2,
           name: title,
-          item: `${siteUrl}${route.canonicalPath}`,
+          item: pageUrl,
         },
       ],
     },
@@ -775,7 +780,9 @@ export function NewsLanding({
   marketPulse,
 }) {
   const selected = route.params?.category;
-  const categoryTitle = selected ? titleFromSlug(selected) : "Latest News";
+  const categoryTitle = selected
+    ? titleFromSlug(selected)
+    : "Indian Stock Market News";
 
   // Breadcrumbs: Home > News > India (on category pages), Home > Latest News (on homepage)
   const breadcrumbs = selected

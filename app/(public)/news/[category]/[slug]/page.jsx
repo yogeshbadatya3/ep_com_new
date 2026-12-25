@@ -16,6 +16,8 @@ import { NewsArticleStream } from "./news-article-stream";
 
 export const revalidate = 0;
 
+const defaultNewsImage = `${siteUrl}/images/brand/og-image.png`;
+
 
 export async function generateMetadata({ params }) {
   const { category, slug } = await params;
@@ -39,12 +41,12 @@ export async function generateMetadata({ params }) {
     ? post.seo.openGraph.images
     : post.image
       ? [{ url: post.image }]
-      : [];
+      : [{ url: defaultNewsImage }];
   const twitterImages = post.seo?.twitter?.images?.length
     ? post.seo.twitter.images
     : post.image
       ? [post.image]
-      : [];
+      : [defaultNewsImage];
   // Yoast's "Written by" and "Est. reading time" labels, as on the live
   // article (twitter:label1 / twitter:data1 and so on)
   const twitterLabels = Object.entries(post.seo?.twitter?.misc ?? {}).flatMap(
@@ -104,7 +106,7 @@ export default async function NewsArticlePage({ params }) {
         .filter(Boolean)
     : post.image
       ? [absoluteImageUrl(post.image)].filter(Boolean)
-      : [];
+      : [defaultNewsImage];
   // Same URL as the canonical in generateMetadata
   const canonical = `${siteUrl}/news/${canonicalCategory}/${post.slug}`;
   const breadcrumbs = [
@@ -134,6 +136,7 @@ export default async function NewsArticlePage({ params }) {
       : { "@type": "Organization", name: "EquityPandit", url: siteUrl },
     publisher: {
       "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
       name: "EquityPandit",
       logo: {
         "@type": "ImageObject",
@@ -212,8 +215,8 @@ function stripHtml(value = "") {
 
 function normalizeMetaDescription(value) {
   const normalized = stripHtml(value);
-  if (normalized.length <= 160) return normalized;
-  return `${normalized.slice(0, 157).trimEnd()}...`;
+  if (normalized.length <= 155) return normalized;
+  return `${normalized.slice(0, 152).trimEnd()}...`;
 }
 
 function absoluteImageUrl(value) {

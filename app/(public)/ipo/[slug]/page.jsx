@@ -27,6 +27,15 @@ export const dynamicParams = true;
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+function getIpoDescription(companyName) {
+  const text = `View ${companyName} IPO details, including price band, issue dates, lot size and company information.`;
+  if (text.length <= 155) return text;
+
+  const clipped = text.slice(0, 152);
+  const lastSpace = clipped.lastIndexOf(" ");
+  return `${(lastSpace > 100 ? clipped.slice(0, lastSpace) : clipped).trimEnd()}...`;
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const ipo = await getIpoSynopsisBySlug(slug);
@@ -35,7 +44,7 @@ export async function generateMetadata({ params }) {
   if (!ipo) notFound();
 
   const title = `${ipo.lname} IPO: Price & Dates`;
-  const description = `View ${ipo.lname} IPO details including price band, opening and closing dates, lot size, issue information and company contact details.`;
+  const description = getIpoDescription(ipo.lname);
 
   return {
     ...routeMetadata,
@@ -75,7 +84,7 @@ export default async function IpoDetailPage({ params }) {
 
   if (!ipo) notFound();
 
-  const description = `View ${ipo.lname} IPO details including price band, opening and closing dates, lot size, issue information and company contact details.`;
+  const description = getIpoDescription(ipo.lname);
 
   const address = [
     ipo.regadd1,
@@ -108,6 +117,7 @@ export default async function IpoDetailPage({ params }) {
         name: "EquityPandit",
         url: siteUrl,
       },
+      publisher: { "@id": `${siteUrl}/#organization` },
       breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
       mainEntity: { "@id": `${pageUrl}#ipo` },
     },
@@ -339,8 +349,8 @@ function MarketPredictionCardFallback() {
 
 async function getIpoSynopsisBySlug(slug) {
   const listings = await Promise.all([
-    getIpoListing("OpenIssues/-/-/20"),
-    getIpoListing("forthcomingipo/-/-/20"),
+    getIpoListing("OpenIssues/-/-/200"),
+    getIpoListing("forthcomingipo/-/-/200"),
     getIpoListing("ClosedIssues/-/-/250/-/-"),
   ]);
   const match = listings

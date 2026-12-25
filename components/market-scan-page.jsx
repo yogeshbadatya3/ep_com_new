@@ -75,6 +75,11 @@ export function marketScanMetadata(slug) {
       siteName: "EquityPandit",
       type: "website",
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${config.title} | EquityPandit`,
+      description: config.description,
+    },
   };
 }
 
@@ -96,18 +101,34 @@ export function MarketScanPage({ slug, config, searchParams = {} }) {
       acceptedAnswer: { "@type": "Answer", text: answer },
     })),
   } : null;
+  const pageUrl = `${siteUrl}/screener/${slug}`;
+  const webPageStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: `${config.title} | EquityPandit`,
+    description: config.description,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    publisher: { "@id": `${siteUrl}/#organization` },
+  };
   const breadcrumbStructuredData = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
       { "@type": "ListItem", position: 2, name: "Screener", item: `${siteUrl}/screener` },
-      { "@type": "ListItem", position: 3, name: config.heading, item: `${siteUrl}/screener/${slug}` },
+      { "@type": "ListItem", position: 3, name: config.heading, item: pageUrl },
     ],
   };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageStructuredData).replace(/</g, "\\u003c") }}
+      />
       {faqStructuredData ? (
         <script
           type="application/ld+json"

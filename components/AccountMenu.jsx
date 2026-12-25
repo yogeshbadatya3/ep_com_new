@@ -48,12 +48,12 @@ export default function AccountMenu({ active, variant = "default", user }) {
         icon: "fa-solid fa-user",
         key: "profile",
       },
-      {
-        label: "My Watchlist",
-        href: "/market-today",
-        icon: "fa-regular fa-heart",
-        key: "watchlist",
-      },
+      // {
+      //   label: "My Watchlist",
+      //   href: "/market-today",
+      //   icon: "fa-regular fa-heart",
+      //   key: "watchlist",
+      // },
     ];
 
     return (

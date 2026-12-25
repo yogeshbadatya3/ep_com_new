@@ -13,9 +13,9 @@ import { getIpoNews } from "../../../../lib/services/news";
 import { getRobots } from '../../../../lib/seo-env.js';
 
 const description =
-  "Explore upcoming IPOs in India with expected issue dates, price bands, lot sizes, listing details and other important IPO information.";
+  "Track upcoming IPOs in India with expected issue dates, price bands, lot sizes, listing details and new public issue updates.";
 const pageUrl = `${siteUrl}/ipo/upcoming`;
-const pageTitle = "Upcoming IPOs: Dates & Prices";
+const pageTitle = "Upcoming IPOs in India: Calendar, Dates & Prices";
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
 const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
 const pageKeywords = [
@@ -33,7 +33,7 @@ const pageKeywords = [
 const routeMetadata = createRouteMetadata("/ipo/upcoming");
 const baseMetadata = {
   ...routeMetadata,
-  title: pageTitle,
+  title: { absolute: pageTitle },
   description,
   keywords: pageKeywords,
   authors: [{ name: publisherName }],
@@ -77,7 +77,7 @@ export async function generateMetadata({ searchParams }) {
   const title = `${pageTitle}${page > 1 ? ` - Page ${page}` : ""}`;
   return {
     ...baseMetadata,
-    title,
+    title: { absolute: title },
     robots: getRobots(),
     alternates: { ...baseMetadata.alternates, canonical: url },
     openGraph: { ...baseMetadata.openGraph, title, url },
@@ -110,8 +110,8 @@ export default async function UpcomingIposPage({ searchParams }) {
     "@type": "CollectionPage",
     "@id": `${url}#webpage`,
     url,
-    name: "Upcoming IPOs in India",
-    description: description,
+    name: `${pageTitle}${page > 1 ? ` - Page ${page}` : ""}`,
+    description,
     inLanguage: "en-IN",
     isPartOf: {
       "@type": "WebSite",
@@ -119,6 +119,7 @@ export default async function UpcomingIposPage({ searchParams }) {
       name: "EquityPandit",
       url: siteUrl,
     },
+    publisher: { "@id": `${siteUrl}/#organization` },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -137,14 +138,14 @@ export default async function UpcomingIposPage({ searchParams }) {
         {
           "@type": "ListItem",
           position: 3,
-          name: "Upcoming IPOs",
-          item: `${siteUrl}/ipo/upcoming`,
+          name: `${pageTitle}${page > 1 ? ` - Page ${page}` : ""}`,
+          item: url,
         },
       ],
     },
     mainEntity: {
       "@type": "ItemList",
-      name: "Upcoming IPOs in India",
+      name: `${pageTitle}${page > 1 ? ` - Page ${page}` : ""}`,
       numberOfItems: initialRows.length,
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       itemListElement: visibleRows.map((item, index) => ({

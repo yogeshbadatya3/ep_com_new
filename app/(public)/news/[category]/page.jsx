@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { MarketPulseCard } from "../../../../components/common/market-pulse-card";
 import { categoryImageProps, categoryPageSize } from "../../../../lib/page-data/news-list.mjs";
-import { resolveRoute } from "../../../../lib/routes";
+import { resolveRoute, siteUrl } from "../../../../lib/routes";
 import { EP_ORIGIN } from "../../../../lib/server-api-config";
 import { fetchEpJson } from "../../../../lib/services/clients/ep-origin-client";
 import { getLatestNews } from "../../../../lib/services/news";
@@ -12,9 +12,26 @@ import { preloadNewsPhoto } from "../preload-news-photo";
 
 export const revalidate = 0;
 
+const newsShareImage = {
+  url: `${siteUrl}/images/brand/og-image.png`,
+  alt: "EquityPandit news and market updates",
+};
+
 export async function generateMetadata({ params }) {
   const { category } = await params;
-  return createRouteMetadata(`/news/${category}`);
+  const routeMetadata = createRouteMetadata(`/news/${category}`);
+
+  return {
+    ...routeMetadata,
+    openGraph: {
+      ...routeMetadata.openGraph,
+      images: [newsShareImage],
+    },
+    twitter: {
+      ...routeMetadata.twitter,
+      images: [newsShareImage.url],
+    },
+  };
 }
 
 export default async function NewsCategoryPage({ params }) {

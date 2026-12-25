@@ -1,6 +1,10 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 
-import { getWeeklyOutlook } from "../../../../lib/weekly-outlook";
+import {
+  getWeeklyOutlookForStock,
+  getWeeklyOutlookStock,
+} from "../../../../lib/weekly-outlook";
 import { siteUrl } from "../../../../lib/routes";
 import { getRobots } from "../../../../lib/seo-env";
 import { WeeklyOutlookDetail } from "./weekly-outlook-detail";
@@ -9,24 +13,41 @@ export const dynamicParams = true;
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+// Resolve the stock once across metadata and render, without making metadata
+// wait for the chart prediction request.
+const getCachedWeeklyOutlookStock = cache((slug) => getWeeklyOutlookStock(slug));
+const getCachedWeeklyOutlook = cache(async (slug) =>
+  getWeeklyOutlookForStock(await getCachedWeeklyOutlookStock(slug)),
+);
+
+function getStockSeoCopy(outlook, slug) {
+  const fallbackSymbol = String(slug || "").trim().toUpperCase();
+  const symbol = String(outlook?.stock?.symbol || fallbackSymbol).trim().toUpperCase();
+  const stockLabel = String(
+    outlook?.stock?.name || outlook?.stock?.displayName || symbol,
+  ).trim();
+  const title = `${symbol} Weekly Outlook: Key Levels | EquityPandit`;
+  const description =
+    `See the ${stockLabel} weekly outlook with technical analysis, key support and resistance levels, and the expected trading range.`;
+
+  return { symbol, stockLabel, title, description };
+}
+
 /* ==========================================================================
    METADATA
 ========================================================================== */
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  const stock = await getCachedWeeklyOutlookStock(slug);
 
-  const symbol = String(slug || "")
-    .trim()
-    .toUpperCase();
+  if (!stock) {
+    return {
+      title: "Weekly Stock Outlook | EquityPandit",
+      robots: getRobots({ noIndex: true }),
+    };
+  }
 
-  const stockLabel = symbol;
-  // Same title as the live www.equitypandit.com/<symbol>-outlook-for-the-week/
-  // pages, which already end with the brand
-  const title = `${stockLabel} Outlook for the Week - EquityPandit`;
-
-  const description =
-    `Read the latest ${stockLabel} weekly technical outlook, ` +
-    `including support, resistance, trading range and market outlook.`;
+  const { symbol, title, description } = getStockSeoCopy({ stock }, slug);
 
   const canonicalUrl = `${siteUrl}/weekly-outlook/${String(
     slug,
@@ -55,11 +76,18 @@ export async function generateMetadata({ params }) {
       url: canonicalUrl,
       siteName: "EquityPandit",
       type: "article",
+      images: [
+        {
+          url: `${siteUrl}/images/brand/og-image.png`,
+          alt: `${symbol} weekly stock outlook from EquityPandit`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`${siteUrl}/images/brand/og-image.png`],
     },
   };
 }
@@ -70,22 +98,15 @@ export async function generateMetadata({ params }) {
 export default async function WeeklyOutlookStockPage({ params }) {
   const { slug } = await params;
 
-  const symbol = String(slug || "")
-    .trim()
-    .toUpperCase();
-
-  const outlook = await getWeeklyOutlook(slug);
+  const outlook = await getCachedWeeklyOutlook(slug);
 
   if (!outlook) {
     notFound();
   }
 
   const stock = outlook.stock;
-  const stockLabel = stock?.displayName ?? stock?.symbol ?? symbol;
-  const pageTitle = `${symbol} Outlook for the Week - EquityPandit`;
-  const pageDescription =
-    `Read the latest ${stockLabel} weekly technical outlook, ` +
-    `including support, resistance, trading range and market outlook.`;
+  const { stockLabel, title: pageTitle, description: pageDescription } =
+    getStockSeoCopy(outlook, slug);
 
   const canonicalUrl = `${siteUrl}/weekly-outlook/${String(
     slug,
@@ -107,6 +128,12 @@ export default async function WeeklyOutlookStockPage({ params }) {
       isPartOf: {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      publisher: {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
         name: "EquityPandit",
         url: siteUrl,
       },
@@ -156,7 +183,7 @@ export default async function WeeklyOutlookStockPage({ params }) {
 
       about: {
         "@type": "Corporation",
-        name: stockLabel,
+        name: stock?.name ?? stockLabel,
         ...(stock?.symbol
           ? {
               tickerSymbol: String(stock.symbol).trim().toUpperCase(),

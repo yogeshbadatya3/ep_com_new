@@ -11,11 +11,9 @@ import { WeeklyOutlook } from "./weekly-outlook";
 import { getRobots } from "../../../lib/seo-env.js";
 
 const pageUrl = `${siteUrl}/weekly-outlook`;
-// Same title as the live www.equitypandit.com/weekly-outlook/ page, which
-// already ends with the brand
-const pageTitle = "Weekly Outlook - EquityPandit";
+const pageTitle = "Weekly Stock Market Outlook: Indian Stocks & Sectors";
 const pageDescription =
-  "Get the latest weekly stock market outlook, sector-wise analysis, and weekly outlook for Indian stocks. Check weekly market trends and stock outlook on EquityPandit.";
+  "Read this week’s Indian stock market outlook with sector trends, stock analysis, support, resistance and potential trading ranges.";
 const weeklyOutlookFaqs = [
   {
     question: "What is a weekly stock outlook?",
@@ -70,11 +68,18 @@ export const metadata = {
     url: pageUrl,
     siteName: "EquityPandit",
     type: "website",
+    images: [
+      {
+        url: `${siteUrl}/images/brand/og-image.png`,
+        alt: "EquityPandit weekly stock market outlook",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: pageTitle,
     description: pageDescription,
+    images: [`${siteUrl}/images/brand/og-image.png`],
   },
 };
 
@@ -197,6 +202,17 @@ async function OutlookStructuredData({ stocks, currentPage }) {
         name: "EquityPandit",
         url: siteUrl,
       },
+      publisher: {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      about: [
+        { "@type": "Thing", name: "Indian stock market weekly outlook" },
+        { "@type": "Thing", name: "Stock market technical analysis" },
+        { "@type": "Thing", name: "Sector market trends" },
+      ],
       breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
       mainEntity: { "@id": `${pageUrl}#outlooks` },
     },

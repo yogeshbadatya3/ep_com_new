@@ -155,16 +155,37 @@ const screenerFaqs = [
   ],
 ];
 
-export function ScreenerLandingPage() {
+export function ScreenerLandingPage({ description }) {
+  const pageUrl = `${siteUrl}/screener`;
+  const screenerItems = directoryGroups.flatMap((group) =>
+    group.tiles.map((tile) => ({
+      name: tile.label,
+      url: `${siteUrl}/screener/${tile.slug}`,
+    })),
+  );
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Stock Screener",
-    description:
-      "Find Indian stocks using ready-made screeners for gainers, losers, active stocks, circuits, technical signals and price filters.",
-    url: `${siteUrl}/screener`,
+    "@id": `${pageUrl}#webpage`,
+    name: "Stock Screener: NSE & BSE Stock Filters | EquityPandit",
+    description,
+    url: pageUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    publisher: { "@id": `${siteUrl}/#organization` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      numberOfItems: screenerItems.length,
+      itemListElement: screenerItems.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        ...item,
+      })),
+    },
     breadcrumb: {
       "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
       itemListElement: breadcrumbs.map((crumb, index) => ({
         "@type": "ListItem",
         position: index + 1,

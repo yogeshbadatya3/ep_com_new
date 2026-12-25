@@ -6,7 +6,23 @@ import { fetchHomeNewsPosts } from "../../../lib/services/clients/wordpress-clie
 import { preloadNewsPhoto } from "./preload-news-photo";
 import { createHomeNewsLoader } from "../../../lib/page-data/home-news.mjs";
 
-export const metadata = createRouteMetadata("/news");
+const routeMetadata = createRouteMetadata("/news");
+const newsShareImage = {
+  url: `${siteUrl}/images/brand/og-image.png`,
+  alt: "EquityPandit Indian stock market news",
+};
+
+export const metadata = {
+  ...routeMetadata,
+  openGraph: {
+    ...routeMetadata.openGraph,
+    images: [newsShareImage],
+  },
+  twitter: {
+    ...routeMetadata.twitter,
+    images: [newsShareImage.url],
+  },
+};
 export const revalidate = 0;
 
 const PER_PAGE = 5;
@@ -23,19 +39,26 @@ export default function NewsPage() {
 
   const initialPosts = loadNews(preloadNewsPhoto);
   const pageRoute = { ...route, dynamic: false };
-  const title = pageRoute.params?.category ? `${titleFromSlug(pageRoute.params.category)} News` : "Latest News";
+  const title = pageRoute.params?.category
+    ? `${titleFromSlug(pageRoute.params.category)} News`
+    : "Indian Stock Market News";
+  const canonicalUrl = `${siteUrl}${metadata.alternates.canonical}`;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: pageRoute.metaTitle ?? pageRoute.title,
-    description: pageRoute.metaDescription ?? pageRoute.description,
-    url: `${siteUrl}${pageRoute.canonicalPath}`,
-    isPartOf: { "@type": "WebSite", name: "EquityPandit", url: siteUrl },
+    "@id": `${canonicalUrl}#webpage`,
+    name: metadata.openGraph.title,
+    description: metadata.description,
+    url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    publisher: { "@id": `${siteUrl}/#organization` },
     breadcrumb: {
       "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-        { "@type": "ListItem", position: 2, name: title, item: `${siteUrl}${pageRoute.canonicalPath}` }
+        { "@type": "ListItem", position: 2, name: title, item: canonicalUrl }
       ]
     }
   };
