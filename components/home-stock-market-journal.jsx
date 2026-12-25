@@ -83,7 +83,7 @@ export default function StockMarketJournal() {
   };
 
   return (
-    <section ref={journalRef} className="bg-body rounded-3">
+    <section ref={journalRef} className="bg-secondary bg-opacity-10 rounded-3">
       {/* Same side padding as the page shell, so content lines up with it */}
       <div
         className="container-fluid px-2 px-xl-4 py-3 py-md-4"
