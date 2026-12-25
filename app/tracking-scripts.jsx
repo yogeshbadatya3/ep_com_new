@@ -1,11 +1,18 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { isProduction } from "../lib/seo-env";
 
 const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
-const clarityId = process.env.NEXT_PUBLIC_MICROSOFT_CLARITY_ID;
-const facebookPixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
+// Public vendor IDs supplied for the live site. Deployment env vars can
+// override them without requiring a code change.
+const clarityId = process.env.NEXT_PUBLIC_MICROSOFT_CLARITY_ID || "qblwbokgmj";
+const facebookPixelId =
+  process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID || "3073641249573162";
 
 export function TrackingScripts() {
   if (!isProduction) {
@@ -14,6 +21,8 @@ export function TrackingScripts() {
 
   return (
     <>
+      <FacebookPixelRouteViews />
+
       {gtmId ? (
         <Script id="google-tag-manager" strategy="afterInteractive">
           {`
@@ -57,21 +66,51 @@ export function TrackingScripts() {
       ) : null}
 
       {facebookPixelId ? (
-        <Script id="facebook-pixel" strategy="afterInteractive">
-          {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${facebookPixelId}');
-            fbq('track', 'PageView');
-          `}
-        </Script>
+        <>
+          <Script id="facebook-pixel" strategy="afterInteractive">
+            {`
+              !function(f,b,e,v,n,t,s)
+              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+              n.queue=[];t=b.createElement(e);t.async=!0;
+              t.src=v;s=b.getElementsByTagName(e)[0];
+              s.parentNode.insertBefore(t,s)}(window, document,'script',
+              'https://connect.facebook.net/en_US/fbevents.js');
+              fbq('init', '${facebookPixelId}');
+              fbq('track', 'PageView');
+            `}
+          </Script>
+          <noscript>
+            <img
+              height="1"
+              width="1"
+              style={{ display: "none" }}
+              src={`https://www.facebook.com/tr?id=${encodeURIComponent(facebookPixelId)}&ev=PageView&noscript=1`}
+              alt=""
+            />
+          </noscript>
+        </>
       ) : null}
     </>
   );
+}
+
+function FacebookPixelRouteViews() {
+  const pathname = usePathname();
+  const previousPathname = useRef(null);
+
+  useEffect(() => {
+    if (previousPathname.current === null) {
+      previousPathname.current = pathname;
+      return;
+    }
+
+    if (pathname && pathname !== previousPathname.current) {
+      previousPathname.current = pathname;
+      window.fbq?.("track", "PageView");
+    }
+  }, [pathname]);
+
+  return null;
 }
