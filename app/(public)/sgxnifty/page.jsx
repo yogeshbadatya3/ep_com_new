@@ -18,9 +18,9 @@ export const revalidate = 0;
 
 // Same title and description as the live www.equitypandit.com/sgxnifty/
 // page. The title is used as is, without the layout's " | EquityPandit".
-const title = "SGX Nifty Live Price Today: Latest Price, Market Cues & Analysis";
+const title = "SGX Nifty Live Price Today | Market Cues & Analysis";
 const description =
-  "Follow SGX Nifty live price and market cues for the Nifty 50 opening. Check current trends, trading hours, futures context and how GIFT Nifty relates to SGX Nifty.";
+  "Follow SGX Nifty live price and Nifty 50 opening cues. Explore SGX Nifty history, trading hours, and futures context.";
 // No trailing slash: /sgxnifty/ redirects to /sgxnifty (trailingSlash: false)
 // and the sitemap lists /sgxnifty.
 const path = "/sgxnifty";
