@@ -7,32 +7,10 @@ import { StickySidebar } from "../../../components/common/sticky-sidebar";
 const INDEX_ORDER = ["SENSEX", "NIFTY", "BANKNIFTY", "FINNIFTY"];
 
 const INDEX_CONFIG = {
-  SENSEX: {
-    extraLink: {
-      href: "https://www.equitypandit.com/weekly-outlook/",
-      text: "View Weekly Outlook For Major Stocks.",
-    },
-  },
   NIFTY: {
     promo: {
       href: "https://equitypandit.in/next-multibagger?sr=PREDICTION-LINK&utm_source=PREDICTION-LINK&utm_medium=EP_Com&utm_campaign=Redirect&utm_id=EP_com&utm_content=Link",
       text: "The multibagger stock for April 2026 will be released soon!",
-    },
-    extraLink: {
-      href: "https://www.equitypandit.com/unicorn/market-prediction",
-      text: "View NIFTY Full Analysis at UNICORN SIGNALS",
-    },
-  },
-  BANKNIFTY: {
-    extraLink: {
-      href: "https://www.equitypandit.com/unicorn/market-prediction",
-      text: "View BANKNIFTY Full Analysis at UNICORN SIGNALS",
-    },
-  },
-  FINNIFTY: {
-    extraLink: {
-      href: "https://www.equitypandit.com/unicorn/market-prediction",
-      text: "View FINNIFTY Full Analysis at UNICORN SIGNALS",
     },
   },
 };
@@ -279,6 +257,9 @@ async function PredictionCards({ predictions }) {
 
   return (
     <>
+      <h2 className="h4 fw-semibold text-body-emphasis mt-3 mb-2">
+        Today's Index Outlook
+      </h2>
       {updatedAt && (
         <time dateTime={updatedAt.iso} className="small text-secondary">
           Last Updated At: {updatedAt.label}
@@ -312,9 +293,9 @@ async function PredictionCards({ predictions }) {
           <div key={idx.key} className="mb-4 mt-4">
             <div className="">
               <div className="d-flex justify-content-between align-items-start mb-3">
-                <h2 className="text-danger fs-4 fw-medium mb-0">
+                <h3 className="text-danger fs-4 fw-medium mb-0">
                   {idx.key} Prediction
-                </h2>
+                </h3>
               </div>
 
               <p className="text-body-emphasis mb-3">
@@ -399,18 +380,6 @@ async function PredictionCards({ predictions }) {
                 </div>
               </div>
 
-              {config.extraLink && (
-                <h4 className="d-none mt-3 mb-0">
-                  <i>
-                    Click here to{" "}
-                    <a href={config.extraLink.href}>
-                      <b className="text-primary text-decoration-underline">
-                        {config.extraLink.text}
-                      </b>
-                    </a>
-                  </i>
-                </h4>
-              )}
             </div>
           </div>
         );

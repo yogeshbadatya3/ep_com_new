@@ -8,17 +8,17 @@ export const revalidate = 0;
 
 const PAGE_URL = `${siteUrl}/prediction`;
 const HOME_URL = `${siteUrl}/`;
-const PAGE_TITLE = "Market Prediction - EquityPandit";
+const PAGE_TITLE = "Indian Market Prediction Today | Nifty, Sensex & More";
 const PRIMARY_IMAGE_URL = `${siteUrl}/images/brand/favicon-192x192.png`;
 const LOGO_URL = `${siteUrl}/images/brand/ep-logo.png`;
 
 const pageDescription =
-  "Read The Most Accurate Prediction On Indian Stock Market, Nifty, BankNifty, FinNifty and Sensex For Today Only At EquityPandit.";
+  "Get today's Indian market outlook with Nifty, Bank Nifty, FinNifty and Sensex trends, support, resistance and key levels.";
 const routeMetadata = createRouteMetadata("/prediction");
 
 export const metadata = {
   ...routeMetadata,
-  // PAGE_TITLE already ends with the brand, so skip the layout template
+  // Keep this title concise and use it as-is without the layout brand suffix.
   title: { absolute: PAGE_TITLE },
   description: pageDescription,
   authors: [{ name: "EquityPandit" }],
@@ -38,7 +38,7 @@ export const metadata = {
     url: PAGE_URL,
     siteName: "EquityPandit",
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
     images: [
       {
         url: PRIMARY_IMAGE_URL,
@@ -76,12 +76,12 @@ export default function PredictionPage() {
         dateModified,
         description: pageDescription,
         breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
-        inLanguage: "en-US",
+        inLanguage: "en-IN",
         potentialAction: [{ "@type": "ReadAction", target: [PAGE_URL] }],
       },
       {
         "@type": "ImageObject",
-        inLanguage: "en-US",
+        inLanguage: "en-IN",
         "@id": `${PAGE_URL}#primaryimage`,
         url: PRIMARY_IMAGE_URL,
         contentUrl: PRIMARY_IMAGE_URL,
@@ -101,7 +101,8 @@ export default function PredictionPage() {
           {
             "@type": "ListItem",
             position: 2,
-            name: "prediction",
+            name: "Market Prediction",
+            item: PAGE_URL,
           },
         ],
       },
@@ -123,7 +124,7 @@ export default function PredictionPage() {
             "query-input": "required name=search_term_string",
           },
         ],
-        inLanguage: "en-US",
+        inLanguage: "en-IN",
       },
       {
         "@type": "Organization",
@@ -132,7 +133,7 @@ export default function PredictionPage() {
         url: HOME_URL,
         logo: {
           "@type": "ImageObject",
-          inLanguage: "en-US",
+          inLanguage: "en-IN",
           "@id": `${siteUrl}/#/schema/logo/image/`,
           url: LOGO_URL,
           contentUrl: LOGO_URL,
