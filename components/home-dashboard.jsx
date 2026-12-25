@@ -1008,7 +1008,7 @@ function MustReadMobileStory({ item, nearby }) {
               <HomeSectionImage
                 nearby={nearby}
                 src={item.image}
-                alt=""
+                alt={item.title}
                 className="w-100 h-100 object-fit-cover"
                 fill
                 sizes="33vw"
@@ -2443,7 +2443,7 @@ export function HomeDashboard({
   );
 
   return (
-    <main className="dashboard-main bg-secondary bg-opacity-10">
+    <main className="dashboard-main">
       {/* Page H1 for search engines and screen readers; not shown on screen */}
       {heading ? <h1 className="visually-hidden">{heading}</h1> : null}
       {/* ============================================================
@@ -2469,7 +2469,7 @@ export function HomeDashboard({
           {/* News */}
           <div className="col-12 col-xl-9 d-flex flex-column ">
             <div
-              className="rounded-3 bg-body p-3"
+              // className="rounded-3 bg-body p-3"
               style={{ order: marketLive?.isMarketOpen === false ? -4 : 1 }}
             >
               <div className="">
@@ -2577,7 +2577,9 @@ export function HomeDashboard({
                             <PressableLink
                               href={newsHref(
                                 heroNews,
-                                activeNewsTab === "all" ? undefined : activeNewsTab,
+                                activeNewsTab === "all"
+                                  ? undefined
+                                  : activeNewsTab,
                               )}
                               className="d-block text-decoration-none"
                               aria-label={heroNews.title}
@@ -2586,7 +2588,7 @@ export function HomeDashboard({
                                 {heroNews.image ? (
                                   <Image
                                     src={heroNews.image}
-                                    alt=""
+                                    alt={heroNews.title}
                                     className="w-100 border h-100 rounded-2 object-fit-cover"
                                     fill
                                     sizes="33vw"
@@ -2603,7 +2605,9 @@ export function HomeDashboard({
                             <PressableLink
                               href={newsHref(
                                 heroNews,
-                                activeNewsTab === "all" ? undefined : activeNewsTab,
+                                activeNewsTab === "all"
+                                  ? undefined
+                                  : activeNewsTab,
                               )}
                               className="d-block text-decoration-none text-body"
                             >
@@ -2615,53 +2619,53 @@ export function HomeDashboard({
                         </div>
                       </div>
                       <div className="d-none d-md-block">
-                      <PressableLink
-                        href={newsHref(
-                          heroNews,
-                          activeNewsTab === "all" ? undefined : activeNewsTab,
-                        )}
-                        className="text-decoration-none text-body"
-                      >
-                        <div className="row g-0 align-items-stretch">
-                          <div className="col-12 col-md-5">
-                            <div className="pe-md-4">
-                              <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body">
-                                {heroNews.image ? (
-                                  <HeroPhoto
-                                    key={heroNews.image}
-                                    src={heroNews.image}
-                                    alt={heroNews.title}
-                                  />
-                                ) : (
-                                  <div className="w-100 h-100 bg-body-secondary d-flex align-items-center justify-content-center">
-                                    <i className="fa-regular fa-image fa-2x text-secondary" />
-                                  </div>
+                        <PressableLink
+                          href={newsHref(
+                            heroNews,
+                            activeNewsTab === "all" ? undefined : activeNewsTab,
+                          )}
+                          className="text-decoration-none text-body"
+                        >
+                          <div className="row g-0 align-items-stretch">
+                            <div className="col-12 col-md-5">
+                              <div className="pe-md-4">
+                                <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body">
+                                  {heroNews.image ? (
+                                    <HeroPhoto
+                                      key={heroNews.image}
+                                      src={heroNews.image}
+                                      alt={heroNews.title}
+                                    />
+                                  ) : (
+                                    <div className="w-100 h-100 bg-body-secondary d-flex align-items-center justify-content-center">
+                                      <i className="fa-regular fa-image fa-2x text-secondary" />
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-12 col-md-7">
+                              <div className="h-100 d-flex flex-column justify-content-start pt-3 pt-md-0">
+                                <h3 className="fw-bold fs-3 mb-3 text-body-emphasis title-link">
+                                  {heroNews.title}
+                                </h3>
+                                {heroNews.excerpt && (
+                                  <p
+                                    className="text-body-secondary mb-0 lh-base fs-6"
+                                    style={{
+                                      display: "-webkit-box",
+                                      WebkitLineClamp: 3,
+                                      WebkitBoxOrient: "vertical",
+                                      overflow: "hidden",
+                                    }}
+                                  >
+                                    {heroNews.excerpt}
+                                  </p>
                                 )}
                               </div>
                             </div>
                           </div>
-                          <div className="col-12 col-md-7">
-                            <div className="h-100 d-flex flex-column justify-content-start pt-3 pt-md-0">
-                              <h3 className="fw-bold fs-3 mb-3 text-body-emphasis title-link">
-                                {heroNews.title}
-                              </h3>
-                              {heroNews.excerpt && (
-                                <p
-                                  className="text-body-secondary mb-0 lh-base fs-6"
-                                  style={{
-                                    display: "-webkit-box",
-                                    WebkitLineClamp: 3,
-                                    WebkitBoxOrient: "vertical",
-                                    overflow: "hidden",
-                                  }}
-                                >
-                                  {heroNews.excerpt}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </PressableLink>
+                        </PressableLink>
                       </div>
                     </article>
                   )}
@@ -2694,7 +2698,7 @@ export function HomeDashboard({
                                   {item.image ? (
                                     <Image
                                       src={item.image}
-                                      alt=""
+                                      alt={item.title}
                                       className="w-100 border h-100 rounded-2 object-fit-cover"
                                       fill
                                       sizes="33vw"
@@ -2789,7 +2793,7 @@ export function HomeDashboard({
                     </div>
                   )}
 
-                  <div className="mt-3 mt-md-4 mb-4 text-center">
+                  <div className="mt-3 mt-md-4 mb-0 text-center">
                     <PressableLink
                       href={viewMoreNewsHref}
                       className="text-primary text-decoration-none fw-semibold small"
@@ -2810,7 +2814,7 @@ export function HomeDashboard({
             >
               <div className="overflow-hidden d-flex flex-column">
                 {/* One card: Market Breadth on top, Market Action table below */}
-                <div className="rounded-3 bg-body overflow-hidden">
+                <div className="rounded-3 border bg-body overflow-hidden">
                   {/* Body: gauge + counts on the left, sector tiles on the right */}
                   <div className="row g-0 flex-grow-1 border-bottom bg-body overflow-hidden mx-0">
                     {/* Market Breadth */}
@@ -3159,7 +3163,7 @@ export function HomeDashboard({
                   </div>
 
                   {/* Market Action: one tabbed table for all sizes, like Market Today */}
-                  <section className="p-3">
+                  <section className="p-3 pb-0">
                     <MarketActionTabbedTable
                       group={marketActionMergedGroup}
                       tabVariant="underline"
@@ -3178,7 +3182,7 @@ export function HomeDashboard({
             {/* Today's IPO, below Market Today */}
             {hasVisibleIpos && (
               <div
-                className="overflow-hidden mb-4 rounded-3 bg-body p-3"
+                className="overflow-hidden mb-4 rounded-3 bg-body p-3 pb-0"
                 style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
               >
                 {/* Title, then underline tabs like the Stock Insights table */}
@@ -3250,7 +3254,7 @@ export function HomeDashboard({
             {/* Top Rating Stocks + Near 52 Week High / Low */}
             {/* One tabbed table for all sizes, like Market Today */}
             <div
-              className="rounded-3 bg-body p-3"
+              // className="rounded-3 bg-body p-3"
               ref={marketScanSectionRef}
               style={{ order: marketLive?.isMarketOpen === false ? -1 : 3 }}
             >
@@ -3282,7 +3286,7 @@ export function HomeDashboard({
             )}
             {(fiiDii || initialFiiDiiData) && (
               <div className="mb-4 mt-4 mb-xl-3 mt-xl-3  ">
-                <div className="rounded-3 bg-body p-3">
+                <div className="rounded-3 border p-3">
                   {fiiDii ? (
                     <>
                       {/* Header: calendar badge, title, View details */}
@@ -3442,7 +3446,7 @@ export function HomeDashboard({
 
             {/* Market Calendar */}
             <div className="mt-3">
-              <div className="rounded-3 p-3 bg-body">
+              <div className="rounded-3 p-3 border">
                 {/* Header: title (links to the full calendar) and month */}
 
                 <div className="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
@@ -3553,7 +3557,7 @@ export function HomeDashboard({
 
             {/* Tools & Screeners: in the sidebar, below Market Calendar */}
             <section className="col-12 mt-3 mt-xl-3">
-              <div className="bg-body p-3 rounded-3">
+              <div className="border p-3 rounded-3">
                 <div className="h-100 d-flex flex-column">
                   {/* HEADER */}
                   <div className="d-flex align-items-center justify-content-between mb-2 pb-1">
@@ -3655,7 +3659,7 @@ export function HomeDashboard({
 
         {/* ========== WEEKLY OUTLOOK ========== */}
         <section className="mb-4" ref={weeklyOutlookRef}>
-          <div className="mt-0 mb-0 p-3 bg-body rounded-3">
+          <div className="mt-0 mb-0 rounded-3">
             <div className="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
               <PressableLink
                 href="/weekly-outlook"
@@ -3893,7 +3897,9 @@ export function HomeDashboard({
 
         {/* MUST READS (outside the page shell; same side padding as it) */}
         <section ref={readsRef} className="mb-4">
-          <div className="bg-body p-3 rounded-3">
+          <div 
+          // className="bg-body p-3 rounded-3"
+          >
             <div className="d-flex align-items-center justify-content-between mb-2 pb-1">
               <PressableLink
                 href="/news"
@@ -3923,7 +3929,7 @@ export function HomeDashboard({
                 </div>
 
                 <div
-                  className="row g-3 flex-nowrap flex-lg-wrap overflow-x-auto pb-2 d-none d-md-flex"
+                  className="row g-3 flex-nowrap flex-lg-wrap overflow-x-auto d-none d-md-flex"
                   style={{
                     scrollbarWidth: "none",
                     msOverflowStyle: "none",
@@ -3968,8 +3974,8 @@ export function HomeDashboard({
                             />
                           </div>
 
-                          <div className="py-3 d-flex flex-column">
-                            <h3 className="fw-semibold text-body-emphasis mb-3 lh-sm fs-6 title-link">
+                          <div className="pt-3 d-flex flex-column">
+                            <h3 className="fw-semibold text-body-emphasis lh-sm fs-6 title-link">
                               {item.title}
                             </h3>
 

@@ -84,9 +84,9 @@ const pageUrl = `${siteUrl}/`;
 // www.equitypandit.com home page.
 const pageTitle = "Stock Market Today: Live NSE, BSE Updates";
 const seoTitle =
-  "EquityPandit | Breaking News, NSE/BSE, Share Price, Nifty, Sensex Today";
+  "Stock Market Today: NSE, BSE, Nifty & Sensex | EquityPandit";
 const pageDescription =
-  "Latest News For Indian Stock Market, Sensex, Nifty, World, India, Politics, Economy, Business, Startups and Technology. Get The Stock Price and Analysis.";
+  "Live Indian stock market news, NSE and BSE updates, Nifty and Sensex trends, share prices, analysis and IPO news.";
 const shareImage = {
   url: "/images/brand/og-image.png",
   width: 1200,

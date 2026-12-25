@@ -229,7 +229,7 @@ async function IndexConstituents({
     "@type": "CollectionPage",
     "@id": `${canonicalUrl}#webpage`,
     url: canonicalUrl,
-    name:
+    title:
       liveIndexSeo[slug]?.title ?? `${index.name} Companies and Stocks List`,
     description,
     inLanguage: "en-IN",

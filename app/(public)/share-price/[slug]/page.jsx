@@ -13,7 +13,7 @@ import RatingBreakdownTabs from "./rating-breakdown-tabs";
 import StockSectionNav from "./stock-section-nav";
 import SharePriceFaq from "./share-price-faq";
 import DeferredSectionsClient from "./deferred-sections-client";
-import { BootstrapPageShellFluid } from "../../../../components/bootstrap-page-shell-fluid";
+import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { CommonSidebar } from "../../../../components/common/common-sidebar";
 import {
@@ -329,7 +329,7 @@ export default async function SharePriceDetailPage({ params }) {
         }}
       />
 
-      <BootstrapPageShellFluid>
+      <BootstrapPageShell>
         <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 gap-md-3 mb-3">
           <div className="overflow-hidden ps-2" style={{ minWidth: 0 }}>
             <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
@@ -461,7 +461,7 @@ export default async function SharePriceDetailPage({ params }) {
             <CommonSidebar ariaLabel={`${companyName} related market links`} />
           </aside> */}
         </WatchlistLayout>
-      </BootstrapPageShellFluid>
+      </BootstrapPageShell>
     </main>
   );
 }
