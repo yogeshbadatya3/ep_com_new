@@ -3,18 +3,18 @@
 export const sgxNiftyFaqItems = [
   [
     "Why Do Investors Use SGX Nifty?",
-    "Investors use SGX Nifty to hedge risks, trade Nifty futures, and get early signals on NSE Nifty's movement. Its long trading hours make it useful for global traders.",
+    "Investors used it to hedge risks, trade index futures, and get an early signal on the benchmark's movement. Its long trading hours made it useful for global traders.",
   ],
   [
     "How is SGX Nifty Settled?",
-    "SGX Nifty is cash-settled, meaning traders do not get actual shares. Instead, they settle the difference between the contract price and the closing price.",
+    "The contract was cash-settled, so traders did not receive shares. Instead, they settled the difference between its price and the closing value.",
   ],
   [
     "Does SGX Nifty Affect Indian Markets?",
-    "Yes, SGX Nifty moves before NSE opens, giving an early idea of market trends. Indian traders check it to predict how Nifty might perform.",
+    "Yes, it traded before NSE opened and gave an early indication of market trends. Indian traders used it to assess how the benchmark might perform.",
   ],
   [
     "Can Anyone Trade SGX Nifty?",
-    "No, only institutional investors and foreign traders can access SGX Nifty. Retail investors in India cannot trade it directly.",
+    "No. Access was limited to institutional investors and foreign traders. Retail investors in India could not trade the contract directly.",
   ],
 ];

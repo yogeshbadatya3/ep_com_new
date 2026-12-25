@@ -16,7 +16,7 @@ const pageUrl = `${siteUrl}/fii-dii-data`;
 // layout's " | EquityPandit"
 const pageTitle = "FII DII Data: Live FII & DII Trading Activity on NSE & BSE";
 const pageDescription =
-  "Track the FII DII Data. Understand foreign and domestic institutional investment activity to predict the Banknifty, Nifty & Sensex with buy/sell in cash, f&o & Net";
+  "See FII and DII cash, F&O and net flows to track institutional buying and selling and assess Indian market sentiment.";
 const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
 const logoUrl = `${siteUrl}/images/brand/ep-logo.png`;

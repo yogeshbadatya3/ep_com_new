@@ -325,10 +325,10 @@ function SgxArticle({ quotePromise }) {
           SGX Nifty Introduction
         </h3>
         <p className="text-body-secondary">
-          SGX Nifty is a key offshore derivative of India's CNX Nifty, traded on
-          the Singapore Exchange (SGX). It allows global investors, including
-          FIIs, to track and trade Nifty Futures without direct exposure to
-          Indian markets. As a futures-based instrument, SGX Nifty provides an
+          The contract was an offshore derivative tracking India's Nifty 50,
+          traded on the Singapore Exchange (SGX). It allowed global investors,
+          including FIIs, to trade index futures without direct exposure to
+          Indian markets. As a futures-based instrument, it provided an
           efficient gateway to India's stock market for international traders.
         </p>
 
@@ -345,10 +345,10 @@ function SgxArticle({ quotePromise }) {
           What are the Timings of SGX Nifty?
         </h3>
         <p className="text-body-secondary">
-          SGX Nifty trades for 21 hours daily, from 6:30 AM to 3:40 PM and 4:35
-          PM to 2:45 AM. This long trading window overlaps with markets in
+          It traded for 21 hours daily, from 6:30 AM to 3:40 PM and 4:35
+          PM to 2:45 AM. This long trading window overlapped with markets in
           Europe, Asia, and the Americas, allowing global investors to react to
-          economic trends. It also helps traders plan hedging strategies with
+          economic trends. It also helped traders plan hedging strategies with
           real-time market data.
         </p>
 
@@ -356,24 +356,23 @@ function SgxArticle({ quotePromise }) {
           How Does SGX Nifty Function?
         </h3>
         <p className="text-body-secondary">
-          SGX Nifty helps predict the Indian stock market's opening trend as it
-          moves in line with NSE Nifty. Since the Singapore market opens about
-          two hours earlier, it provides an early indication of market
-          sentiment. Both countries share economic ties, making SGX Nifty a
-          useful tool for traders and financial institutions to anticipate Nifty
-          movements and give trading recommendations before the Indian market
-          opens.
+          The contract helped traders gauge the Indian market's opening trend
+          because it moved in line with the domestic benchmark. Since the
+          Singapore market opened earlier, it offered an early indication of
+          sentiment. Economic ties between the countries made this an
+          informative reference for traders and financial institutions before
+          the Indian market opened.
         </p>
 
         <h3 className="fs-4 fw-bold mt-4 mb-3 text-body-emphasis">
           Can SGX Nifty Predict Market Trends?
         </h3>
         <p className="text-body-secondary">
-          Indian traders start their day by checking SGX Nifty, as it trades
-          before the Indian market opens. Its live movement gives an early
-          indication of Nifty's likely trend. Traders then analyse expert views
-          on TV, consult financial advisors, or receive updates via calls,
-          online platforms, and SMS alerts for further insights.
+          Indian traders once checked the contract before the local market
+          opened. Its movement gave an early indication of the benchmark's
+          likely direction. They could then review expert analysis, consult
+          financial advisers, or follow updates through calls, online
+          platforms, and SMS alerts.
         </p>
         <p className="text-body-secondary">
           You can also check{" "}
@@ -381,7 +380,7 @@ function SgxArticle({ quotePromise }) {
             Market Prediction
           </Link>{" "}
           and share price analysis on Equitypandit. We are showing the current
-          data for SGX Nifty, however, with the change to{" "}
+          data for the former SGX contract. It has since moved to{" "}
           <Link className="text-primary fw-semibold" href="/giftnifty">
             GIFT Nifty
           </Link>

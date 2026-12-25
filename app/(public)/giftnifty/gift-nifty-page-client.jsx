@@ -389,8 +389,8 @@ function GiftNiftyArticle() {
         GIFT Nifty Trading Hours and Sessions
       </h2>
       <p className="text-body-secondary">
-        GIFT Nifty trades approximately 21 hours a day, Monday to Friday, in two
-        sessions.
+        The contract trades approximately 21 hours a day, Monday to Friday, in
+        two sessions.
       </p>
       <ArticleTable
         columns={[
@@ -421,10 +421,10 @@ function GiftNiftyArticle() {
       </h3>
       <p className="text-body-secondary">
         Session 1 opens nearly three hours before NSE at 9:15 AM IST. During
-        this window, GIFT Nifty absorbs overnight US market performance, Asian
+        this window, it absorbs overnight US market performance, Asian
         cues, USD/INR movement, and crude oil prices. The gap between the
-        previous Nifty close and GIFT Nifty around 9:00 AM helps signal whether
-        India may open with a gap-up or gap-down.
+        previous index close and its value around 9:00 AM helps signal whether
+        India may open higher or lower.
       </p>
       <h3 className="fs-5 fw-bold mt-4 mb-2 text-body-emphasis">
         Why Session 2 Matters for Global Events
@@ -433,7 +433,7 @@ function GiftNiftyArticle() {
         Session 2 overlaps with European close and the full US trading session.
         Events like Federal Reserve decisions, US inflation data, or
         geopolitical developments after Indian market hours are reflected in
-        GIFT Nifty before India opens the next morning.
+        its price before India opens the next morning.
       </p>
 
       <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
@@ -480,9 +480,10 @@ function GiftNiftyArticle() {
         ]}
       />
       <p className="text-body-secondary">
-        The underlying product is identical: both track Nifty 50. Only exchange,
+        The underlying product is identical: both track the same benchmark.
+        Only the exchange,
         regulator, location, and trading hours changed. The move was a
-        structural migration of offshore Nifty liquidity from Singapore to
+        structural migration of offshore derivatives liquidity from Singapore to
         India.
       </p>
 
@@ -614,10 +615,10 @@ function GiftNiftyArticle() {
         How GIFT Nifty Affects the Indian Stock Market
       </h2>
       <p className="text-body-secondary">
-        GIFT Nifty is the primary signal Indian traders use every morning to
-        assess gap-up or gap-down opening conditions before NSE opens. Traders
-        compare GIFT Nifty with the previous Nifty 50 close, global indices,
-        crude oil, currency moves, and institutional activity.
+        The contract is a key signal Indian traders use to assess gap-up or
+        gap-down opening conditions before NSE opens. Traders compare its value
+        with the previous benchmark close, global indices, crude oil, currency
+        moves, and institutional activity.
       </p>
       <p className="text-body-secondary">
         Put the overnight signal in context with the live{" "}
@@ -630,8 +631,8 @@ function GiftNiftyArticle() {
       </h3>
       <ul className="text-body-secondary">
         <li>
-          Compare GIFT Nifty with the previous Nifty Futures close to estimate
-          opening gap.
+          Compare the contract with the previous domestic futures close to
+          estimate the opening gap.
         </li>
         <li>
           Watch premium or discount against local futures before the Indian
@@ -646,7 +647,7 @@ function GiftNiftyArticle() {
         Gap-Up and Gap-Down Openings
       </h3>
       <p className="text-body-secondary">
-        A higher GIFT Nifty reading usually points to positive opening
+        A higher reading usually points to positive opening
         sentiment, while a lower reading warns of possible weakness. The signal
         works best when global markets, currency, and institutional flows are
         pointing in the same direction.
@@ -763,7 +764,7 @@ function GiftNiftyArticle() {
         How Reliable is GIFT Nifty as a Market Indicator?
       </h2>
       <p className="text-body-secondary">
-        GIFT Nifty is a reliable pre-market indicator for Nifty 50, but it is
+        It is a useful pre-market indicator for the benchmark, but it is
         not infallible.
       </p>
       <p className="text-body-emphasis">
@@ -792,16 +793,16 @@ function GiftNiftyArticle() {
         <strong className="text-body-emphasis">
           Rule of thumb for traders:
         </strong>{" "}
-        Treat GIFT Nifty as the first cue, then confirm it with US market close,
-        Asian indices, USD/INR, crude oil, and pre-open domestic news.
+        Treat the contract as the first cue, then confirm it with the US market
+        close, Asian indices, USD/INR, crude oil, and pre-open domestic news.
       </p>
 
       <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
         GIFT Nifty Monthly Turnover & Growth
       </h2>
       <p className="text-body-secondary">
-        Since launch in July 2023, GIFT Nifty has seen rising institutional
-        participation.
+        Since its launch in July 2023, the contract has seen rising
+        institutional participation.
       </p>
       <ul className="text-body-secondary">
         <li>
