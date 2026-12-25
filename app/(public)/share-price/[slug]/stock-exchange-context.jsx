@@ -74,6 +74,7 @@ export function SharePriceChart({ companySymbol }) {
       companySymbol={companySymbol}
       exchange={exchange}
       quoteData={quotes[exchange] ?? null}
+      chartHeight={330}
     />
   );
 }

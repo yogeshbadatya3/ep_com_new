@@ -178,6 +178,7 @@ export default function StockPerformanceChart({
   defaultPeriod = "3M",
   quoteData,
   refreshKey,
+  chartHeight = 250,
 }) {
   const canvasRef = useRef(null);
   const chartRef = useRef(null);
@@ -1071,7 +1072,7 @@ function getChartApiUrl(period) {
       <div
         className="w-100 position-relative"
         style={{
-          height: "250px",
+          height: `${chartHeight}px`,
         }}
       >
         <canvas
