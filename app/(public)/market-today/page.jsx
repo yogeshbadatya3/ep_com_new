@@ -27,16 +27,32 @@ const MarketScanTables = nextDynamic(() =>
   import("./MarketScanTables").then((mod) => mod.MarketScanTables),
 );
 
-export const metadata = createRouteMetadata("/market-today");
+const routeMetadata = createRouteMetadata("/market-today");
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 export const revalidate = 0;
 
 const breadcrumbs = getBreadcrumbs("/market-today");
 const pageUrl = `${siteUrl}/market-today`;
-const pageTitle = "Stock Market Today: Nifty, Sensex, Gainers & Market Breadth";
+const pageTitle = "Stock Market Today: Nifty, Sensex & Market Breadth";
 const pageDescription =
-  "Track Indian stock market today with Nifty, Sensex, Bank Nifty, market breadth, top gainers, losers, 52-week highs/lows and world market cues.";
+  "Today's Indian market: Nifty, Sensex, Bank Nifty, market breadth, top movers, 52-week highs and lows, and global cues.";
+
+export const metadata = {
+  ...routeMetadata,
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  openGraph: {
+    ...routeMetadata.openGraph,
+    title: pageTitle,
+    description: pageDescription,
+  },
+  twitter: {
+    ...routeMetadata.twitter,
+    title: pageTitle,
+    description: pageDescription,
+  },
+};
 
 export default function MarketTodayPage() {
   // Start both feeds once, without blocking the chart or the page shell.
