@@ -18,35 +18,32 @@ import {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// <title> and description of the matching live www.equitypandit.com pages,
-// the index company lists (/list/nifty-50-companies, /list/sensex-companies
-// and so on): like this page, they show the index's stocks and weightage.
-// Nifty 100 and Nifty 500 have no live description, so they keep ours.
+// Route-specific search copy, also reused by the CollectionPage JSON-LD below.
 const liveIndexSeo = {
   "bse-sensex": {
-    title: "Sensex Stocks List & Weightage - EquityPandit",
+    title: "Sensex Stocks: Companies, Weightage & Live Prices",
     description:
-      "Sensex stocks- list of Sensex companies and their weightage. Analyze the current market price, market cap, 52-week high/low, ROE, P/E, P/B ratios & EBITDA.",
+      "Browse Sensex companies with live prices, index weightage, market cap, sectors, and 52-week highs and lows.",
   },
   "nifty-50": {
-    title:
-      "Nifty 50 Companies, List of Nifty 50 Stocks, Weightage of Nifty 50 Stocks",
+    title: "Nifty 50 Stocks: Companies, Weightage & Live Prices",
     description:
-      "Nifty 50 companies latest list with live share price, PE ratio, Market Cap, ROE, EBITDA, 52 week high/low and their weightage in Nifty 50",
+      "Browse Nifty 50 companies with live prices, index weightage, market cap, sectors, and 52-week highs and lows.",
   },
   "nifty-bank": {
-    title:
-      "Bank Nifty Companies, List of Bank Nifty Stocks, Weightage of Bank Nifty Stocks",
+    title: "Bank Nifty Stocks: Companies, Weightage & Live Prices",
     description:
-      "Bank Nifty companies latest list with live share price, PE ratio, Market Cap, ROE, EBITDA, 52 week high/low and their weightage in Bank Nifty",
+      "Browse Bank Nifty companies with live prices, index weightage, market cap, sectors, and 52-week highs and lows.",
   },
   "nifty-100": {
-    title:
-      "Nifty 100 Companies, List of Nifty 100 Stocks, Weightage of Nifty 100 Stocks",
+    title: "Nifty 100 Stocks & Companies | Weightage & Live Prices",
+    description:
+      "Explore Nifty 100 constituents with live prices, index weightage, market cap, sectors, and 52-week ranges.",
   },
   "nifty-500": {
-    title:
-      "Nifty 500 Companies, List of Nifty 500 Stocks, Weightage of Nifty 500 Stocks",
+    title: "Nifty 500 Stocks & Companies | Weightage & Live Prices",
+    description:
+      "Explore Nifty 500 constituents with live prices, index weightage, market cap, sectors, and 52-week ranges.",
   },
 };
 
@@ -57,8 +54,7 @@ export async function generateMetadata({ params }) {
   // Live titles have no brand; ours get " | EquityPandit"
   const title = liveSeo?.title ?? `${name} Companies and Stocks List`;
   const fullTitle = liveSeo ? title : `${title} | EquityPandit`;
-  const description =
-    liveSeo?.description ??
+  const description = liveSeo?.description ??
     `View ${name} constituent stocks, weightage, live price, change, 52-week range and market capitalisation.`;
   const routeMetadata = createRouteMetadata(`/indices/${slug}`);
 
@@ -225,8 +221,7 @@ async function IndexConstituents({
     sector: stock.sector,
   }));
   const canonicalUrl = `${siteUrl}/indices/${slug}`;
-  const description =
-    liveIndexSeo[slug]?.description ??
+  const description = liveIndexSeo[slug]?.description ??
     `View ${index.name} constituent stocks, weightage, live price, change, 52-week range and market capitalisation.`;
   const faqs = createIndexFaqs(index, meta.totalRecords);
   const structuredData = {

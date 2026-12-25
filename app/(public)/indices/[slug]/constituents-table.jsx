@@ -410,7 +410,10 @@ export default function ConstituentsTable({
       <div className="row align-items-center mb-3">
         {/* Left */}
         <div className="col-md-7">
-          <h2 className="fs-4 fw-bold mb-1 text-body-emphasis">
+          <h2
+            id="index-constituents-heading"
+            className="fs-4 fw-bold mb-1 text-body-emphasis"
+          >
             List of {indexName} Stocks
           </h2>
 
