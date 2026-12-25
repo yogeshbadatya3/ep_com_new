@@ -16,6 +16,33 @@ import { createRouteMetadata } from "../../route-metadata";
 import { CompanyTable } from "./company-row";
 
 const PAGE_PATH = "/companies";
+const PAGE_URL = `${siteUrl}${PAGE_PATH}`;
+const PAGE_TITLE = "NSE & BSE Listed Companies: Search the Stock Directory";
+const PAGE_DESCRIPTION =
+  "Browse NSE and BSE listed companies by name, symbol, BSE code or sector, then open a company page for share price details.";
+const routeMetadata = createRouteMetadata(PAGE_PATH);
+
+export const metadata = {
+  ...routeMetadata,
+  title: { absolute: PAGE_TITLE },
+  description: PAGE_DESCRIPTION,
+  alternates: {
+    ...routeMetadata.alternates,
+    canonical: PAGE_PATH,
+  },
+  openGraph: {
+    ...routeMetadata.openGraph,
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+    locale: "en_IN",
+  },
+  twitter: {
+    ...routeMetadata.twitter,
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+  },
+};
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
@@ -34,28 +61,37 @@ function getPagination(query = {}, totalRecords = 0) {
   return { page, perPage, totalPages, totalRecords };
 }
 
-export const metadata = createRouteMetadata(PAGE_PATH);
+function getStructuredData(breadcrumbs, companyCount) {
+  const breadcrumbId = `${PAGE_URL}#breadcrumb`;
+  const datasetId = `${PAGE_URL}#dataset`;
 
-function getStructuredData(breadcrumbs) {
-  const { title, description } = metadata.openGraph;
-  const pageUrl = `${siteUrl}${PAGE_PATH}`;
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": `${pageUrl}#webpage`,
-    url: pageUrl,
-    name: title,
-    description,
-    inLanguage: "en-IN",
-    isPartOf: {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      name: "EquityPandit",
-      url: siteUrl,
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: PAGE_TITLE,
+      description: PAGE_DESCRIPTION,
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      breadcrumb: { "@id": breadcrumbId },
+      mainEntity: { "@id": datasetId },
+      about: [
+        { "@type": "Thing", name: "NSE listed companies" },
+        { "@type": "Thing", name: "BSE listed companies" },
+        { "@type": "Thing", name: "Indian stock directory" },
+      ],
     },
-    breadcrumb: {
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
       itemListElement: breadcrumbs.map((crumb, index) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -63,7 +99,41 @@ function getStructuredData(breadcrumbs) {
         item: crumb.href === "/" ? siteUrl : `${siteUrl}${crumb.href}`,
       })),
     },
-  };
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "@id": datasetId,
+      name: "NSE and BSE Listed Companies Directory",
+      description: PAGE_DESCRIPTION,
+      url: PAGE_URL,
+      numberOfItems: companyCount,
+      creator: {
+        "@type": "Organization",
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      spatialCoverage: { "@type": "Country", name: "India" },
+      keywords: [
+        "NSE listed companies",
+        "BSE listed companies",
+        "Indian stock directory",
+        "company symbols",
+        "company sectors",
+      ],
+      variableMeasured: [
+        "Company name",
+        "NSE symbol",
+        "BSE code",
+        "BSE group",
+        "Sector",
+      ],
+      distribution: {
+        "@type": "DataDownload",
+        encodingFormat: "text/html",
+        contentUrl: PAGE_URL,
+      },
+    },
+  ];
 }
 
 // CompanyMaster sends 23 fields per company and these rows go to the browser,
@@ -178,7 +248,7 @@ export default async function CompaniesPage({ searchParams }) {
   const offset = (pagination.page - 1) * pagination.perPage;
   const visibleCompanies = companies.slice(offset, offset + pagination.perPage);
   const breadcrumbs = getBreadcrumbs(PAGE_PATH);
-  const structuredData = getStructuredData(breadcrumbs);
+  const structuredData = getStructuredData(breadcrumbs, allCompanies.length);
 
   return (
     <main>
@@ -200,7 +270,7 @@ export default async function CompaniesPage({ searchParams }) {
               // Scales down on phones so the title fits on one line; caps at
               // the fs-3 desktop size (1.75rem)
             >
-              Discover Listed{" "}
+              NSE & BSE Listed{" "}
               <span className="text-nowrap">
                 Companies
                 <InfoPopover

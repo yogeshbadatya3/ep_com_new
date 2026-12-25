@@ -137,19 +137,32 @@ export default async function AdvanceDeclineRatioPage({ searchParams }) {
 
   const breadth = breadthByExchange[exchange === "NSE" ? 0 : 1] || [];
   const crumb = getBreadcrumbs("/advance-decline-ratio");
-  // Not on the live site, so this page has its own WebPage and breadcrumb
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${pageUrl}#webpage`,
-    url: pageUrl,
-    name: fullTitle,
-    description,
-    inLanguage: "en-IN",
-    isPartOf: { "@id": `${siteUrl}/#website` },
-    publisher: { "@id": `${siteUrl}/#organization` },
-    breadcrumb: {
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+  const datasetId = `${pageUrl}#dataset`;
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: fullTitle,
+      description,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      breadcrumb: { "@id": breadcrumbId },
+      mainEntity: { "@id": datasetId },
+      about: [
+        { "@type": "Thing", name: "NSE market breadth" },
+        { "@type": "Thing", name: "BSE market breadth" },
+        { "@type": "Thing", name: "Advancing and declining stocks" },
+        { "@type": "Thing", name: "Index constituent heatmap" },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
       itemListElement: crumb.map((item, index) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -157,7 +170,42 @@ export default async function AdvanceDeclineRatioPage({ searchParams }) {
         item: item.href === "/" ? siteUrl : `${siteUrl}${item.href}`,
       })),
     },
-  };
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "@id": datasetId,
+      name: "NSE and BSE Advance Decline Market Data",
+      description:
+        "Index advances, declines and unchanged stocks with a constituent performance heatmap for NSE and BSE.",
+      url: pageUrl,
+      creator: {
+        "@type": "Organization",
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      spatialCoverage: { "@type": "Country", name: "India" },
+      keywords: [
+        "advance decline ratio",
+        "NSE market breadth",
+        "BSE market breadth",
+        "advancing stocks",
+        "declining stocks",
+        "index constituent heatmap",
+      ],
+      variableMeasured: [
+        "Advancing stocks",
+        "Declining stocks",
+        "Unchanged stocks",
+        "Index constituent performance",
+        "Market capitalization",
+      ],
+      distribution: {
+        "@type": "DataDownload",
+        encodingFormat: "text/html",
+        contentUrl: pageUrl,
+      },
+    },
+  ];
 
   return (
     <main id="main-content" className="route-main">

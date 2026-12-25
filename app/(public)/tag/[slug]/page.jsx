@@ -11,6 +11,7 @@ import {
 } from "../../../../lib/services/news";
 import { fetchWordPressJson } from "../../../../lib/services/clients/wordpress-client";
 import { getRobots } from "../../../../lib/seo-env";
+import { getSeoKeywords } from "../../../../lib/seo-keywords";
 import { siteUrl, titleFromSlug } from "../../../../lib/routes";
 
 export const revalidate = 0;
@@ -27,28 +28,33 @@ export async function generateMetadata({ params }) {
       // These titles end with the brand, so skip the layout template
       title: { absolute: "Tag Not Found - EquityPandit" },
       description: "The requested EquityPandit tag archive could not be found.",
-      robots: getRobots()
+      keywords: getSeoKeywords(["EquityPandit tag archive"]),
+      robots: getRobots({ noIndex: true })
     };
   }
 
+  const title = `${label} Archives - EquityPandit`;
+  const description = `Read the latest EquityPandit articles tagged ${label}.`;
+
   return {
-    title: { absolute: `${label} Archives - EquityPandit` },
-    description: `Read latest EquityPandit articles tagged ${label}.`,
+    title: { absolute: title },
+    description,
+    keywords: getSeoKeywords([label, `${label} news`, `${label} articles`]),
     robots: getRobots(),
     alternates: {
       canonical: `/tag/${tag.slug}`
     },
     openGraph: {
-      title: `${label} Archives - EquityPandit`,
-      description: `Read latest EquityPandit articles tagged ${label}.`,
+      title,
+      description,
       url: `${siteUrl}/tag/${tag.slug}`,
       siteName: "EquityPandit",
       type: "website"
     },
     twitter: {
       card: "summary_large_image",
-      title: `${label} Archives - EquityPandit`,
-      description: `Read latest EquityPandit articles tagged ${label}.`
+      title,
+      description
     }
   };
 }

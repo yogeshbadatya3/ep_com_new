@@ -174,7 +174,7 @@ export async function generateMetadata({ params }) {
       keywords: getSeoKeywords(["share price not found"]),
       // The page still answers 200, so keep this "not found" page out of
       // search
-      robots: getRobots(),
+      robots: getRobots({ noIndex: true }),
     };
   }
   const companyName = getHistoricalDataCompanyName(company);

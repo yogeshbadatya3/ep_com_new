@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { MarketMoversPage } from "../../../../../../components/market-movers-page";
 import { getMetaDescription, marketMoverPages } from "../../../../../../lib/market-movers";
 import { siteUrl } from "../../../../../../lib/routes";
+import { getRobots } from "../../../../../../lib/seo-env";
 
 const config = marketMoverPages["top-gainers"];
 
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }) {
     title: { absolute: title },
     description,
     keywords: [...config.keywords, `top gainers page ${page}`],
+    robots: getRobots(),
     alternates: { canonical: path },
     openGraph: {
       title,

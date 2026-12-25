@@ -110,26 +110,45 @@ function filterCompanies(companies, term) {
   );
 }
 
-function getStructuredData(path, breadcrumbs) {
-  const { title, description } = createRouteMetadata(path).openGraph;
-  const pageUrl = `${siteUrl}${path}`;
-
+function getCompanyLetterSeo(letter) {
   return {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": `${pageUrl}#webpage`,
-    url: pageUrl,
-    name: title,
-    description,
-    inLanguage: "en-IN",
-    isPartOf: {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      name: "EquityPandit",
-      url: siteUrl,
+    title: `NSE & BSE Listed Companies Starting with ${letter} | Stock Directory`,
+    description: `Browse NSE and BSE listed companies starting with ${letter} by name, symbol, BSE code or sector. Open a company page for share price details.`,
+  };
+}
+
+function getStructuredData(path, breadcrumbs, letter, companyCount) {
+  const { title, description } = getCompanyLetterSeo(letter);
+  const pageUrl = `${siteUrl}${path}`;
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+  const datasetId = `${pageUrl}#dataset`;
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      breadcrumb: { "@id": breadcrumbId },
+      mainEntity: { "@id": datasetId },
+      about: [
+        { "@type": "Thing", name: `NSE listed companies starting with ${letter}` },
+        { "@type": "Thing", name: `BSE listed companies starting with ${letter}` },
+      ],
     },
-    breadcrumb: {
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
       itemListElement: breadcrumbs.map((crumb, index) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -137,13 +156,72 @@ function getStructuredData(path, breadcrumbs) {
         item: crumb.href === "/" ? siteUrl : `${siteUrl}${crumb.href}`,
       })),
     },
-  };
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "@id": datasetId,
+      name: `NSE and BSE Listed Companies Starting with ${letter}`,
+      description,
+      url: pageUrl,
+      numberOfItems: companyCount,
+      creator: {
+        "@type": "Organization",
+        name: "EquityPandit",
+        url: siteUrl,
+      },
+      spatialCoverage: { "@type": "Country", name: "India" },
+      keywords: [
+        `companies starting with ${letter}`,
+        `NSE companies ${letter}`,
+        `BSE companies ${letter}`,
+        "listed companies",
+        "Indian stock directory",
+      ],
+      variableMeasured: [
+        "Company name",
+        "NSE symbol",
+        "BSE code",
+        "BSE group",
+        "Sector",
+      ],
+      distribution: {
+        "@type": "DataDownload",
+        encodingFormat: "text/html",
+        contentUrl: pageUrl,
+      },
+    },
+  ];
 }
 
 export async function generateMetadata({ params }) {
   const { letter } = await params;
+  const normalizedLetter = letter.toUpperCase();
+  const path = `/companies/${normalizedLetter}`;
+  const routeMetadata = createRouteMetadata(path);
+  const { title, description } = getCompanyLetterSeo(normalizedLetter);
+  const pageUrl = `${siteUrl}${path}`;
 
-  return createRouteMetadata(`/companies/${letter}`);
+  return {
+    ...routeMetadata,
+    title: { absolute: title },
+    description,
+    alternates: {
+      ...routeMetadata.alternates,
+      canonical: path,
+    },
+    openGraph: {
+      ...routeMetadata.openGraph,
+      title,
+      description,
+      url: pageUrl,
+      locale: "en_IN",
+    },
+    twitter: {
+      ...routeMetadata.twitter,
+      title,
+      description,
+    },
+  };
 }
 
 export default async function CompaniesByLetterPage({ params, searchParams }) {
@@ -187,7 +265,12 @@ export default async function CompaniesByLetterPage({ params, searchParams }) {
     .map(toTableRow);
   const path = `/companies/${letter}`;
   const breadcrumbs = getBreadcrumbs(path);
-  const structuredData = getStructuredData(path, breadcrumbs);
+  const structuredData = getStructuredData(
+    path,
+    breadcrumbs,
+    letter,
+    allCompanies.length,
+  );
 
   return (
     <main>
@@ -209,9 +292,9 @@ export default async function CompaniesByLetterPage({ params, searchParams }) {
               // Scales down on phones so the title fits on one line; caps at
               // the fs-3 desktop size (1.75rem)
             >
-              Discover Listed Companies{" "}
+              NSE & BSE Listed Companies{" "}
               <span className="text-nowrap">
-                - {letter}
+                Starting with {letter}
                 <InfoPopover
                   className="text-secondary fs-6 align-middle"
                   description={resolveRoute(routeToSlug(path))?.description}
