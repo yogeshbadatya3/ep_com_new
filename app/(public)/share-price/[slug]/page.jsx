@@ -98,61 +98,67 @@ async function settle(promise, fallback) {
   }
 }
 
-// Same <title> and description as the live www.equitypandit.com/share-price/
-// pages, e.g. "RELIANCE Share Price Today - Reliance Industries Stock Price
-// Live NSE/BSE". The live pages drop "Ltd" from the company name. For names
-// without "Ltd" they also lose the space before "Stock" ("Bank of
-// BarodaStock"); ours keep it.
+// Keep company names readable and consistent across metadata and structured
+// data, including company names that need a short title label.
 function getSeoCompanyName(companyName) {
   return String(companyName || "")
     .replace(/\s+(ltd\.?|limited)$/i, "")
     .trim();
 }
 
-// Stocks whose live title and description are written by hand rather than
-// made from the template, keyed by the page slug
-const liveStockSeo = {
+// Route-specific copy for companies whose brand or ticker needs explanation.
+const stockSeoOverrides = {
   lt: {
-    title:
-      "L&T Share Price Today | Larsen & Toubro Stock Price Live NSE/BSE | Chart & Analysis",
+    title: "L&T Share Price Today | Larsen & Toubro Stock Price",
     description:
-      "Track L&T (Larsen & Toubro) share price today on NSE & BSE. Get live updates, stock chart, historical data, targets, news, technical & fundamental analysis of L&T.",
+      "View L&T share price live on NSE and BSE, with price charts, historical data, financials, technical analysis, and company news.",
   },
   sbin: {
-    title:
-      "SBI Share Price Today - SBI Share Price, State Bank of India Stock Price Live NSE/BSE",
+    title: "SBI Share Price Today | State Bank of India NSE/BSE",
     description:
-      "SBI Share Price, State Bank of India share price today- Get SBIN historical data, financial data, buy/sell, targets, technical & fundamental analysis, SBIN chart, news & company details on EquityPandit",
+      "Track SBI share price today with live NSE/BSE data, charts, historical prices, financials, technical analysis, and company news.",
   },
   tmpv: {
-    title:
-      "Tata Motors Share Price Today | TMPV Live Stock Price NSE/BSE | Tata Motors Passenger Vehicles Price Chart & Updates",
+    title: "Tata Motors PV Share Price Today | Live Stock Price",
     description:
-      "Tata Motors Passenger Vehicles share price today- Get TATAMOTORS historical data, financial data, buy/sell, TMPV targets, technical & fundamental analysis, TMPV chart, TMPV news & company details on EquityPandit",
+      "Track Tata Motors Passenger Vehicles share price with live NSE/BSE data, charts, historical prices, financials, and company updates.",
   },
   idea: {
-    title:
-      "Idea Share Price Today | Vodafone Idea Stock Price Live NSE/BSE | Chart & Analysis",
+    title: "Vodafone Idea Share Price Today | Live Stock Price",
     description:
-      "Check Vodafone Idea (IDEA) share price today on NSE & BSE. Get live updates, stock chart, historical data, targets, news, technical & fundamental analysis of IDEA.",
+      "Track Vodafone Idea share price with live NSE/BSE updates, charts, historical data, financials, technical analysis, and company news.",
   },
 };
 
 function getSeoTitle(slug, companyName, symbol) {
-  const custom = liveStockSeo[String(slug).toLowerCase()];
+  const custom = stockSeoOverrides[String(slug).toLowerCase()];
   if (custom) return custom.title;
   const name = getSeoCompanyName(companyName);
   // The quote API pads some symbols with spaces
   const code = String(symbol || "").trim() || name;
-  return `${code} Share Price Today - ${name} Stock Price Live NSE/BSE`;
+  const prefix = `${code} Share Price Today | `;
+  const suffix = " Live NSE/BSE";
+  const titleName = shortenForSeo(name, 60 - prefix.length - suffix.length);
+  return `${prefix}${titleName}${suffix}`;
 }
 
 function getSeoDescription(slug, companyName, symbol) {
-  const custom = liveStockSeo[String(slug).toLowerCase()];
+  const custom = stockSeoOverrides[String(slug).toLowerCase()];
   if (custom) return custom.description;
   const name = getSeoCompanyName(companyName);
   const code = String(symbol || "").trim() || name;
-  return `${name} share price today- Get ${code} historical data, financial data, buy/sell, targets, technical & fundamental analysis, ${code} chart, news & company details on EquityPandit`;
+  const copy = `Track ${name} (${code}) share price today with live NSE/BSE data, charts, historical prices, financials and company news.`;
+  return shortenForSeo(copy, 135);
+}
+
+function shortenForSeo(value, maxLength) {
+  const text = String(value || "").trim();
+  if (text.length <= maxLength) return text;
+  if (maxLength <= 1) return text.slice(0, maxLength);
+
+  const clipped = text.slice(0, maxLength - 1);
+  const lastSpace = clipped.lastIndexOf(" ");
+  return `${(lastSpace > maxLength / 2 ? clipped.slice(0, lastSpace) : clipped).trimEnd()}…`;
 }
 
 export async function generateMetadata({ params }) {
