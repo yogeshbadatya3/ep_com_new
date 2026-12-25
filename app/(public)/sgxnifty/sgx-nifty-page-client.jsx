@@ -35,7 +35,7 @@ export default function SgxNiftyPageClient({
               <div className="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 gap-md-4 mb-3">
                 <div>
                   <div className="d-flex align-items-center gap-2">
-                    <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
+                    <h1 className="fs-5 fw-bold lh-sm mb-1 text-body-emphasis">
                       SGX NIFTY <span className="fw-normal">LIVE</span>
                     </h1>
                     <InfoPopover description={description} />
@@ -131,7 +131,7 @@ function QuotePrice({ quotePromise }) {
   return (
     <>
       <div className="d-flex flex-wrap align-items-end gap-2">
-        <span className="fs-2 fw-bold lh-1 text-body-emphasis">
+        <span className="fs-4 fw-bold lh-1 text-body-emphasis">
           {formatNumber(sgx?.Price)}
         </span>
         {sgx && (
@@ -140,7 +140,7 @@ function QuotePrice({ quotePromise }) {
           </span>
         )}
       </div>
-      <p className="d-flex align-items-center gap-1 mt-1 mb-0 text-secondary small">
+      <p className="d-flex align-items-center gap-1 mt-1 mb-0 text-secondary">
         {tradeTime ? (
           <>
             Last Updated At:{" "}
@@ -161,7 +161,7 @@ function QuotePerformance({ quotePromise }) {
   }
 
   return (
-    <section className="border rounded-3 p-3 mb-3">
+    <section className="mb-2">
       <h2 className="fs-6 fw-bold mb-2 text-body-emphasis">Performance</h2>
       <div className="row g-2">
         <Metric
@@ -198,7 +198,7 @@ function Futures({ predictionPromise, showMarketPrediction }) {
 function PredictionMessage({ prediction }) {
   if (!prediction) {
     return (
-      <p className="h2 fs-5 fw-semibold my-3 p-3 rounded-3 text-secondary">
+      <p className="h2 fs-6 fw-semibold my-2 text-secondary">
         <i>
           Checking GIFT Nifty and Nifty futures for the next trading session’s
           opening outlook…
@@ -210,13 +210,7 @@ function PredictionMessage({ prediction }) {
   // A sentence, not a section title: <p> styled as a heading
   return (
     <p
-      className={`h2 fs-5 fw-semibold my-3 p-3 rounded-3 text-body-emphasis ${
-        prediction.className === "text-danger"
-          ? "bg-danger bg-opacity-10"
-          : prediction.className === "text-success"
-            ? "bg-success bg-opacity-10"
-            : ""
-      }`}
+      className="h2 fs-6 fw-semibold my-2 text-body-emphasis"
     >
       <i>
         {prediction.text}{" "}
@@ -232,7 +226,7 @@ function PredictionMessage({ prediction }) {
 function Metric({ label, value, className = "text-body-emphasis" }) {
   return (
     <div className="col-md-3 col-6">
-      <div className="h-100 rounded-3 bg-secondary bg-opacity-10 px-3 py-2">
+      <div className="h-100 px-0 py-1">
         <p className="small text-secondary mb-0">{label}</p>
         <span className={`${className} fw-semibold`}>{value}</span>
       </div>

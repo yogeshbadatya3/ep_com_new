@@ -1067,20 +1067,20 @@ async function PriceHistorySection({ historyPromise, slug, symbol }) {
                 symbol={symbol}
               />
             </div>
-            <div className="border-top">
+            <div>
               <div className="px-3 pt-3 pb-2 d-none d-lg-block">
                 <h3 className="fs-6 fw-bold mb-0 text-body-emphasis">
                   Historical Returns
                 </h3>
               </div>
-              <div className="border-top">
-                <div className="row g-0 d-none d-lg-flex">
-                  {returnCards.map((card, index) => (
+              <div>
+                <div className="row g-2 p-2 d-none d-lg-flex">
+                  {returnCards.map((card) => (
                     <div className="col-4" key={card.label}>
                       <div
-                        className={`h-100 px-3 py-2 border-bottom ${
-                          index % 3 !== 0 ? "border-start" : ""
-                        }`}
+                        className={`h-100 rounded-2 px-3 py-2 ${getReturnBgClass(
+                          card.value,
+                        )}`}
                       >
                         <span className="d-block small text-secondary text-uppercase mb-1">
                           {card.label}
