@@ -17,20 +17,32 @@ export const revalidate = 0;
 
 const routeMetadata = createRouteMetadata("/advance-decline-ratio");
 
-const pageTitle = "Advance Decline Ratio: NSE & BSE Market Heatmap";
+const pageTitle = "Advance Decline Ratio: NSE & BSE Heatmap";
+const fullTitle = `${pageTitle} | EquityPandit`;
 const pageUrl = `${siteUrl}/advance-decline-ratio`;
 const description =
   "Explore NSE and BSE market breadth with index advances, declines and a live constituent stock heatmap.";
 
 export const metadata = {
   ...routeMetadata,
-  // The layout template adds " | EquityPandit"
   title: pageTitle,
   description,
   robots: getRobots(),
   alternates: {
     ...routeMetadata.alternates,
     canonical: "/advance-decline-ratio",
+  },
+  openGraph: {
+    ...routeMetadata.openGraph,
+    title: fullTitle,
+    description,
+    url: pageUrl,
+    locale: "en_IN",
+  },
+  twitter: {
+    ...routeMetadata.twitter,
+    title: fullTitle,
+    description,
   },
 };
 
@@ -131,7 +143,7 @@ export default async function AdvanceDeclineRatioPage({ searchParams }) {
     "@type": "WebPage",
     "@id": `${pageUrl}#webpage`,
     url: pageUrl,
-    name: `${pageTitle} | EquityPandit`,
+    name: fullTitle,
     description,
     inLanguage: "en-IN",
     isPartOf: { "@id": `${siteUrl}/#website` },
