@@ -347,7 +347,7 @@ function GiftNiftyArticle() {
             loading="eager"
             decoding="async"
           />
-          <figcaption>GiftNifty</figcaption>
+          <figcaption>GIFT Nifty</figcaption>
         </figure>
       </div>
       <p className="text-body-secondary">
@@ -618,6 +618,12 @@ function GiftNiftyArticle() {
         assess gap-up or gap-down opening conditions before NSE opens. Traders
         compare GIFT Nifty with the previous Nifty 50 close, global indices,
         crude oil, currency moves, and institutional activity.
+      </p>
+      <p className="text-body-secondary">
+        Put the overnight signal in context with the live{" "}
+        <Link href="/indices/nifty-50">Nifty 50 index</Link>, today&apos;s{" "}
+        <Link href="/market-today">Indian market overview</Link>, and{" "}
+        <Link href="/fii-dii-data">FII and DII activity</Link>.
       </p>
       <h3 className="fs-5 fw-bold mt-4 mb-2 text-body-emphasis">
         Pre-Market Analysis for Retail Traders

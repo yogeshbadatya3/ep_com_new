@@ -19,9 +19,9 @@ export const revalidate = 0;
 // Same title and description as the live www.equitypandit.com/giftnifty/
 // page. The title is used as is, without the layout's " | EquityPandit".
 const title =
-  "GIFT Nifty Live Today (SGX Nifty) - Price, Chart & Market Updates";
+  "GIFT Nifty Live Price Today (SGX Nifty) | Chart & Updates";
 const description =
-  "Get GIFT NIFTY LIVE (SGX Nifty) levels, today's high/low, and next trading session prediction. Updated live for accurate decision-making.";
+  "Track GIFT Nifty live price, today's high and low, chart, and market cues for the next Nifty 50 session. Get updated data and analysis.";
 // No trailing slash: /giftnifty/ redirects to /giftnifty (trailingSlash: false)
 // and the sitemap lists /giftnifty.
 const path = "/giftnifty";
