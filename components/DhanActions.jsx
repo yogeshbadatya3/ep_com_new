@@ -100,7 +100,12 @@ export default async function DhanActions({ isin, variant = "stock" }) {
   }
 
   if (!sharePriceUrl && !dhanChartUrl) {
-    return null;
+    return (
+      <div className="d-inline-flex flex-wrap gap-1 border py-1 px-2 align-items-center rounded-3 bg-body">
+        <small className="text-nowrap">Explore On</small>
+        <DhanLogo />
+      </div>
+    );
   }
 
   return (

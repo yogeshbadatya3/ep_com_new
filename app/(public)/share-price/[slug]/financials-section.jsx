@@ -786,7 +786,8 @@ function FinancialStatementDataTable({
         <table
           className="table table-sm table-hover align-middle mb-0 small"
           style={{
-            "--bs-table-border-color": "var(--bs-border-color)",
+            "--bs-table-border-color":
+              "color-mix(in srgb, var(--bs-border-color) 38%, transparent)",
             minWidth: `${tableWidth}px`,
             width: `${tableWidth}px`,
           }}
@@ -794,10 +795,12 @@ function FinancialStatementDataTable({
           <thead>
             <tr>
               <th
-                className="position-sticky start-0 top-0 bg-body fw-bold small text-nowrap px-2 py-3 text-start border-end"
+                className="position-sticky start-0 top-0 bg-body-tertiary fw-bold small text-nowrap px-2 py-3 text-start"
                 scope="col"
                 style={{
                   backgroundClip: "padding-box",
+                  boxShadow:
+                    "inset -1px 0 0 color-mix(in srgb, var(--bs-border-color) 38%, transparent)",
                   minWidth: labelColumnWidth,
                   width: labelColumnWidth,
                   zIndex: 1031,
@@ -807,7 +810,7 @@ function FinancialStatementDataTable({
               </th>
               {columns.map((column) => (
                 <th
-                  className="sticky-top bg-body fw-bold small text-end text-nowrap align-middle px-2"
+                    className="sticky-top bg-body-tertiary fw-bold small text-end text-nowrap align-middle px-2"
                   key={column.key}
                   scope="col"
                   style={{
@@ -839,11 +842,13 @@ function FinancialStatementDataTable({
                   }
                 >
                   <th
-                    className="position-sticky start-0 px-2 py-2 text-wrap text-md-nowrap align-middle border-end"
+                    className="position-sticky start-0 px-2 py-2 text-wrap text-md-nowrap align-middle"
                     scope="row"
                     style={{
                       backgroundClip: "padding-box",
-                      backgroundColor: "var(--bs-table-bg)",
+                      backgroundColor: "var(--bs-tertiary-bg)",
+                      boxShadow:
+                        "inset -1px 0 0 color-mix(in srgb, var(--bs-border-color) 38%, transparent)",
                       minHeight: 38,
                       minWidth: labelColumnWidth,
                       width: labelColumnWidth,
