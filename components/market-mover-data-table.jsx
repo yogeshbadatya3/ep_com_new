@@ -304,12 +304,12 @@ export function MarketMoverDataTable({
       ),
       headerClassName: "d-md-none text-end text-nowrap py-2 px-3",
       cellClassName: "d-md-none py-2 px-3 text-end text-nowrap",
-      // The watchlist bookmark sits beside the value on mobile instead of
-      // taking its own column
+      // The mobile price stays in its own compact metric cell. Keep the
+      // bookmark rendered but hidden for now.
       render: (stock) => (
         <span className="d-flex align-items-center justify-content-end gap-2">
           {mobileMetric.render(stock)}
-          {renderWatchlist(stock)}
+          <span className="d-none">{renderWatchlist(stock)}</span>
         </span>
       ),
     },
@@ -396,8 +396,8 @@ export function MarketMoverDataTable({
     {
       key: "watchlist",
       title: <span className="visually-hidden">Watchlist</span>,
-      headerClassName: "d-none d-md-table-cell py-2 ps-2 pe-3",
-      cellClassName: "d-none d-md-table-cell py-2 ps-2 pe-3 text-end",
+      headerClassName: "d-none",
+      cellClassName: "d-none",
       render: renderWatchlist,
     },
   ];

@@ -2264,13 +2264,12 @@ export function HomeDashboard({
     }),
   ];
 
-  // Top Rating / Near 52W table, laid out like Market Today's: Day range and a
-  // watchlist bookmark from md up; on mobile the bookmark sits by the price
+  // Top Rating / Near 52W table, laid out like Market Today's with a day range.
   const moverWatchlistColumn = {
     key: "watchlist",
     title: <span className="visually-hidden">Watchlist</span>,
-    headerClassName: "d-none d-md-table-cell py-2 ps-2 pe-3",
-    cellClassName: "d-none d-md-table-cell py-2 ps-2 pe-3 text-end",
+    headerClassName: "d-none",
+    cellClassName: "d-none",
     render: (stock) => (
       <WatchlistButton
         coCode={stock.coCode}
@@ -2285,7 +2284,7 @@ export function HomeDashboard({
       render: (stock) => (
         <span className="d-flex align-items-center justify-content-end gap-2">
           {renderMoverPrice(stock)}
-          {moverWatchlistColumn.render(stock)}
+          <span className="d-none">{moverWatchlistColumn.render(stock)}</span>
         </span>
       ),
     },
@@ -2302,6 +2301,20 @@ export function HomeDashboard({
       cellClassName: `d-none d-md-table-cell ${moverCellClass}`,
       render: (stock) => (
         <RangeCell low={stock.low} high={stock.high} current={stock.price} />
+      ),
+    },
+    {
+      key: "weekRange",
+      title: "52W range",
+      headerClassName: `d-none d-md-table-cell ${moverHeaderClass}`,
+      cellClassName: `d-none d-md-table-cell ${moverCellClass}`,
+      render: (stock) => (
+        <RangeCell
+          low={stock.weekLow}
+          high={stock.weekHigh}
+          current={stock.price}
+          markerClass="bg-info"
+        />
       ),
     },
     moverWatchlistColumn,

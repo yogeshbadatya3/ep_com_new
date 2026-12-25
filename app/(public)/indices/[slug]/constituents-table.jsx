@@ -354,8 +354,8 @@ export default function ConstituentsTable({
     {
       key: "watchlist",
       title: <span className="visually-hidden">Watchlist</span>,
-      headerClassName: "py-2 ps-2 pe-3",
-      cellClassName: "py-2 ps-2 pe-3 text-end",
+      headerClassName: "d-none",
+      cellClassName: "d-none",
       render: (stock) => (
         <WatchlistButton
           coCode={stock?.coCode}
