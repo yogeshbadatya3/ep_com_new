@@ -425,7 +425,7 @@ export function MarketMoverDataTable({
         <div className="flex-shrink-0 align-self-end mb-2">{filters}</div>
       </div>
 
-      {locked && rows.length > 0 ? (
+      {/* {locked && rows.length > 0 ? (
         <LoginRequiredSection
           centerLock
           label="Sign in to view these stocks"
@@ -434,9 +434,9 @@ export function MarketMoverDataTable({
         >
           {renderTable(columns)}
         </LoginRequiredSection>
-      ) : (
-        renderTable(columns)
-      )}
+      ) : ( */}
+        {renderTable(columns)}
+      {/* )} */}
     </div>
   );
 

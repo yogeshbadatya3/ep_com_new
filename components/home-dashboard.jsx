@@ -235,7 +235,7 @@ function MarketActionTabbedTable({
           </div>
         )}
       </div>
-      {lockedColumns && (rowsByTab[active.key] || []).length > 0 ? (
+      {/* {lockedColumns && (rowsByTab[active.key] || []).length > 0 ? (
         <LoginRequiredSection
           centerLock
           label={`Sign in to view ${group.title}`}
@@ -244,9 +244,9 @@ function MarketActionTabbedTable({
         >
           {renderTable(columns, mobileColumns)}
         </LoginRequiredSection>
-      ) : (
-        renderTable(columns, mobileColumns)
-      )}
+      ) : ( */}
+        {renderTable(columns, mobileColumns)}
+      {/* )} */}
     </article>
   );
 

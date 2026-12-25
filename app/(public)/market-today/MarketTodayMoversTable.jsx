@@ -328,7 +328,7 @@ function TabbedStockTable({
         </div>
       )}
 
-      {locked && rows.length > 0 ? (
+      {/* {locked && rows.length > 0 ? (
         <LoginRequiredSection
           centerLock
           label="Sign in to view Top Rating Stocks"
@@ -337,9 +337,9 @@ function TabbedStockTable({
         >
           {renderTable(tableColumns)}
         </LoginRequiredSection>
-      ) : (
-        renderTable(tableColumns)
-      )}
+      ) : ( */}
+        {renderTable(tableColumns)}
+      {/* )} */}
     </article>
   );
 

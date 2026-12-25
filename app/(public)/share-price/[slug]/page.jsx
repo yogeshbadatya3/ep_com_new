@@ -380,15 +380,15 @@ export default async function SharePriceDetailPage({ params }) {
               availableExchange={primaryExchange}
               overallRating={ratings.finalRating}
               protectedRatingSection={
-                <ServerLoginRequiredSection
-                  label="Sign in to view Fundamental and technical ratings"
-                  preview={<ProtectedRatingTiles locked />}
-                >
+                // <ServerLoginRequiredSection
+                //   label="Sign in to view Fundamental and technical ratings"
+                //   preview={<ProtectedRatingTiles locked />}
+                // >
                   <ProtectedRatingTiles
                     fundamental={ratings.fundamentalRating}
                     technical={ratings.technicalRating}
                   />
-                </ServerLoginRequiredSection>
+                // </ServerLoginRequiredSection>
               }
               bseCode={bseCode}
               changePercent={changePercent}
@@ -637,9 +637,11 @@ function RelatedStocksTable({ stocks, sector }) {
                   </Link>
                 </th>
                 <td className="px-3 py-2 text-end text-nowrap">{stock.price === null ? "--" : `₹${formatNumber(stock.price)}`}</td>
-                <td className="px-3 py-2 text-end text-nowrap"><LoginBlurredRating value={stock.technicalRating} /></td>
-                <td className="px-3 py-2 text-end text-nowrap"><LoginBlurredRating value={stock.fundamentalRating} /></td>
-                <td className="px-3 py-2 text-end text-nowrap"><LoginBlurredRating value={stock.finalRating} /></td>
+                {/* <td className="px-3 py-2 text-end text-nowrap"><LoginBlurredRating value={stock.technicalRating} /></td> */}
+                <td className="px-3 py-2 text-end text-nowrap">{formatNumber(stock.technicalRating)}</td>
+                {/* <td className="px-3 py-2 text-end text-nowrap"><LoginBlurredRating value={stock.fundamentalRating} /></td> */}
+                <td className="px-3 py-2 text-end text-nowrap">{formatNumber(stock.fundamentalRating)}</td>
+                <td className="px-3 py-2 text-end text-nowrap">{formatNumber(stock.finalRating)}</td>
                 <td className="px-3 py-2 text-end text-nowrap">{formatNumber(stock.marketCap)}</td>
                 <td className="px-3 py-2 text-end text-nowrap">{stock.marketCapType || "--"}</td>
               </tr>
@@ -650,15 +652,15 @@ function RelatedStocksTable({ stocks, sector }) {
         className="position-absolute"
         style={{ left: "21%", width: "79%", top: 48, bottom: 0, zIndex: 2 }}
       >
-        <ServerLoginRequiredSection
+        {/* <ServerLoginRequiredSection
           centerLock
           className="h-100"
           label="Sign in to view stock ratings"
           message="Sign in to view technical and fundamental ratings."
           preview={<div className="w-100 h-100" />}
-        >
+        > */}
           <span />
-        </ServerLoginRequiredSection>
+        {/* </ServerLoginRequiredSection> */}
       </div>
         </div>
       </div>
@@ -852,7 +854,7 @@ function RatingBreakdownSection({ ratings }) {
 
   return (
     <section className="mt-3 mt-lg-4" id="stock-analysis">
-      <ServerLoginRequiredSection
+      {/* <ServerLoginRequiredSection
         label="Sign in to view Fundamental and technical breakdown"
         message="Sign in to view the stock's fundamental and technical analysis."
         preview={
@@ -862,9 +864,9 @@ function RatingBreakdownSection({ ratings }) {
             technical={toLockedBreakdown(technical)}
           />
         }
-      >
+      > */}
         <RatingBreakdownTabs fundamental={fundamental} technical={technical} />
-      </ServerLoginRequiredSection>
+      {/* </ServerLoginRequiredSection> */}
     </section>
   );
 }

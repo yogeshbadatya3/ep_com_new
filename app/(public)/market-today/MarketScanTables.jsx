@@ -649,7 +649,7 @@ export function MarketScanTables({ initialData = {} }) {
                 ? renderDurations(activeTab, "d-md-none mb-2")
                 : null}
 
-              {group.locked && (data[dataKey(activeTab)] || []).length > 0 ? (
+              {/* {group.locked && (data[dataKey(activeTab)] || []).length > 0 ? (
                 <LoginRequiredSection
                   centerLock
                   label={`Sign in to view ${group.title}`}
@@ -661,9 +661,9 @@ export function MarketScanTables({ initialData = {} }) {
                 >
                   {renderTable(activeTab, groupColumns(group))}
                 </LoginRequiredSection>
-              ) : (
-                renderTable(activeTab, groupColumns(group))
-              )}
+              ) : ( */}
+                {renderTable(activeTab, groupColumns(group))}
+              {/* )} */}
             </article>
           );
         })}
