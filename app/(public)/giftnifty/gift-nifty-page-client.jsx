@@ -28,7 +28,7 @@ export default function GiftNiftyPageClient({
 }) {
   return (
     <main className="gift-nifty-page">
-      <BootstrapPageShell>
+      <BootstrapPageShell header={<HomeAdBanner format="billboard" />}>
         <div className="row g-4 align-items-start seo-layout fii-dii-page">
           <div className="col-xl-9">
             <Breadcrumbs breadcrumbs={breadcrumbs} />
@@ -116,6 +116,7 @@ export default function GiftNiftyPageClient({
               <Suspense fallback={<MarketPredictionCardFallback />}>
                 <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
               </Suspense>
+              <HomeAdBanner format="rectangle" />
             </div>
           </StickySidebar>
         </div>
