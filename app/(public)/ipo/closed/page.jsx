@@ -10,6 +10,7 @@ import {
 } from "../../../../lib/services/ipo";
 import { siteUrl } from "../../../../lib/routes";
 import { getIpoNews } from "../../../../lib/services/news";
+import { getMarketPredictions } from "../../../../lib/services/predictions";
 import { getRobots } from '../../../../lib/seo-env.js';
 
 const description =
@@ -102,6 +103,9 @@ export default async function ClosedIposPage({ searchParams }) {
   const url = `${siteUrl}${path}`;
   const offset = (page - 1) * perPage;
   const visibleRows = initialRows.slice(offset, offset + perPage);
+  const marketPredictionsPromise = getMarketPredictions(undefined, {
+    symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
+  }).catch(() => []);
 
 
   const structuredData = {
@@ -169,6 +173,7 @@ export default async function ClosedIposPage({ searchParams }) {
         loadIpoNews={loadIpoNews}
         description={description}
         pagination={pagination}
+        marketPredictionsPromise={marketPredictionsPromise}
       />
     </main>
   );

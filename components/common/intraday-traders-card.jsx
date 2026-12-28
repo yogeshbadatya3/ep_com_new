@@ -3,7 +3,7 @@ import { LayoutLink as Link } from "../layout-link";
 export function IntradayTradersCard() {
   return (
     <section
-      className="rounded-4 p-3 text-white"
+      className="rounded-4 p-3 text-white d-none"
       style={{
         background: "linear-gradient(120deg, #0b2a5b 0%, #1266ed 100%)",
       }}

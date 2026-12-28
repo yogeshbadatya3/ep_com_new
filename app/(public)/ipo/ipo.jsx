@@ -176,8 +176,9 @@ function getListingChange(row) {
 function IpoSection({ type, rows }) {
   return (
     <section className="" aria-label={`${type} IPO listings`}>
-      <div className="row g-3">
-        {rows.slice(0, 5).map((ipo) => {
+      {rows.length ? (
+        <div className="row g-3">
+          {rows.slice(0, 5).map((ipo) => {
           const issueDates = formatCardDateRange(ipo.openDate, ipo.closeDate);
           const details = [
             ["Price band", ipo.offerPrice],
@@ -252,8 +253,13 @@ function IpoSection({ type, rows }) {
               </article>
             </div>
           );
-        })}
-      </div>
+          })}
+        </div>
+      ) : (
+        <div className="text-center text-body-secondary border rounded-3 p-4">
+          No {type} IPOs available
+        </div>
+      )}
     </section>
   );
 }
@@ -501,6 +507,13 @@ export function Ipo({
           </section>
         </div>
         <StickySidebar as="aside" className="col-12 col-xl-3">
+          <div className="mb-3">
+            <Suspense fallback={<MarketPredictionCardFallback />}>
+              <MarketPredictionCard
+                predictionPromise={marketPredictionsPromise}
+              />
+            </Suspense>
+          </div>
           <CommonSidebar
             ariaLabel="IPO related market links"
             excludeGroups={[
@@ -512,13 +525,6 @@ export function Ipo({
             titleOverrides={{ "Market Today": "Investor Tools" }}
             showPortfolioPromo
           />
-          <div className="mt-3">
-            <Suspense fallback={<MarketPredictionCardFallback />}>
-              <MarketPredictionCard
-                predictionPromise={marketPredictionsPromise}
-              />
-            </Suspense>
-          </div>
         </StickySidebar>
       </div>
     </BootstrapPageShell>

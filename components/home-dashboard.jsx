@@ -2753,7 +2753,8 @@ export function HomeDashboard({
                     </PressableLink>
                   </div>
                 </>
-              )}            </div>
+              )}
+            </div>
 
             <div
               className={
@@ -3129,7 +3130,7 @@ export function HomeDashboard({
             </div>
 
             <div
-              className="mb-4"
+              className="mt-3 mb-0"
               style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
             >
               <HomeAdBanner format="wide" />
@@ -3618,7 +3619,10 @@ export function HomeDashboard({
         </div>
 
         {/* ========== CATEGORY NEWS ========== */}
-        <section className="mb-4" aria-labelledby="category-news-heading">
+        <section
+          className="mb-4 mb-xl-2"
+          aria-labelledby="category-news-heading"
+        >
           <div className="row g-3 g-xl-4">
             {homeNewsCategories.map(({ name, slug }) => {
               const items = (marketNewsByCategory[slug] ?? []).slice(0, 5);
@@ -3629,10 +3633,10 @@ export function HomeDashboard({
               return (
                 <section
                   key={slug}
-                  className="col-12 col-sm-6 col-xl-3"
+                  className="col-12 col-xl-3"
                   aria-labelledby={`home-news-${slug}`}
                 >
-                  <div className="h-100 p-2 p-md-3 bg-body">
+                  <div className="h-100">
                     <h3
                       id={`home-news-${slug}`}
                       className="fs-5 fw-semibold mb-2 pb-2 border-bottom"
@@ -3954,7 +3958,10 @@ export function HomeDashboard({
                           className="col-9 col-md-4 flex-shrink-0"
                           key={group.sector}
                         >
-                          <h3 className="fw-semibold text-uppercase text-body-secondary small mb-3">
+                          <h3
+                            className="fw-semibold text-uppercase text-body-secondary small mb-3 pb-2 border-bottom"
+                            style={{ borderColor: "var(--bs-emphasis-color)" }}
+                          >
                             <small>{group.sector}</small>
                           </h3>
 
