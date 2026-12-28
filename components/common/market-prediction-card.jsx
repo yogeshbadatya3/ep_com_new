@@ -89,33 +89,33 @@ function IndexPrediction({ label, prediction }) {
       : 50;
 
   return (
-    <div className="rounded-3 bg-primary bg-opacity-10 px-3 py-2 mb-2">
-      <div className="d-flex align-items-center justify-content-between gap-2 small text-primary-emphasis">
-        <span>{label} tentative range</span>
-        <strong className="fs-6 text-body-emphasis">
+    <div className="rounded-3 bg-primary bg-opacity-10 px-3 py-1   mb-2">
+      <div className="d-flex flex-nowrap align-items-center justify-content-between gap-2 small text-primary-emphasis">
+        <span className="text-nowrap">{label} tentative range</span>
+        <strong className="fs-6 text-body-emphasis text-nowrap">
           {formatNumber(prediction.price)}
         </strong>
       </div>
-      <div className="position-relative my-2" style={{ height: 16 }}>
+      <div className="d-flex align-items-center gap-2 my-2 small fw-semibold text-body-emphasis">
+        <span className="text-nowrap">{formatNumber(low)}</span>
+        <div className="position-relative flex-grow-1" style={{ height: 16, minWidth: 0 }}>
         <span
           className="position-absolute start-0 w-100 rounded-pill bg-secondary-subtle"
           style={{ top: "50%", height: 4, transform: "translateY(-50%)" }}
         />
         <span
-          className="position-absolute top-50 rounded-circle border border-2 border-white bg-dark shadow-sm"
+          className="position-absolute top-50 bg-dark shadow-sm"
           style={{
             left: `${marker}%`,
             width: 12,
             height: 12,
+            clipPath: "polygon(50% 100%, 0 0, 100% 0)",
             transform: "translate(-50%, -50%)",
-            outline: "1px solid #102344",
           }}
           aria-hidden="true"
         />
-      </div>
-      <div className="d-flex justify-content-between small fw-semibold text-body-emphasis">
-        <span>{formatNumber(low)}</span>
-        <span>{formatNumber(high)}</span>
+        </div>
+        <span className="text-nowrap">{formatNumber(high)}</span>
       </div>
     </div>
   );
