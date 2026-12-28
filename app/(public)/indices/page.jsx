@@ -1,6 +1,7 @@
 import { createRouteMetadata } from "../../route-metadata";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { siteUrl } from "../../../lib/routes";
 // import { getExploreIndices } from "../../../lib/services/indices";
@@ -120,19 +121,25 @@ export default async function IndicesPage({ searchParams }) {
 
       <BootstrapPageShell>
         <div className="seo-layout market-movers-page">
-          <Breadcrumbs breadcrumbs={getBreadcrumbs("/indices")} />
-
-          <header className="mb-2">
-            <div className="d-flex align-items-center gap-1">
-              <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
-                Indian Stock Market Indices
-              </h1>
-
-              <InfoPopover description={description} />
+          <header className="row g-3 align-items-center mb-3">
+            <div className="col-12 col-xl-4">
+              <Breadcrumbs breadcrumbs={getBreadcrumbs("/indices")} />
+              <div className="d-flex align-items-center gap-1">
+                <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
+                  Indian Stock Market Indices
+                </h1>
+                <InfoPopover description={description} />
+              </div>
+            </div>
+            <div className="col-12 col-xl-8">
+              <HomeAdBanner format="leaderboard" />
             </div>
           </header>
 
           <IndicesTable indices={indices} initialExchange={initialExchange} />
+          <div className="mt-4">
+            <HomeAdBanner format="billboard" />
+          </div>
         </div>
       </BootstrapPageShell>
     </main>

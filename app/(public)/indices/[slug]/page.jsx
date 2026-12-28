@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
+import { HomeAdBanner } from "../../../../components/home-ad-banner";
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import { siteUrl } from "../../../../lib/routes";
 import { getRobots } from "../../../../lib/seo-env";
@@ -122,8 +123,8 @@ export default async function IndexDetailPage({ params, searchParams }) {
             <Breadcrumbs breadcrumbs={getBreadcrumbs(`/indices/${slug}`)} />
 
             <section className="mb-3">
-              <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-                <div>
+              <div className="row g-3 align-items-center mb-3">
+                <div className="col-12 col-xl-4">
                   <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
                     {index.name} Today
                   </h1>
@@ -144,6 +145,9 @@ export default async function IndexDetailPage({ params, searchParams }) {
                     </small>
                   </p>
                 </div>
+                <div className="col-12 col-xl-8">
+                  <HomeAdBanner format="leaderboard" />
+                </div>
               </div>
               <div className="border p-2 rounded-0">
                 <StockPerformanceChart
@@ -156,6 +160,9 @@ export default async function IndexDetailPage({ params, searchParams }) {
             <Suspense fallback={<PriceHistorySection loading />}>
               <IndexPriceHistory prices={prices} />
             </Suspense>
+            <div className="mb-4">
+              <HomeAdBanner format="leaderboard" />
+            </div>
             <Suspense fallback={<ConstituentsPlaceholder />}>
               <IndexConstituents
                 constituents={constituents}
@@ -165,6 +172,7 @@ export default async function IndexDetailPage({ params, searchParams }) {
                 requestedPerPage={requestedPerPage}
               />
             </Suspense>
+            <HomeAdBanner format="billboard" />
           </div>
         </div>
       </BootstrapPageShell>

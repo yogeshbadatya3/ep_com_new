@@ -23,15 +23,15 @@ export function HeaderMarketTicker() {
   const tickerQuotes = [...quotes, ...quotes];
 
   return (
-    <div className="ticker-bar">
-      <div className="container-fluid px-4 d-flex align-items-center gap-3 overflow-hidden">
-        <span className="live-pill">
+    <div className="ticker-bar position-relative">
+      <div className="container-fluid px-0 d-flex align-items-center gap-3 overflow-hidden">
+        <span className="live-pill d-none">
           <span aria-hidden="true" />
           LIVE
         </span>
-        <div className="ticker-marquee" aria-label="Live market prices">
+        <div className="ticker-marquee overflow-hidden min-w-0" aria-label="Live market prices">
           {quotes.length > 0 && (
-            <div className="ticker-track">
+            <div className="ticker-track d-inline-flex">
               <TickerItems items={tickerQuotes} />
             </div>
           )}
@@ -47,7 +47,7 @@ function TickerItems({ items }) {
 
     return (
       <Link
-        className="ticker-item text-decoration-none"
+        className="ticker-item d-inline-flex align-items-center text-decoration-none"
         href={getTickerHref(quote.symbol)}
         key={`${quote.symbol}-${index}`}
         prefetch={false}

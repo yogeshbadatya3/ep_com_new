@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CommonTable } from "../../../components/CommonTable";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 
 const tabs = [
   // ["all", "All Indices"],
@@ -535,6 +536,11 @@ export default function IndicesTable({
           columns={columns}
           data={tableData}
           caption="Live NSE and BSE index prices"
+          renderBeforeRow={(index, count) =>
+            count >= 8 && index === Math.floor(count / 2)
+              ? <HomeAdBanner format="leaderboard" />
+              : null
+          }
           emptyTitle={searchTerm ? "No Indices Found" : "No Indices Available"}
           emptyMessage={
             searchTerm

@@ -293,7 +293,7 @@ export default async function RootLayout({ children }) {
                     <div className="header-search-slot col-12 col-lg order-3 order-lg-3">
                       <div className="d-flex align-items-center gap-2">
                         <a
-                          className="header-algo-ad"
+                          className="header-algo-ad align-items-center justify-content-center text-nowrap"
                           href="https://aliceblueonline.com/product/1lyalgos?utm_source=pr_iconicwebtech_equitypandit&utm_medium=cta_homepage&utm_campaign=iconicwebtech_equitypandit_cta_1lyalgo_pr_nov2026&utm_content=1lyalgo_aliceblue"
                           target="_blank"
                           rel="sponsored noopener noreferrer"
@@ -480,7 +480,7 @@ export default async function RootLayout({ children }) {
                       `${name} Companies & Weightage`, path,
                     ])}
                   />
-                  <div className="footer-stack">
+                  <div className="footer-stack d-grid">
                     <FooterColumn
                       title="Quick Links"
                       links={[
@@ -492,7 +492,7 @@ export default async function RootLayout({ children }) {
                     />
                     <AccessibilityControls />
                   </div>
-                  <div className="footer-stack">
+                  <div className="footer-stack d-grid">
                     <FooterColumn
                       title="Legal & Privacy"
                       links={[
@@ -590,10 +590,10 @@ export default async function RootLayout({ children }) {
 
 function FooterColumn({ title, links }) {
   return (
-    <div className="footer-column">
+    <div className="footer-column min-w-0">
       {/* Not a heading: the site-wide footer would add 8 H2s to every page */}
       <p className="footer-title">{title}</p>
-      <ul className="footer-links">
+      <ul className="footer-links d-grid list-unstyled m-0">
         {links.map(([label, href]) => (
           <li key={`${label}-${href}`}>
             <Link href={href}>{label}</Link>
