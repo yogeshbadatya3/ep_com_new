@@ -18,6 +18,7 @@ import { ScreenerIcon } from "./home-screener-icon";
 import { HomeSectionImage, useHomeSectionImages } from "./home-section-images";
 import { StickySidebar } from "./common/sticky-sidebar";
 import { PortfolioPromoCarousel } from "./common/common-sidebar";
+import { HomeAdBanner } from "./home-ad-banner";
 import {
   homeHeroImageProps,
   isHomeHeroPhoto,
@@ -2451,6 +2452,8 @@ export function HomeDashboard({
         </div>
       </section>
 
+      <HomeAdBanner format="billboard" />
+
       <BootstrapPageShell>
         {/* ============================================================
             ROW 2 — News, IPO, Breadth (col-xl-9)  |  Sidebar (col-xl-3)
@@ -3125,6 +3128,13 @@ export function HomeDashboard({
               </div>
             </div>
 
+            <div
+              className="mb-4"
+              style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
+            >
+              <HomeAdBanner format="wide" />
+            </div>
+
             {/* Today's IPO, below Market Today */}
             {hasVisibleIpos && (
               <div
@@ -3497,6 +3507,10 @@ export function HomeDashboard({
               </div>
             </div>
 
+            <div className="mt-3">
+              <HomeAdBanner format="rectangle" />
+            </div>
+
             <div className="mt-4 mt-xl-3">
               <HomePortfolioPromo initialIndex={1} />
             </div>
@@ -3747,6 +3761,9 @@ export function HomeDashboard({
         </section>
 
         {/* ========== WEEKLY OUTLOOK ========== */}
+        <div className="mb-3">
+          <HomeAdBanner format="leaderboard" />
+        </div>
         <section className="mb-4" ref={weeklyOutlookRef}>
           <div className="mt-0 mb-0 rounded-3">
             <div className="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
