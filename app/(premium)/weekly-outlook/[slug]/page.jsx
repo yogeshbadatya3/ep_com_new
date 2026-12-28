@@ -47,7 +47,10 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const { symbol, title, description } = getStockSeoCopy({ stock }, slug);
+  const { symbol, stockLabel, title, description } = getStockSeoCopy(
+    { stock },
+    slug,
+  );
 
   const canonicalUrl = `${siteUrl}/weekly-outlook/${String(
     slug,
