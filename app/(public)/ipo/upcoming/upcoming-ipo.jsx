@@ -13,6 +13,8 @@ import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import InfoPopover from "../../../../components/InfoPopover";
 import { LatestIpoNews } from "../latest-ipo-news";
 import DhanIpoActions from "../DhanIpoActions";
+import { Suspense } from "react";
+import { MarketPredictionCard } from "../../../../components/common/market-prediction-card";
 
 const pageBreadcrumbs = getBreadcrumbs("/ipo/upcoming");
 
@@ -22,6 +24,7 @@ export function UpcomingIpos({
   loadIpoNews,
   pagination,
   description,
+  marketPredictionsPromise,
 }) {
   const ipoData = initialRows.map((item) => {
     const companyName = getIpoCompanyName(item);
@@ -69,9 +72,36 @@ export function UpcomingIpos({
           <LatestIpoNews initialNews={initialNews} loadNews={loadIpoNews} />
         </div>
         <StickySidebar as="aside" className="col-12 col-xl-3">
-            <CommonSidebar ariaLabel="IPO related market links" excludeGroups={["Index Composition", "News", "Download Historical Data", "Screener"]} titleOverrides={{ "Market Today": "Investor Tools" }} showPortfolioPromo />
+          <div className="mb-3">
+            <Suspense fallback={<MarketPredictionCardFallback />}>
+              <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
+            </Suspense>
+          </div>
+          <CommonSidebar
+            ariaLabel="IPO related market links"
+            excludeGroups={["Index Composition", "News", "Download Historical Data", "Screener"]}
+            titleOverrides={{ "Market Today": "Investor Tools" }}
+            showPortfolioPromo
+          />
         </StickySidebar>
       </div>
     </BootstrapPageShell>
+  );
+}
+
+function MarketPredictionCardFallback() {
+  return (
+    <section
+      className="overflow-hidden rounded-3 border bg-body"
+      aria-label="Market prediction"
+    >
+      <header
+        className="px-3 py-3 text-white"
+        style={{ backgroundColor: "#102344" }}
+      >
+        <h2 className="h6 fw-bold mb-0">Market prediction</h2>
+      </header>
+      <p className="small text-secondary p-3 mb-0">Loading predictions…</p>
+    </section>
   );
 }

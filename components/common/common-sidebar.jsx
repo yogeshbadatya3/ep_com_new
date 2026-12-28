@@ -237,7 +237,7 @@ export function PortfolioPromoCarousel({ initialIndex = 0 }) {
   const slide = portfolioSlides[activeIndex];
 
   return (
-    <div className="d-grid gap-1">
+    <div className="d-grid gap-1 d-none">
       <Link
         href={slide.href}
         className="d-block rounded-3 overflow-hidden"
