@@ -3,6 +3,7 @@ import Link from "next/link";
 import nextDynamic from "next/dynamic";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { siteUrl } from "../../../lib/routes";
 import { formatMarketDate } from "../../../lib/utils/market-format";
@@ -107,8 +108,12 @@ export default function MarketTodayPage() {
                 />
               </div>
 
-              <div className="">
+              <div>
+                <div className="market-today-banner">
+                  <HomeAdBanner format="leaderboard" />
+                </div>
                 <MarketTodayMoversTable>
+                  <HomeAdBanner format="wide" />
                   <MarketScanTables />
                 </MarketTodayMoversTable>
                 <section className="border rounded-3 p-3 p-md-4 mb-4">

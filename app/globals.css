@@ -3014,6 +3014,10 @@ thead .market-table-sticky-cell {
   line-height: 1.5;
 }
 
+.share-price-detail-page .home-ad-banner span {
+  line-height: inherit;
+}
+
 .rating-ring-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr);
@@ -3172,6 +3176,50 @@ body .rounded-circle {
   background: #0b1628;
 }
 
+.header-search-slot {
+  container-type: inline-size;
+}
+
+.header-algo-ad {
+  display: none;
+  /* Keep the original artwork's dimensions and visible pill. */
+  aspect-ratio: 271 / 47;
+  clip-path: inset(9% 2.6% round 999px);
+  background: linear-gradient(159deg, #e4f7ae, #aada3a);
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #101800;
+  font: 600 min(10px, 2.5cqw)/1 var(--font-inter), sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.header-algo-ad:focus-visible {
+  text-decoration: underline;
+}
+
+/* Frame the wordmark and icon without the tiny line below them. */
+.header-algo-logo {
+  width: min(42px, 10cqw);
+  aspect-ratio: 49 / 19;
+  background: url("/images/partners/free-algo-trading-with-logo.png") no-repeat;
+  background-size: calc(100% * 271 / 49) auto;
+  background-position: calc(100% * 61 / (271 - 49)) calc(100% * 12 / (47 - 19));
+}
+
+/* Keep room for the company search when the menu or account takes more space. */
+@container (min-width: 370px) {
+  .header-algo-ad {
+    display: flex;
+    flex: 0 0 min(168px, 40cqw);
+  }
+
+  .header-algo-ad:has(+ .header-search-backdrop) {
+    display: none;
+  }
+}
+
 .site-header .brand-search-bar .header-search-wrap .input-group {
   height: 34px;
   border: 1px solid #22344f !important;
@@ -3238,14 +3286,14 @@ body .rounded-circle {
 }
 
 /* Narrower desktops: smaller links so the row stays on one line. */
-@media (min-width: 992px) and (max-width: 1399px) {
+@media (min-width: 992px) and (max-width: 1499px) {
   .header-bar .topbar .nav > .nav-item > a {
     padding: 0 8px;
     font-size: 13px;
   }
 }
 
-@media (min-width: 992px) and (max-width: 1199px) {
+@media (min-width: 992px) and (max-width: 1319px) {
   .header-bar .topbar .nav > .nav-item > a {
     padding: 0 5px;
     font-size: 12.5px;
@@ -3396,6 +3444,19 @@ body .rounded-circle {
 .home-ad-banner--leaderboard {
   min-height: 90px;
   aspect-ratio: 16 / 1;
+}
+
+/* Offset BootstrapPageShell's px-2 / px-xl-4 gutters for full-width ads. */
+.market-today-banner,
+.news-section-banner {
+  margin-inline: -0.5rem;
+}
+
+@media (min-width: 1200px) {
+  .market-today-banner,
+  .news-section-banner {
+    margin-inline: -1.5rem;
+  }
 }
 
 @media (max-width: 767.98px) {

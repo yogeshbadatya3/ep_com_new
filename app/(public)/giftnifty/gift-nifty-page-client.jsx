@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense, use, useState } from "react";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import { TopIndexPerformers } from "../../../components/common/top-index-performers";
 import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
@@ -13,7 +13,6 @@ import { CommonTable } from "../../../components/CommonTable";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { giftNiftyFaqItems as faqItems } from "./gift-nifty-faqs";
-import banner from "./geojit-banner.module.css";
 
 const giftLogo = "/images/markets/gift-nifty/gift-nifty";
 const dhanLogo = "/images/partners/dhan";
@@ -32,7 +31,6 @@ export default function GiftNiftyPageClient({
       <BootstrapPageShell>
         <div className="row g-4 align-items-start seo-layout fii-dii-page">
           <div className="col-xl-9">
-            <GeojitBanner />
             <Breadcrumbs breadcrumbs={breadcrumbs} />
 
             <div className="mb-3">
@@ -101,6 +99,8 @@ export default function GiftNiftyPageClient({
                 <NiftyFutures futurePromise={futurePromise} />
               </Suspense>
 
+              <HomeAdBanner format="leaderboard" />
+
               <article className="mt-4">
                 <GiftNiftyArticle />
               </article>
@@ -121,28 +121,6 @@ export default function GiftNiftyPageClient({
         </div>
       </BootstrapPageShell>
     </main>
-  );
-}
-
-function GeojitBanner() {
-  return (
-    <a
-      href="https://fliplink.geojit.com/d/zq3od0doOB"
-      target="_blank"
-      rel="sponsored noopener noreferrer"
-      className={`${banner.link} d-flex align-items-center justify-content-center w-100 mb-2`}
-      aria-label="Open Geojit account offer"
-    >
-      <Image
-        src="/images/partners/geojit-fno.jpg"
-        alt="Geojit advertisement for an F&O trading offer. Terms and market risks apply."
-        width={970}
-        height={460}
-        priority
-        unoptimized
-        className="w-100 h-auto border rounded-0"
-      />
-    </a>
   );
 }
 
@@ -611,6 +589,10 @@ function GiftNiftyArticle() {
         <li>Offers tax efficiency for eligible foreign investors.</li>
       </ul>
 
+      <div className="my-4">
+        <HomeAdBanner format="wide" />
+      </div>
+
       <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
         How GIFT Nifty Affects the Indian Stock Market
       </h2>
@@ -818,6 +800,10 @@ function GiftNiftyArticle() {
           turnover reached approximately $106.22 billion.
         </li>
       </ul>
+
+      <div className="my-4">
+        <HomeAdBanner format="leaderboard" />
+      </div>
 
       <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
         International Indices to Track Alongside GIFT Nifty

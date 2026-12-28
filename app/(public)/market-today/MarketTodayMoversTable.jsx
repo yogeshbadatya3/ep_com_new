@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CommonTable } from "../../../components/CommonTable";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import {
   LoginRequiredSection,
   lockedTableColumns,
@@ -633,6 +634,7 @@ export function MarketTodayMoversTable({ children }) {
         <div className="col-12 col-lg-4">
           <StickySidebar className="d-flex flex-column gap-4">
             <WorldIndicesTable rows={data.world} compact />
+            <HomeAdBanner format="rectangle" />
           </StickySidebar>
         </div>
       </div>

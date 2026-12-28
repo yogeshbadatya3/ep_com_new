@@ -5,9 +5,7 @@ import { Suspense, use } from "react";
 import { BootstrapPageShell } from "./bootstrap-page-shell";
 import { Breadcrumbs } from "./breadcrumbs";
 import { LoadingMovers, MarketMoverDataTable } from "./market-mover-data-table";
-import { MarketMoverContent } from "./market-mover-content";
-import { ScreenerSidebar } from "./common/common-sidebar";
-import { StickySidebar } from "./common/sticky-sidebar";
+import { ScreenerResultsLayout } from "./screener-results-layout";
 import InfoPopover from "./InfoPopover";
 import {
   marketScanHref,
@@ -115,33 +113,26 @@ export function MarketScanClientPage({
           </section>
         }
       >
-        <div className="row g-4 align-items-start seo-layout market-movers-page">
-          <div className="col-xl-9">
-            <Suspense fallback={<LoadingMovers />}>
-              <ScanTable
-                scan={scan}
-                slug={slug}
-                description={config.description}
-                exchange="nse"
-                currentPage={initialPage}
-                perPage={initialPerPage}
-                tabs={marketScanTabs(config.group)}
-                queryParams={
-                  config.withDuration && duration !== scanDurations[0][0]
-                    ? { duration }
-                    : {}
-                }
-                locked={config.locked}
-                filters={filters}
-              />
-            </Suspense>
-            <MarketMoverContent content={content} />
-          </div>
-
-          <StickySidebar as="aside" className="col-12 col-xl-3">
-            <ScreenerSidebar />
-          </StickySidebar>
-        </div>
+        <ScreenerResultsLayout content={content}>
+          <Suspense fallback={<LoadingMovers />}>
+            <ScanTable
+              scan={scan}
+              slug={slug}
+              description={config.description}
+              exchange="nse"
+              currentPage={initialPage}
+              perPage={initialPerPage}
+              tabs={marketScanTabs(config.group)}
+              queryParams={
+                config.withDuration && duration !== scanDurations[0][0]
+                  ? { duration }
+                  : {}
+              }
+              locked={config.locked}
+              filters={filters}
+            />
+          </Suspense>
+        </ScreenerResultsLayout>
       </BootstrapPageShell>
     </main>
   );

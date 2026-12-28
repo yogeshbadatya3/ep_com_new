@@ -291,7 +291,18 @@ export default async function RootLayout({ children }) {
                     {/* Phones: hidden until the bottom-nav search button opens
                         it (see .header-search-slot and MobileBottomNav). */}
                     <div className="header-search-slot col-12 col-lg order-3 order-lg-3">
-                      <HeaderSearch placeholder="Search a company" />
+                      <div className="d-flex align-items-center gap-2">
+                        <a
+                          className="header-algo-ad"
+                          href="https://aliceblueonline.com/product/1lyalgos?utm_source=pr_iconicwebtech_equitypandit&utm_medium=cta_homepage&utm_campaign=iconicwebtech_equitypandit_cta_1lyalgo_pr_nov2026&utm_content=1lyalgo_aliceblue"
+                          target="_blank"
+                          rel="sponsored noopener noreferrer"
+                        >
+                          <span className="header-algo-logo" role="img" aria-label="Alice Blue" />
+                          Free Algo Trading
+                        </a>
+                        <HeaderSearch placeholder="Search a company" />
+                      </div>
                     </div>
                     <div className="d-flex align-items-center order-2 order-lg-4 ms-auto">
                       {/* <AccessibilityHeaderButton /> */}

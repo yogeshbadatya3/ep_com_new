@@ -5,10 +5,8 @@ import { BootstrapPageShell } from "./bootstrap-page-shell";
 import { Breadcrumbs } from "./breadcrumbs";
 import { LoadingMovers, MarketMoverDataTable } from "./market-mover-data-table";
 import { normalizeMarketMoverRow } from "../lib/market-movers";
-import { MarketMoverContent } from "./market-mover-content";
 import { MarketMoverFilters } from "./market-mover-filters";
-import { ScreenerSidebar } from "./common/common-sidebar";
-import { StickySidebar } from "./common/sticky-sidebar";
+import { ScreenerResultsLayout } from "./screener-results-layout";
 import InfoPopover from "./InfoPopover";
 
 function getFilteredTitle(slug, exchange, period) {
@@ -98,29 +96,22 @@ export function MarketMoversClientPage(props) {
   return (
     <main className="market-movers-page">
       <BootstrapPageShell>
-        <div className="row g-4 align-items-start seo-layout market-movers-page">
-          <div className="col-xl-9">
-            <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
-            <div className="d-flex align-items-center gap-2">
-              <h1 className="fs-3 fw-bold lh-sm text-body-emphasis mb-0">
-                {title}
-              </h1>
-              <InfoPopover description={config.description} />
-            </div>
-            <Suspense fallback={<LoadingMovers />}>
-              <MarketMoverResults
-                {...props}
-                selection={selection}
-                setSelection={setSelection}
-              />
-            </Suspense>
-            <MarketMoverContent content={content} />
+        <ScreenerResultsLayout content={content}>
+          <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
+          <div className="d-flex align-items-center gap-2">
+            <h1 className="fs-3 fw-bold lh-sm text-body-emphasis mb-0">
+              {title}
+            </h1>
+            <InfoPopover description={config.description} />
           </div>
-
-          <StickySidebar as="aside" className="col-12 col-xl-3">
-            <ScreenerSidebar />
-          </StickySidebar>
-        </div>
+          <Suspense fallback={<LoadingMovers />}>
+            <MarketMoverResults
+              {...props}
+              selection={selection}
+              setSelection={setSelection}
+            />
+          </Suspense>
+        </ScreenerResultsLayout>
       </BootstrapPageShell>
     </main>
   );

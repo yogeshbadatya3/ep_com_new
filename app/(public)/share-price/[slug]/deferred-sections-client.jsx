@@ -178,6 +178,7 @@ function CompanyDetailsPlaceholder({ title }) {
 }
 
 export default function DeferredSectionsClient({
+  beforeCorporateActions,
   coCode,
   company,
   companyName,
@@ -223,6 +224,7 @@ export default function DeferredSectionsClient({
         />
       ) : null}
 
+      {beforeCorporateActions}
       {corporateActions === undefined ? (
         <CorporateActionsPlaceholder />
       ) : (
