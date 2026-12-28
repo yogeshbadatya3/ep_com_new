@@ -236,6 +236,7 @@ function getStructuredData(modifiedTime) {
         "@id": organizationId,
         name: "EquityPandit Media",
         url: siteUrl,
+        image: `${siteUrl}/images/brand/favicon-192x192.png`,
         sameAs: [
           "https://www.facebook.com/equitypandit",
           "https://twitter.com/equitypandit",
