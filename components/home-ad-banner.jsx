@@ -2,7 +2,7 @@ export function HomeAdBanner({ format }) {
   return (
     <a
       href="/subscription"
-      className={`home-ad-banner home-ad-banner--${format}`}
+      className={`home-ad-banner home-ad-banner--${format} mb-3`}
       aria-label="Happy New Year 2027. Grab the offer for 50% off an IDT subscription."
     >
       <span className="home-ad-banner__layout" aria-hidden="true">

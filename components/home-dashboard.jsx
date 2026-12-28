@@ -3150,7 +3150,7 @@ export function HomeDashboard({
             </div>
 
             <div
-              className="mt-3 mb-0"
+              className="mt-0 mb-0"
               style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
             >
               <HomeAdBanner format="wide" />
@@ -3159,7 +3159,7 @@ export function HomeDashboard({
             {/* Today's IPO, below Market Today */}
             {hasVisibleIpos && (
               <div
-                className="overflow-hidden mb-4 rounded-3 bg-body p-3 pb-0"
+                className="overflow-hidden mb-4 rounded-3 bg-body p-0 pb-0"
                 style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
               >
                 {/* Title, then underline tabs like the Stock Insights table */}
