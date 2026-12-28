@@ -614,7 +614,6 @@ const marketScanTabs = marketScanTableGroups.flatMap((group) => group.tabs);
 // Mobile shows both scan groups as one tabbed table.
 const marketScanMergedGroup = { title: "Stock Insights", tabs: marketScanTabs };
 
-const FALLBACK_BREADTH = { advances: 248, declines: 236, unchanged: 16 };
 const FALLBACK_UPDATED_LABEL = "--";
 const DEFAULT_NEWS_CATEGORY = "markets";
 const MUST_READS_CATEGORY = "must-reads";
@@ -1155,8 +1154,6 @@ function hasHomeSectionData(section, data) {
   switch (section) {
     case "market-live":
       return Boolean(data);
-    case "market-breadth":
-      return Boolean(data?.nse && data?.bse);
     case "market-action-tabs":
       return ["top-gainers", "52-week-high", "most-active-stocks"].every(
         (key) => data?.[key]?.length > 0,
@@ -1177,6 +1174,7 @@ export function HomeDashboard({
   giftNiftyQuote: initialGiftNiftyQuote = null,
   giftNiftyAsOf = "",
   marketBreadthData: initialMarketBreadthData = null,
+  getHomeMarketBreadthAction,
   marketNews: initialMarketNews = [],
   marketLive: initialMarketLive = null,
   mustReadsNews: initialMustReadsNews = [],
@@ -1360,7 +1358,6 @@ export function HomeDashboard({
           ]),
       ["fii-dii", async () => loadFiiDiiData(false)],
       ["ipo", setOpenIpoRows],
-      ["market-breadth", setMarketBreadthData],
       [
         "advance-decline",
         (data) => {
@@ -1391,7 +1388,6 @@ export function HomeDashboard({
       "market-live": initialMarketLive,
       "gift-nifty": initialGiftNiftyQuote,
       ipo: initialOpenIpoRows,
-      "market-breadth": initialMarketBreadthData,
       "must-reads": initialMustReadsNews,
       "market-action-tabs": initialMarketActionTabData?.nse,
     };
@@ -1894,22 +1890,36 @@ export function HomeDashboard({
   );
 
   // ---------- Market Breadth ----------
-  const [breadthExchange, setBreadthExchange] = useState("nse");
+  const [breadthIndex, setBreadthIndex] = useState("NIFTY 50");
+  const [breadthLoading, setBreadthLoading] = useState(false);
+  const breadthRequestsRef = useRef(new Set());
+  const selectedMarketBreadth = marketBreadthData?.[breadthIndex];
+  const loadMarketBreadth = useCallback(async (index) => {
+    if (!getHomeMarketBreadthAction || breadthRequestsRef.current.has(index)) return;
+    breadthRequestsRef.current.add(index);
+    setBreadthLoading(true);
+    try {
+      const data = await getHomeMarketBreadthAction(index);
+      if (isDashboardMountedRef.current && !isNavigatingAwayRef.current) {
+        setMarketBreadthData((current) => ({ ...(current || {}), [index]: data }));
+      }
+    } catch (error) {
+      logLoadError(`Failed to load ${index} market breadth:`, error);
+    } finally {
+      breadthRequestsRef.current.delete(index);
+      if (isDashboardMountedRef.current) {
+        setBreadthLoading(breadthRequestsRef.current.size > 0);
+      }
+    }
+  }, [getHomeMarketBreadthAction]);
 
-  const selectedMarketBreadth = marketBreadthData?.[breadthExchange];
-  const apiBreadthExchange = String(
-    selectedMarketBreadth?.exchange || breadthExchange,
-  )
-    .trim()
-    .toLowerCase();
-  const apiBreadth = {
-    advances: pickNumber(selectedMarketBreadth, ["advancing", "advances"]),
-    declines: pickNumber(selectedMarketBreadth, ["declining", "declines"]),
-    unchanged: pickNumber(selectedMarketBreadth, ["flat", "unchanged"]),
-  };
-  const nseBreadth = stocks.reduce(
+  useEffect(() => {
+    if (!selectedMarketBreadth) loadMarketBreadth(breadthIndex);
+  }, [breadthIndex, selectedMarketBreadth, loadMarketBreadth]);
+
+  const apiBreadth = (selectedMarketBreadth?.rows || []).reduce(
     (totals, stock) => {
-      const change = Number(stock?.diff ?? stock?.change ?? stock?.netchg ?? 0);
+      const change = Number(stock?.change ?? stock?.percent ?? 0);
       if (change > 0) totals.advances += 1;
       else if (change < 0) totals.declines += 1;
       else totals.unchanged += 1;
@@ -1917,13 +1927,9 @@ export function HomeDashboard({
     },
     { advances: 0, declines: 0, unchanged: 0 },
   );
-
-  const breadthSource =
-    hasUsableBreadth(apiBreadth) && apiBreadthExchange === breadthExchange
-      ? apiBreadth
-      : mounted && breadthExchange === "nse"
-        ? nseBreadth
-        : FALLBACK_BREADTH;
+  const breadthSource = hasUsableBreadth(apiBreadth)
+    ? apiBreadth
+    : { advances: 0, declines: 0, unchanged: 0 };
 
   const breadth = [
     {
@@ -2777,27 +2783,37 @@ export function HomeDashboard({
                             href="/market-today"
                             className="text-decoration-none text-body-emphasis title-link"
                           >
-                            Market Today
+                            Market Today <i className="fa-solid fa-chevron-right fa-xs text-muted" />
                           </PressableLink>
                         </h2>
                         <div
-                          className="btn-group btn-group-sm"
+                          className="d-flex align-items-center gap-1"
                           role="group"
-                          aria-label="Market breadth exchange"
+                          aria-label="Market breadth index"
                         >
-                          {["nse", "bse"].map((exchange) => {
-                            const isActive = breadthExchange === exchange;
+                          {[
+                            { key: "NIFTY 50", label: "Nifty 50" },
+                            { key: "BANKNIFTY", label: "Bank Nifty" },
+                            { key: "SENSEX", label: "Sensex" },
+                          ].map(({ key, label }) => {
+                            const isActive = breadthIndex === key;
 
                             return (
                               <button
-                                key={exchange}
+                                key={key}
                                 type="button"
                                 aria-pressed={isActive}
-                                onClick={() => setBreadthExchange(exchange)}
-                                style={{ fontSize: "15px" }}
-                                className={`btn ${isActive ? "btn-primary text-white" : "btn-outline-primary"}`}
+                                onClick={() => setBreadthIndex(key)}
+                                style={{
+                                  fontSize: "12px",
+                                  border: 0,
+                                  borderRadius: "7px",
+                                  padding: "6px 10px",
+                                  whiteSpace: "nowrap",
+                                }}
+                                className={`btn btn-sm ${isActive ? "btn-primary text-white" : "text-secondary"}`}
                               >
-                                {exchange.toUpperCase()}
+                                {label}
                               </button>
                             );
                           })}
@@ -2931,7 +2947,9 @@ export function HomeDashboard({
                                 />
                                 <div>
                                   <div className="small fw-semibold">
-                                    {formatBreadthCount(breadthTotal)}
+                                    {breadthLoading && !selectedMarketBreadth
+                                      ? "..."
+                                      : formatBreadthCount(breadthTotal)}
                                   </div>
                                   <div className="small text-secondary">
                                     Stocks traded
@@ -2954,7 +2972,9 @@ export function HomeDashboard({
                                 {b.label}
                               </div>
                               <div className="fw-semibold fs-5 text-body-emphasis mt-1">
-                                {formatBreadthCount(b.value)}
+                                {breadthLoading && !selectedMarketBreadth
+                                  ? "..."
+                                  : formatBreadthCount(b.value)}
                               </div>
                               <div
                                 className={`fw-semibold ${

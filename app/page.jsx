@@ -24,7 +24,6 @@ import {
 
 import {
   getSectorAnalysis,
-  getMarketBreadth,
   getAnnouncements,
   getCorporateActionCalendar,
   getDeals,
@@ -35,7 +34,11 @@ import {
 } from "../lib/services/stocks";
 
 import { getOpenIpos } from "../lib/services/ipo";
-import { getIndexChartData, getIndianIndices } from "../lib/services/indices";
+import {
+  getIndexChartData,
+  getIndianIndices,
+  getIndexConstituents,
+} from "../lib/services/indices";
 import { getGiftNiftyQuote } from "../lib/services/derivatives";
 import { getRobots } from "../lib/seo-env.js";
 import { getMarketLive } from "../lib/services/market-live";
@@ -460,21 +463,6 @@ async function getHomeDashboardSection(section) {
     }
     case "must-reads":
       return safelyLoadHomeData("must-reads news", loadMustReads(), []);
-    case "market-breadth": {
-      const [nse, bse] = await Promise.all([
-        safelyLoadHomeData(
-          "NSE market breadth",
-          getMarketBreadth("NSE", requestOptions),
-          null,
-        ),
-        safelyLoadHomeData(
-          "BSE market breadth",
-          getMarketBreadth("BSE", requestOptions),
-          null,
-        ),
-      ]);
-      return { nse, bse };
-    }
     case "market-action-tabs": {
       const options = {
         exchange: "nse",
@@ -722,7 +710,6 @@ async function DashboardContent({ sections }) {
       "market-news",
       "market-live",
       "ipo",
-      "market-breadth",
       "advance-decline",
       "market-action-tabs",
       "must-reads",
@@ -747,6 +734,29 @@ async function DashboardContent({ sections }) {
     "use server";
 
     return getHomeDashboardSection(section);
+  }
+
+  async function getHomeMarketBreadthAction(index) {
+    "use server";
+
+    const indexCodes = {
+      "NIFTY 50": "20559",
+      SENSEX: "20558",
+      BANKNIFTY: "26753",
+    };
+    const selectedIndex = String(index || "").trim().toUpperCase();
+    const coCode = indexCodes[selectedIndex];
+    if (!coCode) return null;
+
+    return safelyLoadHomeData(
+      `${selectedIndex} constituents`,
+      getIndexConstituents({
+        coCode,
+        perPage: 100,
+        timeoutMs: HOME_DATA_TIMEOUT_MS,
+      }),
+      { rows: [] },
+    );
   }
 
   /* ========================================================================
@@ -812,7 +822,7 @@ async function DashboardContent({ sections }) {
         marketLive={ready["market-live"] ?? null}
         mustReadsNews={ready["must-reads"] ?? []}
         fiiDiiData={null}
-        marketBreadthData={ready["market-breadth"] ?? null}
+        marketBreadthData={null}
         openIpoRows={ready.ipo ?? []}
         marketActionTabData={{
           nse: ready["market-action-tabs"] ?? {},
@@ -822,6 +832,7 @@ async function DashboardContent({ sections }) {
         getWeeklyOutlookSectorAction={getHomeWeeklyOutlookSectorAction}
         getWeeklyOutlookSectorsAction={getHomeWeeklyOutlookSectorsAction}
         getHomeDashboardSectionAction={getHomeDashboardSectionAction}
+        getHomeMarketBreadthAction={getHomeMarketBreadthAction}
         getHomeDashboardSectionsAction={getHomeDashboardSectionsAction}
         weeklyOutlookSectors={[]}
         advanceDeclineData={[]}
