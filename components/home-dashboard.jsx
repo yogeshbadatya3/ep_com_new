@@ -2777,8 +2777,8 @@ export function HomeDashboard({
                     <div className="col-12 col-lg-6 d-flex flex-column border-end p-3">
                       {/* Section title + exchange switch (the Market Breadth
                         "View More" link sits below the sector tiles) */}
-                      <div className="d-flex align-items-center justify-content-between gap-3">
-                        <h2 className="fs-4 fw-semibold mb-0 text-nowrap">
+                      <div className="d-flex align-items-center justify-content-between gap-2 flex-column flex-sm-row">
+                        <h2 className="fs-4 fw-semibold mb-0 text-nowrap align-self-start">
                           <PressableLink
                             href="/market-today"
                             className="text-decoration-none text-body-emphasis title-link"
@@ -2787,7 +2787,7 @@ export function HomeDashboard({
                           </PressableLink>
                         </h2>
                         <div
-                          className="d-flex align-items-center gap-1"
+                          className="d-flex align-items-center gap-1 align-self-stretch align-self-sm-auto overflow-x-auto hide-scrollbar"
                           role="group"
                           aria-label="Market breadth index"
                         >
