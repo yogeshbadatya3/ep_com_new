@@ -3352,3 +3352,348 @@ body .rounded-circle {
 .hover-reveal-parent:is(:hover, :focus-visible) .hover-reveal {
   opacity: 1;
 }
+
+.home-ad-banner {
+  --artwork: url("/images/idt-new-year-2027.png");
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  container: offer / size;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #fff6e8, #fbead5);
+  font-family: Georgia, "Times New Roman", serif;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.home-ad-banner,
+.home-ad-banner:hover {
+  color: #171007;
+  text-decoration: none;
+}
+
+.home-ad-banner:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 3px;
+}
+
+.home-ad-banner--wide {
+  min-height: 250px;
+  aspect-ratio: 1029 / 250;
+}
+
+.home-ad-banner--billboard {
+  min-height: 250px;
+  aspect-ratio: 1373 / 250;
+}
+
+.home-ad-banner--rectangle {
+  height: 250px;
+}
+
+.home-ad-banner--leaderboard {
+  min-height: 90px;
+  aspect-ratio: 16 / 1;
+}
+
+@media (max-width: 767.98px) {
+  /* Match the artwork's paper color without filtered layers on mobile. */
+  .home-ad-banner {
+    background: radial-gradient(ellipse, #fdefdd, #faead6);
+  }
+
+  /* Give the size container a definite height for the artwork and text. */
+  .home-ad-banner--wide,
+  .home-ad-banner--billboard,
+  .home-ad-banner--leaderboard {
+    min-height: 0;
+    aspect-ratio: auto;
+    height: 190px;
+  }
+
+  .home-ad-banner--leaderboard {
+    height: 82px;
+  }
+}
+
+/* Each layout adapts to the space available in its banner. */
+.home-ad-banner__layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-areas: "greeting" "brand" "discount" "product" "action";
+  place-content: center;
+  justify-items: center;
+  align-items: center;
+  row-gap: 3cqh;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .home-ad-banner__layout::before,
+  .home-ad-banner__layout::after,
+  .home-ad-banner__greeting,
+  .home-ad-banner__discount {
+    filter: brightness(1.2);
+    mix-blend-mode: multiply;
+  }
+}
+
+/* Use the edges of the 2172 x 724 creative as independent hanging ornaments. */
+.home-ad-banner__layout::before,
+.home-ad-banner__layout::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  background-image: var(--artwork);
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(#000 83%, transparent);
+}
+
+.home-ad-banner__layout::before {
+  left: 0;
+  width: min(13cqw, 28cqh);
+  aspect-ratio: 170 / 545;
+  background-size: 1277.65% auto;
+  mask-image: linear-gradient(to right, #000 96%, transparent);
+  clip-path: polygon(0 0, 100% 0, 100% 51%, 76% 51%, 76% 100%, 0 100%);
+}
+
+.home-ad-banner__layout::after {
+  right: 0;
+  width: min(15cqw, 32cqh);
+  aspect-ratio: 217 / 518;
+  background-size: 1000.92% auto;
+  background-position: right top;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%, 22% 37%, 0 37%);
+}
+
+.home-ad-banner__greeting {
+  grid-area: greeting;
+  width: min(65cqw, 44cqh);
+  aspect-ratio: 644 / 724;
+  background: var(--artwork) 9.16% top / 337.27% auto no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 38%, 10% 38%, 10% 14%, 0 14%);
+  font-size: 0;
+}
+
+.home-ad-banner__brand {
+  grid-area: brand;
+  font-size: min(5.6cqw, 3.5cqh);
+  font-weight: 700;
+}
+
+.home-ad-banner__brand em {
+  font-weight: 400;
+}
+
+/* The original gold lettering occupies 1188 x 294 pixels at (812, 156). */
+.home-ad-banner__discount {
+  grid-area: discount;
+  width: min(90cqw, 72cqh);
+  aspect-ratio: 1188 / 294;
+  background: var(--artwork) 82.52% 36.28% / 182.83% auto no-repeat;
+  clip-path: polygon(0 0, 96% 0, 96% 10%, 100% 10%, 100% 100%, 0 100%);
+  font-size: 0;
+}
+
+.home-ad-banner__product {
+  grid-area: product;
+  font-size: min(7cqw, 4.2cqh);
+}
+
+.home-ad-banner__cta {
+  grid-area: action;
+  padding: 0.48em 1.25em;
+  color: #ffda86;
+  background: #100d08;
+  font-size: min(5.2cqw, 3.5cqh);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.home-ad-banner:is(:hover, :focus-visible) .home-ad-banner__cta {
+  background: #452e12;
+}
+
+/* Compact cards and narrow phone banners. */
+@container offer (4/5 <= aspect-ratio < 19/10) {
+  .home-ad-banner__layout {
+    grid-template-areas: "greeting" "discount" "product" "action";
+    row-gap: 4cqh;
+  }
+
+  .home-ad-banner__greeting {
+    width: auto;
+    aspect-ratio: auto;
+    background: none;
+    clip-path: none;
+    font-size: min(6cqw, 9cqh);
+    font-style: italic;
+  }
+
+  .home-ad-banner__brand {
+    display: none;
+  }
+
+  .home-ad-banner__discount {
+    width: min(74cqw, 114cqh);
+  }
+
+  .home-ad-banner__product {
+    font-size: min(9cqw, 9cqh);
+  }
+
+  .home-ad-banner__cta {
+    font-size: min(7cqw, 7cqh);
+  }
+}
+
+/* Mid-width banners keep the offer and button together. */
+@container offer (min-aspect-ratio: 19/10) {
+  .home-ad-banner__layout {
+    grid-template-areas: "greeting brand" "greeting discount" "greeting product" "greeting action";
+    column-gap: min(5cqw, 24cqh);
+    row-gap: 3cqh;
+  }
+
+  .home-ad-banner__greeting {
+    width: min(27cqw, 80cqh);
+  }
+
+  .home-ad-banner__discount {
+    width: min(43cqw, 176cqh);
+  }
+
+  .home-ad-banner__brand {
+    display: block;
+    font-size: min(3.5cqw, 8cqh);
+  }
+
+  .home-ad-banner__product {
+    font-size: min(4.4cqw, 11cqh);
+  }
+
+  .home-ad-banner__cta {
+    font-size: min(3.4cqw, 7.5cqh);
+  }
+}
+
+/* Full-width billboard. */
+@container offer (min-aspect-ratio: 9/2) {
+  .home-ad-banner__layout {
+    grid-template-areas: "greeting brand action" "greeting discount action" "greeting product action";
+    column-gap: 5.5cqw;
+  }
+
+  .home-ad-banner__discount {
+    width: min(37cqw, 208cqh);
+  }
+
+  .home-ad-banner__cta {
+    font-size: min(1.6cqw, 9cqh);
+  }
+}
+
+/* Shallow leaderboard. */
+@container offer (max-height: 145px) or (min-aspect-ratio: 8/1) {
+  .home-ad-banner__layout {
+    grid-template-areas: "greeting discount brand action" "greeting discount product action";
+    column-gap: 3.5cqw;
+    row-gap: 4cqh;
+  }
+
+  .home-ad-banner__greeting {
+    background: none;
+    clip-path: none;
+    width: auto;
+    aspect-ratio: auto;
+    font-size: min(2cqw, 24cqh);
+    font-style: italic;
+    color: #754209;
+  }
+
+  .home-ad-banner__greeting strong {
+    display: block;
+    font-size: 1.7em;
+    font-style: normal;
+    color: #21170f;
+  }
+
+  .home-ad-banner__discount {
+    width: min(24cqw, 294cqh);
+  }
+
+  .home-ad-banner__brand {
+    font-size: min(2.2cqw, 22cqh);
+    align-self: end;
+  }
+
+  .home-ad-banner__product {
+    font-size: min(2.45cqw, 29cqh);
+    align-self: start;
+  }
+
+  .home-ad-banner__cta {
+    font-size: min(1.7cqw, 22cqh);
+  }
+}
+
+@container offer (max-height: 145px) and (max-width: 720px) {
+  .home-ad-banner__layout {
+    grid-template-areas: "discount action" "product action";
+    column-gap: 5cqw;
+    row-gap: 3cqh;
+  }
+
+  .home-ad-banner__greeting,
+  .home-ad-banner__brand {
+    display: none;
+  }
+
+  .home-ad-banner__discount {
+    width: min(42cqw, 220cqh);
+  }
+
+  .home-ad-banner__product {
+    font-size: min(4.5cqw, 22cqh);
+  }
+
+  .home-ad-banner__cta {
+    font-size: min(3.8cqw, 20cqh);
+    padding-inline: 0.75em;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .home-ad-banner__layout::before {
+    width: min(12cqw, 31cqh);
+    aspect-ratio: 204 / 545;
+    background-size: 1064.71% auto;
+    clip-path: none;
+    mask-image:
+      linear-gradient(to right, #000 63%, transparent 78%),
+      radial-gradient(ellipse 39% 18% at 59% 36%, #000 63%, transparent);
+  }
+
+  .home-ad-banner__layout::after {
+    width: min(11cqw, 29cqh);
+  }
+
+  @container offer (min-aspect-ratio: 19/10) and (min-height: 146px) {
+    .home-ad-banner__greeting {
+      mask-image:
+        radial-gradient(ellipse 15% 19% at 0 30%, transparent 65%, #000),
+        linear-gradient(transparent, #000 4%, #000 95%, transparent);
+      mask-composite: intersect;
+    }
+  }
+
+  .home-ad-banner__discount {
+    mask-image: linear-gradient(transparent, #000 4%, #000 94%, transparent);
+  }
+}
