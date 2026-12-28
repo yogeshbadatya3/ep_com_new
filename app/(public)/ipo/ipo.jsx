@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { CommonSidebar } from "../../../components/common/common-sidebar";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
@@ -468,6 +469,9 @@ export function Ipo({
               rows={filteredDatasets[activeStage]}
             />
           </div>
+          <div className="mt-4">
+            <HomeAdBanner format="leaderboard" />
+          </div>
           <section className="mt-4" aria-labelledby="ipo-faq-heading">
             <h2
               id="ipo-faq-heading"
@@ -508,6 +512,9 @@ export function Ipo({
         </div>
         <StickySidebar as="aside" className="col-12 col-xl-3">
           <div className="mb-3">
+            <HomeAdBanner format="rectangle" />
+          </div>
+          <div className="mb-3">
             <Suspense fallback={<MarketPredictionCardFallback />}>
               <MarketPredictionCard
                 predictionPromise={marketPredictionsPromise}
@@ -526,6 +533,9 @@ export function Ipo({
             showPortfolioPromo
           />
         </StickySidebar>
+      </div>
+      <div className="mt-4">
+        <HomeAdBanner format="leaderboard" />
       </div>
     </BootstrapPageShell>
   );

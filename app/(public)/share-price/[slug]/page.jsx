@@ -15,6 +15,7 @@ import SharePriceFaq from "./share-price-faq";
 import DeferredSectionsClient from "./deferred-sections-client";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
+import { HomeAdBanner } from "../../../../components/home-ad-banner";
 import { CommonSidebar } from "../../../../components/common/common-sidebar";
 import {
   WatchlistLayout,
@@ -273,6 +274,7 @@ export default async function SharePriceDetailPage({ params }) {
   const breadcrumbs = buildSharePriceBreadcrumbs(slug, symbol);
   const companyUrl = `${siteUrl}/share-price/${slug}`;
   const ratings = normalizeRatings(coreData.ratings);
+  const showBanners = slug === "adaniports";
   const structuredData = [
     {
       "@context": "https://schema.org",
@@ -427,6 +429,7 @@ export default async function SharePriceDetailPage({ params }) {
               </div>
             </section>
           </StockExchangeProvider>
+          {showBanners && <SharePriceBanner format="leaderboard" />}
           <RatingBreakdownSection ratings={coreData.ratings} />
 
           <StockAnalysisSection
@@ -448,8 +451,10 @@ export default async function SharePriceDetailPage({ params }) {
               />
             </Suspense>
           </section>
+          {showBanners && <SharePriceBanner format="billboard" />}
           <DeferredSectionsClient
             key={`deferred-sections-${coCode}`}
+            beforeCorporateActions={showBanners && <SharePriceBanner format="leaderboard" />}
             coCode={coCode}
             company={company}
             companyName={companyName}
@@ -469,6 +474,14 @@ export default async function SharePriceDetailPage({ params }) {
         </WatchlistLayout>
       </BootstrapPageShell>
     </main>
+  );
+}
+
+function SharePriceBanner({ format }) {
+  return (
+    <div className="mt-3 mt-lg-4">
+      <HomeAdBanner format={format} />
+    </div>
   );
 }
 

@@ -5,6 +5,7 @@ import {
   getIpoCompanyName,
 } from "../../../../lib/services/ipo";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
+import { HomeAdBanner } from "../../../../components/home-ad-banner";
 import IpoTable from "../IpoTable";
 import { CommonSidebar } from "../../../../components/common/common-sidebar";
 import { StickySidebar } from "../../../../components/common/sticky-sidebar";
@@ -67,7 +68,12 @@ export function ClosedIpos({
           </div>
 
           <div>
-            <IpoTable data={ipoData} type="closed" pagination={pagination} />
+            <IpoTable
+              data={ipoData}
+              type="closed"
+              pagination={pagination}
+              listingBanner={<HomeAdBanner format="wide" />}
+            />
           </div>
           <LatestIpoNews initialNews={initialNews} loadNews={loadIpoNews} />
         </div>
@@ -76,6 +82,9 @@ export function ClosedIpos({
             <Suspense fallback={<MarketPredictionCardFallback />}>
               <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
             </Suspense>
+          </div>
+          <div className="mb-3">
+            <HomeAdBanner format="rectangle" />
           </div>
           <CommonSidebar
             ariaLabel="IPO related market links"

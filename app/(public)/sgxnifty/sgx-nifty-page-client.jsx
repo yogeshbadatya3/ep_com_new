@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, use, useState } from "react";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import { TopIndexPerformers } from "../../../components/common/top-index-performers";
 import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
@@ -89,8 +90,8 @@ export default function SgxNiftyPageClient({
                 />
               </Suspense>
 
+              <HomeAdBanner format="leaderboard" />
               <SgxArticle quotePromise={quotePromise} />
-
             </div>
           </div>
 
@@ -102,6 +103,7 @@ export default function SgxNiftyPageClient({
               <Suspense fallback={<MarketPredictionCardFallback />}>
                 <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
               </Suspense>
+              <HomeAdBanner format="rectangle" />
             </div>
           </StickySidebar>
         </div>
@@ -351,6 +353,10 @@ function SgxArticle({ quotePromise }) {
           economic trends. It also helped traders plan hedging strategies with
           real-time market data.
         </p>
+
+        <div className="my-4">
+          <HomeAdBanner format="wide" />
+        </div>
 
         <h3 className="fs-4 fw-bold mt-4 mb-3 text-body-emphasis">
           How Does SGX Nifty Function?

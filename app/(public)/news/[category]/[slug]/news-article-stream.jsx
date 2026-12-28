@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BootstrapPageShellXl } from "../../../../../components/bootstrap-page-shell-xl";
+import { HomeAdBanner } from "../../../../../components/home-ad-banner";
 import { titleFromSlug } from "../../../../../lib/routes";
 import { Breadcrumbs } from "../../../../../components/breadcrumbs";
 import { StickySidebar } from "../../../../../components/common/sticky-sidebar";
@@ -377,6 +378,11 @@ export function NewsArticleStream({
                       }}
                     />
                   </div>
+                  {index === 0 && (
+                    <div className="my-4">
+                      <HomeAdBanner format="wide" />
+                    </div>
+                  )}
                 </article>
               ))}
               <div
@@ -393,11 +399,11 @@ export function NewsArticleStream({
             </div>
 
             {/* ===================== SIDEBAR ===================== */}
-            <StickySidebar
-              className="col-xl-3 d-none d-xl-block"
-              keepInViewport
-            >
+            <StickySidebar className="col-xl-3 d-none d-xl-block">
               <NewsSidebar post={activePost} marketPulse={marketPulse} />
+              <div className="mt-3">
+                <HomeAdBanner format="rectangle" />
+              </div>
             </StickySidebar>
           </div>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Suspense, use, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, use, useEffect, useRef, useState } from "react";
 import { LayoutLink as NextLink } from "../../../components/layout-link";
 import {
   isNewsPhotoOptimizable,
@@ -11,9 +11,10 @@ import {
   categoryImageProps,
   categoryPageSize as PER_PAGE,
 } from "../../../lib/page-data/news-list.mjs";
-import { siteUrl, titleFromSlug } from "../../../lib/routes";
+import { newsCategories, siteUrl, titleFromSlug } from "../../../lib/routes";
 import { useFastInitialData } from "../../../lib/use-fast-initial-data";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import InfoPopover from "../../../components/InfoPopover";
 import DhanScanxActions from "../../../components/DhanScanxActions";
@@ -21,17 +22,18 @@ import DhanScanxActions from "../../../components/DhanScanxActions";
 const SECTION_PER_PAGE = 4; // 1 featured/list item + 4 grid items per section
 const STRIP_PER_PAGE = 4;
 const NEWS_FETCH_TIMEOUT_MS = 8000;
+const CATEGORY_BANNERS_AFTER = { 3: "leaderboard", 7: "wide" };
 
 // Order + layout used for the homepage category sections, matching the design.
 // layout: "grid"    -> N equal image cards in a row
 //         "split"    -> narrow list (3 items) + 2 large image cards
 //         "featured" -> 1 text-only headline + 4 small image cards
 const HOME_SECTIONS = [
-  { slug: "india", layout: "grid" },
+  { slug: "india", layout: "grid", bannerBefore: "leaderboard" },
   { slug: "world", layout: "split" },
-  { slug: "business", layout: "featured" },
+  { slug: "business", layout: "featured", bannerBefore: "billboard" },
   { slug: "economy", layout: "grid" },
-  { slug: "technology", layout: "split" },
+  { slug: "technology", layout: "split", bannerBefore: "leaderboard" },
   { slug: "startups", layout: "featured" },
 ];
 
@@ -378,6 +380,8 @@ function CategoryNewsList({
   isLoadingMore,
   onLoadMore,
 }) {
+  const showBanners = newsCategories.includes(category);
+
   return (
     <>
       <div
@@ -407,46 +411,52 @@ function CategoryNewsList({
               postId,
             ] = story;
 
+            const banner = showBanners && CATEGORY_BANNERS_AFTER[index + 1];
+
             return (
-              <article
-                className="py-3 border-top"
-                key={postId || `${slug}-${storyCategory}-${rawDate}`}
-              >
-                <Link
-                  href={`/news/${storyCategory || category}/${slug}`}
-                  className="d-block text-decoration-none"
-                  aria-label={storyTitle}
-                >
-                  <div className="row g-3">
-                    <div className="col-4 col-xl-3">
-                      <div className="ratio ratio-16x9 overflow-hidden bg-body-tertiary">
-                        <NewsPhoto
-                          src={image}
-                          alt={storyTitle}
-                          {...categoryImageProps}
-                          className="w-100 h-100 object-fit-cover border rounded-3"
-                          loading={index === 0 ? "eager" : "lazy"}
-                          fetchPriority={index === 0 ? "high" : "auto"}
-                        />
+              <Fragment key={postId || `${slug}-${storyCategory}-${rawDate}`}>
+                <article className="py-3 border-top">
+                  <Link
+                    href={`/news/${storyCategory || category}/${slug}`}
+                    className="d-block text-decoration-none"
+                    aria-label={storyTitle}
+                  >
+                    <div className="row g-3">
+                      <div className="col-4 col-xl-3">
+                        <div className="ratio ratio-16x9 overflow-hidden bg-body-tertiary">
+                          <NewsPhoto
+                            src={image}
+                            alt={storyTitle}
+                            {...categoryImageProps}
+                            className="w-100 h-100 object-fit-cover border rounded-3"
+                            loading={index === 0 ? "eager" : "lazy"}
+                            fetchPriority={index === 0 ? "high" : "auto"}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="col-8 col-xl-9">
+                        <h2 className="fs-5 fw-bold lh-sm my-1 text-body-emphasis title-link d-none d-md-block">
+                          {storyTitle}
+                        </h2>
+                        <h2 className="fs-6 lh-sm fw-bold my-1 text-body-emphasis title-link d-block d-md-none">
+                          {storyTitle}
+                        </h2>
+                        {excerpt ? (
+                          <p className="d-none d-sm-block text-body-secondary">
+                            {truncateExcerpt(excerpt, 180)}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
-
-                    <div className="col-8 col-xl-9">
-                      <h2 className="fs-5 fw-bold lh-sm my-1 text-body-emphasis title-link d-none d-md-block">
-                        {storyTitle}
-                      </h2>
-                      <h2 className="fs-6 lh-sm fw-bold my-1 text-body-emphasis title-link d-block d-md-none">
-                        {storyTitle}
-                      </h2>
-                      {excerpt ? (
-                        <p className="d-none d-sm-block text-body-secondary">
-                          {truncateExcerpt(excerpt, 180)}
-                        </p>
-                      ) : null}
-                    </div>
+                  </Link>
+                </article>
+                {banner && (
+                  <div className="mb-3">
+                    <HomeAdBanner format={banner} />
                   </div>
-                </Link>
-              </article>
+                )}
+              </Fragment>
             );
           })}
 
@@ -614,8 +624,14 @@ function EmptySectionNotice({ slug }) {
   );
 }
 
-/* ---------- Dotted separator marking the start of a category section ---------- */
-function CategorySeparator() {
+function CategorySeparator({ banner }) {
+  if (banner) {
+    return (
+      <div className="news-section-banner mb-4">
+        <HomeAdBanner format={banner} />
+      </div>
+    );
+  }
   return <div className="mb-4 border-top" />;
 }
 
@@ -669,8 +685,6 @@ function CategorySection({ slug, layout, stories }) {
 
   return (
     <div className="mb-4">
-      <CategorySeparator />
-
       <SectionHeader
         title={`${titleFromSlug(slug)} News`}
         href={`/news/${slug}`}
@@ -939,8 +953,11 @@ function LatestFeed({ initialPosts }) {
       />
       <div className="row g-4 mt-2">
         <div className="col-12">
-          {HOME_SECTIONS.map((section) => (
-            <DeferredNewsSection key={section.slug} {...section} />
+          {HOME_SECTIONS.map(({ slug, layout, bannerBefore }) => (
+            <Fragment key={slug}>
+              <CategorySeparator banner={bannerBefore} />
+              <DeferredNewsSection slug={slug} layout={layout} />
+            </Fragment>
           ))}
         </div>
       </div>
@@ -995,7 +1012,6 @@ function DeferredNewsSection({ slug, layout }) {
     return <CategorySection slug={slug} layout={layout} stories={stories} />;
   return (
     <div ref={marker} aria-busy="true" style={{ minHeight: "23rem" }}>
-      <CategorySeparator />
       <SectionHeader
         title={`${titleFromSlug(slug)} News`}
         href={`/news/${slug}`}
@@ -1088,6 +1104,7 @@ function NewsCategory({
   initialPosts,
   marketPulse,
 }) {
+  const showBanners = newsCategories.includes(selected);
   const categoryContent = (
     <>
       <BootstrapPageShell>
@@ -1122,8 +1139,16 @@ function NewsCategory({
               <CategoryFeed selected={selected} initialPosts={initialPosts} />
             </Suspense>
             {marketPulse ? (
-              <aside className="col-md-3" aria-label="Market overview">
+              <aside
+                className={showBanners ? "col-md-3 d-flex flex-column" : "col-md-3"}
+                aria-label="Market overview"
+              >
                 <div className="seo-side-stack">{marketPulse}</div>
+                {showBanners && (
+                  <div className="order-md-first mt-3 mt-md-0 mb-md-3">
+                    <HomeAdBanner format="rectangle" />
+                  </div>
+                )}
               </aside>
             ) : null}
           </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { marketMoverTabs, priceScanTabs } from "../lib/market-movers";
 import { CommonTable } from "./CommonTable";
+import { HomeAdBanner } from "./home-ad-banner";
 import { WatchlistButton } from "./watchlist-button";
 import {
   LoginRequiredSection,
@@ -412,7 +413,10 @@ export function MarketMoverDataTable({
   }
 
   return (
-    <div className="">
+    <div>
+      <div className="mb-3">
+        <HomeAdBanner format="leaderboard" />
+      </div>
       <div
         className="sticky-top bg-body d-flex d-md-none flex-column gap-2 shadow-sm pt-1"
         style={{ top: 0 }}

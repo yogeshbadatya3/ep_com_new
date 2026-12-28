@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, use, useEffect, useState, useTransition } from "react";
+import { Fragment, Suspense, use, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import InfoPopover from "../../../components/InfoPopover";
 import { Pagination } from "../../../components/Pagination";
 import { getBreadcrumbs } from "../../../lib/page-data";
@@ -358,6 +359,10 @@ export function WeeklyOutlook({
             </div>
           </div>
 
+          <div className="mt-4">
+            <HomeAdBanner format="billboard" />
+          </div>
+
           <section
             className="mt-4"
             aria-labelledby="weekly-outlook-faq-heading"
@@ -398,6 +403,9 @@ export function WeeklyOutlook({
               ))}
             </div>
           </section>
+          <div className="mt-4">
+            <HomeAdBanner format="leaderboard" />
+          </div>
         </div>
       </div>
 
@@ -464,27 +472,50 @@ function LoadingOutlooks() {
 
 function StockList({ stocks, sectorCode, currentPage, perPage, start, end, isPending }) {
   const { stockRows, totalRecords, totalPages } = use(stocks);
-  return stockRows.length > 0 ? (
+  // Break between complete three-card rows, leaving at least half the list below the offer.
+  const bannerAfter = Math.floor(stockRows.length / 6) * 3;
+  const listBanner = (
+    <div className="w-100 mt-3">
+      <HomeAdBanner format="leaderboard" />
+    </div>
+  );
+
+  if (!stockRows.length) {
+    return (
+      <>
+        {listBanner}
+        <div className="alert alert-warning mt-3 mb-0" role="status">
+          Weekly outlook stocks are currently unavailable for this sector.
+        </div>
+      </>
+    );
+  }
+
+  return (
     <div className={isPending ? "opacity-50" : ""}>
       <div className="row row-cols-1 row-cols-md-3 gx-3 gx-md-4">
-        {stockRows.map(({ id, symbol, label }) => (
-          <div className="col" key={id}>
-            <Link
-              className="d-block py-3 border-bottom text-body text-decoration-none primary-hover"
-              href={`/weekly-outlook/${symbol.toLowerCase()}`}
-              prefetch={false}
-            >
-              <span className="d-block fw-bold text-body-emphasis mb-1">
-                {label}
-              </span>
-              <span className="d-block small text-body-secondary mb-1">
-                {label} Outlook for the Week
-              </span>
-              <span className="d-block small text-body-secondary">
-                {start} &ndash; {end}
-              </span>
-            </Link>
-          </div>
+        {bannerAfter === 0 && listBanner}
+        {stockRows.map(({ id, symbol, label }, index) => (
+          <Fragment key={id}>
+            <div className="col">
+              <Link
+                className="d-block py-3 border-bottom text-body text-decoration-none primary-hover"
+                href={`/weekly-outlook/${symbol.toLowerCase()}`}
+                prefetch={false}
+              >
+                <span className="d-block fw-bold text-body-emphasis mb-1">
+                  {label}
+                </span>
+                <span className="d-block small text-body-secondary mb-1">
+                  {label} Outlook for the Week
+                </span>
+                <span className="d-block small text-body-secondary">
+                  {start} &ndash; {end}
+                </span>
+              </Link>
+            </div>
+            {index + 1 === bannerAfter && listBanner}
+          </Fragment>
         ))}
       </div>
 
@@ -506,11 +537,6 @@ function StockList({ stocks, sectorCode, currentPage, perPage, start, end, isPen
           />
         </div>
       </div>
-    </div>
-  ) : (
-    <div className="alert alert-warning mt-3 mb-0" role="status">
-      Weekly outlook stocks are currently unavailable for this
-      sector.
     </div>
   );
 }

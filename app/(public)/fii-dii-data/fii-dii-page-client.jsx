@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Scale, TrendingDown } from "lucide-react";
 import { CommonTable } from "../../../components/CommonTable";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import InfoPopover from "../../../components/InfoPopover";
 
 const defaultPeriod = getDefaultPeriod();
@@ -212,6 +213,10 @@ export default function FiiDiiDataPageClient({
           containerClassName="rounded-3 bg-body border-0 border-bottom"
           tableClassName="small"
         />
+      </div>
+
+      <div className="mt-4">
+        <HomeAdBanner format="leaderboard" />
       </div>
 
       <FiiDiiContent
@@ -852,6 +857,10 @@ function FiiDiiContent({ openFaqIndex, onFaqToggle }) {
         </p>
       </div>
 
+      <div className="my-4">
+        <HomeAdBanner format="leaderboard" />
+      </div>
+
       <div>
         <h2 className="fs-4 fw-bold mb-3 text-body-emphasis">
           FII & DII Sentiment Analysis
@@ -931,6 +940,10 @@ function FiiDiiContent({ openFaqIndex, onFaqToggle }) {
           major policy announcements, or earnings seasons. During these phases,
           markets experience low volatility and sideways movement.
         </p>
+      </div>
+
+      <div className="my-4">
+        <HomeAdBanner format="wide" />
       </div>
 
       <div>

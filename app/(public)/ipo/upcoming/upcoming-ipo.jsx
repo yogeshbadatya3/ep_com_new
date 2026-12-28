@@ -5,6 +5,7 @@ import {
   getIpoCompanyName,
 } from "../../../../lib/services/ipo";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
+import { HomeAdBanner } from "../../../../components/home-ad-banner";
 import IpoTable from "../IpoTable";
 import { CommonSidebar } from "../../../../components/common/common-sidebar";
 import { StickySidebar } from "../../../../components/common/sticky-sidebar";
@@ -69,13 +70,19 @@ export function UpcomingIpos({
           <div>
             <IpoTable data={ipoData} type="upcoming" pagination={pagination} />
           </div>
+          <div className="mt-4">
+            <HomeAdBanner format="wide" />
+          </div>
           <LatestIpoNews initialNews={initialNews} loadNews={loadIpoNews} />
         </div>
-        <StickySidebar as="aside" className="col-12 col-xl-3">
+        <StickySidebar as="aside" className="col-12 col-xl-3 d-flex flex-column">
           <div className="mb-3">
             <Suspense fallback={<MarketPredictionCardFallback />}>
               <MarketPredictionCard predictionPromise={marketPredictionsPromise} />
             </Suspense>
+          </div>
+          <div className="mb-3 order-xl-first">
+            <HomeAdBanner format="rectangle" />
           </div>
           <CommonSidebar
             ariaLabel="IPO related market links"
@@ -84,6 +91,9 @@ export function UpcomingIpos({
             showPortfolioPromo
           />
         </StickySidebar>
+      </div>
+      <div className="mt-4">
+        <HomeAdBanner format="leaderboard" />
       </div>
     </BootstrapPageShell>
   );

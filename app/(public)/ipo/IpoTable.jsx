@@ -151,6 +151,7 @@ export default function IpoTable({
   data = [],
   type = "upcoming",
   pagination,
+  listingBanner,
   enablePagination = true,
   showIssueTypeFilter = true,
   dateMode = "range",
@@ -393,6 +394,12 @@ export default function IpoTable({
               />
             </div>
           ) : null}
+          {/* With fewer than three desktop rows the sidebar offer is already alongside the list. */}
+          {listingBanner && filteredData.length > 0 && (
+            <div className={filteredData.length <= 6 ? "mt-4 d-xl-none" : "mt-4"}>
+              {listingBanner}
+            </div>
+          )}
         </>
       ) : (
         <CommonTable
