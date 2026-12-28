@@ -355,6 +355,8 @@ export function CommonTable({
   // Optional (row) => ({ key, label }). A full-width heading row is shown
   // before each run of rows with the same key, e.g. one per date.
   getRowGroup,
+  // Optional content between data rows, outside sorting and pagination counts.
+  renderBeforeRow,
   pagination = false,
   pageSize = 25,
   pageSizeOptions = [25, 50, 100],
@@ -550,6 +552,16 @@ export function CommonTable({
       ? mobileMetricColumn.title
       : (mobileMetricColumn?.key ?? "Metric"));
 
+  function renderExtraRow(index, colSpan) {
+    const content = renderBeforeRow?.(index, visibleData.length);
+    if (!content) return null;
+    return (
+      <tr>
+        <td className="px-0 py-3" colSpan={colSpan}>{content}</td>
+      </tr>
+    );
+  }
+
   function renderGroupRow(row, index, colSpan) {
     if (typeof getRowGroup !== "function") return null;
 
@@ -646,6 +658,7 @@ export function CommonTable({
 
                   return (
                     <Fragment key={`${safeRow.id ?? "row"}-${absoluteIndex}`}>
+                      {renderExtraRow(index, 2)}
                       {renderGroupRow(safeRow, index, 2)}
                       <tr>
                         <PrimaryCell
@@ -790,6 +803,7 @@ export function CommonTable({
 
                 return (
                   <Fragment key={`${safeRow.id ?? "row"}-${absoluteIndex}`}>
+                    {renderExtraRow(index, tableColumns.length)}
                     {renderGroupRow(
                       safeRow,
                       index,

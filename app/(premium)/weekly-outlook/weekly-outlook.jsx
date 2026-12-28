@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, Suspense, use, useEffect, useState, useTransition } from "react";
+import { Suspense, use, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -291,35 +291,35 @@ export function WeeklyOutlook({
     <BootstrapPageShell>
       <div className="row gy-4 gx-3 gx-xl-4 align-items-start seo-layout">
         <div className="col-12">
-          {/* ================================================================
-              BREADCRUMBS
-          ================================================================ */}
-          <Breadcrumbs breadcrumbs={pageBreadcrumbs} prefetch={false} />
+          <div className="row g-3 align-items-center">
+            <div className="col-12 col-xl-3">
+              <Breadcrumbs breadcrumbs={pageBreadcrumbs} prefetch={false} />
+              <div className="d-flex justify-content-between align-items-center gap-3">
+                <div className="d-flex align-items-center gap-2">
+                  <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
+                    Weekly Outlook
+                  </h1>
+                  <InfoPopover description={description} />
+                </div>
 
-          {/* ================================================================
-              TITLE + MOBILE FILTER
-          ================================================================ */}
-          <div className="d-flex justify-content-between align-items-center gap-3">
-            <div className="d-flex align-items-center gap-2">
-              <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
-                Weekly Outlook
-              </h1>
-              <InfoPopover description={description} />
+                <button
+                  type="button"
+                  className="btn btn-outline-primary d-xl-none d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                  onClick={() => {
+                    setHeaderHeight(document.querySelector("header")?.offsetHeight || 0);
+                    setMobileFiltersOpen(true);
+                  }}
+                  aria-controls="mobileWeeklyOutlookFilters"
+                  aria-expanded={mobileFiltersOpen}
+                  aria-label="Open filters"
+                >
+                  <i className="fa-solid fa-sliders" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-
-            <button
-              type="button"
-              className="btn btn-outline-primary d-xl-none d-inline-flex align-items-center justify-content-center flex-shrink-0"
-              onClick={() => {
-                setHeaderHeight(document.querySelector("header")?.offsetHeight || 0);
-                setMobileFiltersOpen(true);
-              }}
-              aria-controls="mobileWeeklyOutlookFilters"
-              aria-expanded={mobileFiltersOpen}
-              aria-label="Open filters"
-            >
-              <i className="fa-solid fa-sliders" aria-hidden="true" />
-            </button>
+            <div className="col-12 col-xl-9">
+              <HomeAdBanner format="leaderboard" />
+            </div>
           </div>
 
           {/* ================================================================
@@ -472,50 +472,36 @@ function LoadingOutlooks() {
 
 function StockList({ stocks, sectorCode, currentPage, perPage, start, end, isPending }) {
   const { stockRows, totalRecords, totalPages } = use(stocks);
-  // Break between complete three-card rows, leaving at least half the list below the offer.
-  const bannerAfter = Math.floor(stockRows.length / 6) * 3;
-  const listBanner = (
-    <div className="w-100 mt-3">
-      <HomeAdBanner format="leaderboard" />
-    </div>
-  );
 
   if (!stockRows.length) {
     return (
-      <>
-        {listBanner}
-        <div className="alert alert-warning mt-3 mb-0" role="status">
-          Weekly outlook stocks are currently unavailable for this sector.
-        </div>
-      </>
+      <div className="alert alert-warning mt-3 mb-0" role="status">
+        Weekly outlook stocks are currently unavailable for this sector.
+      </div>
     );
   }
 
   return (
     <div className={isPending ? "opacity-50" : ""}>
       <div className="row row-cols-1 row-cols-md-3 gx-3 gx-md-4">
-        {bannerAfter === 0 && listBanner}
-        {stockRows.map(({ id, symbol, label }, index) => (
-          <Fragment key={id}>
-            <div className="col">
-              <Link
-                className="d-block py-3 border-bottom text-body text-decoration-none primary-hover"
-                href={`/weekly-outlook/${symbol.toLowerCase()}`}
-                prefetch={false}
-              >
-                <span className="d-block fw-bold text-body-emphasis mb-1">
-                  {label}
-                </span>
-                <span className="d-block small text-body-secondary mb-1">
-                  {label} Outlook for the Week
-                </span>
-                <span className="d-block small text-body-secondary">
-                  {start} &ndash; {end}
-                </span>
-              </Link>
-            </div>
-            {index + 1 === bannerAfter && listBanner}
-          </Fragment>
+        {stockRows.map(({ id, symbol, label }) => (
+          <div key={id} className="col">
+            <Link
+              className="d-block py-3 border-bottom text-body text-decoration-none primary-hover"
+              href={`/weekly-outlook/${symbol.toLowerCase()}`}
+              prefetch={false}
+            >
+              <span className="d-block fw-bold text-body-emphasis mb-1">
+                {label}
+              </span>
+              <span className="d-block small text-body-secondary mb-1">
+                {label} Outlook for the Week
+              </span>
+              <span className="d-block small text-body-secondary">
+                {start} &ndash; {end}
+              </span>
+            </Link>
+          </div>
         ))}
       </div>
 

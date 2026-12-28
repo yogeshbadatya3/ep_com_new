@@ -218,9 +218,9 @@ export function AccessibilityControls() {
   const setReduceMotion = (value) => update({ reduceMotion: value });
 
   return (
-    <div className="footer-column">
+    <div className="footer-column min-w-0">
       <p className="footer-title">Accessibility</p>
-      <ul className="footer-links footer-settings">
+      <ul className="footer-links footer-settings d-grid list-unstyled m-0">
         <li>
           <SettingToggle
             label="Dark Mode"
