@@ -28,7 +28,7 @@ function getIpoSeo() {
 }
 const pageUrl = `${siteUrl}/ipo`;
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const ipoFaqs = [
   {
     question: "What is an IPO?",

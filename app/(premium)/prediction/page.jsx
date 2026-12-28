@@ -21,9 +21,9 @@ export const metadata = {
   // Keep this title concise and use it as-is without the layout brand suffix.
   title: { absolute: PAGE_TITLE },
   description: pageDescription,
-  authors: [{ name: "EquityPandit" }],
-  creator: "EquityPandit",
-  publisher: "EquityPandit",
+  authors: [{ name: "EquityPandit Media" }],
+  creator: "EquityPandit Media",
+  publisher: "EquityPandit Media",
   category: "Finance",
   robots: getRobots(),
   alternates: {
@@ -110,7 +110,7 @@ export default function PredictionPage() {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         url: HOME_URL,
-        name: "Equitypandit",
+        name: "EquityPandit Media",
         description:
           "EquityPandit | Breaking News, NSE/BSE, Share Price, Nifty, Sensex Today",
         publisher: { "@id": `${siteUrl}/#organization` },
@@ -129,7 +129,7 @@ export default function PredictionPage() {
       {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: "Equitypandit",
+        name: "EquityPandit Media",
         url: HOME_URL,
         logo: {
           "@type": "ImageObject",

@@ -9,7 +9,7 @@ const pageDescription =
   "Learn about EquityPandit, our stock market research, market data, analysis, tools, and mission to help investors make informed decisions.";
 const pageUrl = `${siteUrl}/about-us`;
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/about-us");
 
 export const metadata = {
@@ -87,7 +87,7 @@ export default function AboutUsPage() {
       "@context": "https://schema.org",
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "EquityPandit",
+      name: publisherName,
       url: siteUrl,
       email: "info@equitypandit.com",
       telephone: "+91-8000816688",

@@ -18,7 +18,7 @@ const description =
 const pageUrl = `${siteUrl}/ipo/closed`;
 const pageTitle = "Closed IPOs in India: Recent Listings & Details";
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const pageKeywords = [
   "closed IPOs",
   "recently closed IPOs",

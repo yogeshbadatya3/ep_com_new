@@ -18,7 +18,7 @@ const description =
 const pageUrl = `${siteUrl}/ipo/upcoming`;
 const pageTitle = "Upcoming IPOs in India: Calendar, Dates & Prices";
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const pageKeywords = [
   "upcoming IPOs",
   "upcoming IPOs in India",

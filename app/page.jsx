@@ -792,7 +792,7 @@ async function DashboardContent({ sections }) {
       "@context": "https://schema.org",
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "EquityPandit",
+      name: "EquityPandit Media",
       url: siteUrl,
       sameAs: [
         "https://www.facebook.com/equitypandit",

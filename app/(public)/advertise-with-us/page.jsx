@@ -11,7 +11,7 @@ export const revalidate = 0;
 
 const pageUrl = `${siteUrl}/advertise-with-us`;
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 // Same description as the live www.equitypandit.com/advertise/ page
 const pageDescription =
   "Reach the Right Audience, Maximize Your Impact. By advertising with us, your brand gets direct access to a premium audience actively seeking financial solutions, investment opportunities, and market intelligence.";

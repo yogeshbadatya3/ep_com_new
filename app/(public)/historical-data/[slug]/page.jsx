@@ -434,12 +434,12 @@ async function HistoryRecords({ prices, company, slug, exchange, query }) {
         },
         creator: {
           "@type": "Organization",
-          name: "EquityPandit",
+          name: "EquityPandit Media",
           url: siteUrl,
         },
         publisher: {
           "@type": "Organization",
-          name: "EquityPandit",
+          name: "EquityPandit Media",
           url: siteUrl,
         },
         temporalCoverage:

@@ -131,13 +131,13 @@ export default async function WeeklyOutlookStockPage({ params }) {
       isPartOf: {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
       publisher: {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
       breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
@@ -201,13 +201,13 @@ export default async function WeeklyOutlookStockPage({ params }) {
 
       publisher: {
         "@type": "Organization",
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
 
       author: {
         "@type": "Organization",
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
     },

@@ -124,7 +124,7 @@ export function AboutUs() {
 
               <p className="text-body-emphasis">
                 All analysis and research published on the platform are solely
-                provided by EquityPandit Financial Services Pvt. Ltd. SEBI
+                provided by EquityPandit Media. SEBI
                 Registration Number INA000006688. BSE Membership ID: 1684.
               </p>
             </div>

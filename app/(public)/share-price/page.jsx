@@ -17,7 +17,7 @@ const description =
   "Check share price and analysis of top companies. Get real-time updates, historical data, and expert insights to make informed investment decisions.";
 const pageUrl = `${siteUrl}/share-price`;
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/share-price");
 
 export const metadata = {

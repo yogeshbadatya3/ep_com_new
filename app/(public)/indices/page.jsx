@@ -16,7 +16,7 @@ const description =
   "Track live NSE and BSE benchmark, sector and thematic indices with current values, market changes, highs, lows and previous closes.";
 const pageUrl = `${siteUrl}/indices`;
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/indices");
 
 export const metadata = {

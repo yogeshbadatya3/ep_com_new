@@ -54,7 +54,7 @@ export const metadata = {
   keywords,
   authors: [{ name: "EquityPandit Research Desk" }],
   creator: "EquityPandit Research Desk",
-  publisher: "EquityPandit",
+  publisher: "EquityPandit Media",
   category: "Finance",
   robots: getRobots(),
   alternates: { ...routeMetadata.alternates, canonical: path },
@@ -234,7 +234,7 @@ function getStructuredData(modifiedTime) {
         // profiles.
         "@type": "Organization",
         "@id": organizationId,
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
         sameAs: [
           "https://www.facebook.com/equitypandit",

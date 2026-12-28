@@ -9,7 +9,7 @@ const pageDescription =
   "Contact EquityPandit for stock market research, customer support, partnerships, and general enquiries by phone or email.";
 const pageUrl = `${siteUrl}/contact-us`;
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/contact-us");
 
 export const metadata = {
@@ -87,7 +87,7 @@ export default function ContactUsPage() {
       "@context": "https://schema.org",
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "EquityPandit",
+      name: publisherName,
       url: siteUrl,
       email: "info@equitypandit.com",
       contactPoint: {

@@ -133,11 +133,11 @@ export default async function NewsArticlePage({ params }) {
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     author: post.author
       ? { "@type": "Person", name: post.author }
-      : { "@type": "Organization", name: "EquityPandit", url: siteUrl },
+      : { "@type": "Organization", name: "EquityPandit Media", url: siteUrl },
     publisher: {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "EquityPandit",
+      name: "EquityPandit Media",
       logo: {
         "@type": "ImageObject",
         url: `${siteUrl}/images/brand/favicon-192x192.png`,

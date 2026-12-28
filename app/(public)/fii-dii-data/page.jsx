@@ -17,7 +17,7 @@ const pageUrl = `${siteUrl}/fii-dii-data`;
 const pageTitle = "FII DII Data: Live FII & DII Trading Activity on NSE & BSE";
 const pageDescription =
   "See FII and DII cash, F&O and net flows to track institutional buying and selling and assess Indian market sentiment.";
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
 const logoUrl = `${siteUrl}/images/brand/ep-logo.png`;
 const websiteId = `${siteUrl}/#website`;
@@ -291,7 +291,7 @@ function getStructuredData(period = getDefaultPeriod()) {
         "@type": "WebSite",
         "@id": websiteId,
         url: `${siteUrl}/`,
-        name: "Equitypandit",
+        name: "EquityPandit Media",
         description:
           "EquityPandit | Breaking News, NSE/BSE, Share Price, Nifty, Sensex Today",
         publisher: { "@id": organizationId },
@@ -310,7 +310,7 @@ function getStructuredData(period = getDefaultPeriod()) {
       {
         "@type": "Organization",
         "@id": organizationId,
-        name: "Equitypandit",
+        name: "EquityPandit Media",
         url: `${siteUrl}/`,
         logo: {
           "@type": "ImageObject",

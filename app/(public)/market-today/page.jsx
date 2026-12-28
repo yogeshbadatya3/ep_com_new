@@ -324,7 +324,7 @@ function getStructuredData(market) {
       url: pageUrl,
       creator: {
         "@type": "Organization",
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
       dateModified: modifiedAt,

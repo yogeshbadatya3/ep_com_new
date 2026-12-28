@@ -180,7 +180,7 @@ export default async function AdvanceDeclineRatioPage({ searchParams }) {
       url: pageUrl,
       creator: {
         "@type": "Organization",
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
       spatialCoverage: { "@type": "Country", name: "India" },

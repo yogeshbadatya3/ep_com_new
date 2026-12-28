@@ -199,13 +199,13 @@ async function OutlookStructuredData({ stocks, currentPage }) {
       isPartOf: {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
       publisher: {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
       about: [

@@ -33,6 +33,7 @@ import {
 } from "../components/mobile-bottom-nav";
 import { MarketMoversFooterVisibility } from "../components/market-movers-footer-visibility";
 import { RouteProgressBar } from "../components/route-progress-bar";
+// import { FixedCallbackButton } from "../components/fixed-callback-button";
 
 // export const dynamic = "force-dynamic";
 // export const revalidate = 0;
@@ -112,14 +113,14 @@ const premiumNavLink = {
   label: "Premium",
 };
 
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const siteStructuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "EquityPandit",
+      name: publisherName,
       legalName: publisherName,
       url: siteUrl,
       logo: `${siteUrl}/images/brand/favicon-192x192.png`,
@@ -432,6 +433,7 @@ export default async function RootLayout({ children }) {
             <div id="main-content" tabIndex={-1}>
               {children}
             </div>
+            {/* <FixedCallbackButton /> */}
             <MarketMoversFooterVisibility mobileNav={<MobileBottomNav />}>
               <BootstrapPageShell>
                 <div className="footer-grid">

@@ -166,7 +166,7 @@ function getStructuredData(path, breadcrumbs, letter, companyCount) {
       numberOfItems: companyCount,
       creator: {
         "@type": "Organization",
-        name: "EquityPandit",
+        name: "EquityPandit Media",
         url: siteUrl,
       },
       spatialCoverage: { "@type": "Country", name: "India" },

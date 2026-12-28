@@ -18,7 +18,7 @@ const description =
 const pageUrl = `${siteUrl}/ipo/open`;
 const pageTitle = "Open IPOs in India: Dates, Price Bands & Details";
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const publisherName = "Equitypandit Financial Services Pvt. Ltd.";
+const publisherName = "EquityPandit Media";
 const pageKeywords = [
   "open IPOs",
   "current IPOs in India",
