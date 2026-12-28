@@ -196,7 +196,7 @@ export function RatingHero({
               <WatchlistButton
                 coCode={coCode}
                 name={symbol || companyName}
-                className="flex-shrink-0"
+                className="flex-shrink-0 d-none"
               />
             </div>
 

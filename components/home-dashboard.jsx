@@ -244,9 +244,10 @@ function MarketActionTabbedTable({
         >
           {renderTable(columns, mobileColumns)}
         </LoginRequiredSection>
-      ) : ( */}
-        {renderTable(columns, mobileColumns)}
-      {/* )} */}
+      ) : (
+        renderTable(columns, mobileColumns)
+      )} */}
+      {renderTable(columns, mobileColumns)}
     </article>
   );
 
@@ -261,7 +262,7 @@ function MarketActionTabbedTable({
         emptyTitle="Loading market data…"
         emptyMessage="Please try again shortly."
         tableClassName="small screener-stock-table mb-0"
-        containerClassName="border-0 bg-white"
+        containerClassName="border-0 border-bottom bg-white"
         tableStyle={tableStyle}
         // Columns carry their own mobile/desktop classes and screener
         // spacing, so skip the compact table's tighter mobile layout
@@ -625,7 +626,9 @@ const newsCategories = [
   { name: "Technology", icon: "fa-solid fa-chart-line", slug: "technology" },
   { name: "Startup", icon: "fa-solid fa-chart-line", slug: "startups" },
 ];
-
+const homeNewsCategories = newsCategories.filter(({ slug }) =>
+  ["india", "world", "business", "technology"].includes(slug),
+);
 const screenerPills = [
   {
     name: "Penny Stocks",
@@ -1217,6 +1220,7 @@ export function HomeDashboard({
   );
   const [loadingNewsCategory, setLoadingNewsCategory] = useState("");
   const [newsCategoryError, setNewsCategoryError] = useState("");
+  const [newsCategoryErrors, setNewsCategoryErrors] = useState({});
   const [newsRetryCount, setNewsRetryCount] = useState(0);
   const [marketActionTabData, setMarketActionTabData] = useState(
     initialMarketActionTabData,
@@ -1281,7 +1285,6 @@ export function HomeDashboard({
   const [advanceDeclineLoaded, setAdvanceDeclineLoaded] = useState(
     initialAdvanceDeclineData.length > 0 || !getHomeDashboardSectionAction,
   );
-  const [activeNewsTab, setActiveNewsTab] = useState("all");
 
   const loadFiiDiiData = useCallback(async (force = false) => {
     if (!force && fiiDiiLoadRef.current) {
@@ -1450,78 +1453,65 @@ export function HomeDashboard({
   ]);
 
   useEffect(() => {
-    if (activeNewsTab === "all" || loadedNewsCategories.has(activeNewsTab)) {
-      return;
-    }
+    const categoriesToLoad = homeNewsCategories.filter(
+      ({ slug }) => !loadedNewsCategories.has(slug),
+    );
+    if (categoriesToLoad.length === 0) return;
 
     const controller = new AbortController();
-    const category = activeNewsTab;
-    setLoadingNewsCategory(category);
-    setNewsCategoryError("");
-
-    async function loadCategoryNews() {
-      try {
-        const params = new URLSearchParams({
-          category,
-          per_page: "5",
-        });
-        const response = await fetch(`/api/news?${params}`, {
-          signal: controller.signal,
-        });
-        if (!response.ok) {
-          throw new Error(`News request failed with status ${response.status}`);
+    setLoadingNewsCategory("home-categories");
+    Promise.all(
+      categoriesToLoad.map(async ({ slug }) => {
+        try {
+          const params = new URLSearchParams({ category: slug, per_page: "5" });
+          const response = await fetch(`/api/news?${params}`, {
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            throw new Error(`News request failed with status ${response.status}`);
+          }
+          const payload = await response.json();
+          if (!Array.isArray(payload?.data)) {
+            throw new Error("News response did not contain a data list");
+          }
+          setMarketNewsByCategory((current) => ({
+            ...current,
+            [slug]: payload.data.slice(0, 5).map((post) => ({
+              ...post,
+              categorySlug: slug,
+            })),
+          }));
+          setLoadedNewsCategories((current) => new Set(current).add(slug));
+          setNewsCategoryErrors((current) => ({ ...current, [slug]: "" }));
+        } catch (error) {
+          if (!controller.signal.aborted && !isNavigatingAwayRef.current) {
+            logLoadError(`Failed to load homepage ${slug} news:`, error);
+            setNewsCategoryErrors((current) => ({
+              ...current,
+              [slug]: `Unable to load ${slug} news.`,
+            }));
+          }
         }
+      }),
+    ).finally(() => {
+      if (!controller.signal.aborted) setLoadingNewsCategory("");
+    });
 
-        const payload = await response.json();
-        if (!Array.isArray(payload?.data)) {
-          throw new Error("News response did not contain a data list");
-        }
-
-        const posts = payload.data.map((post) => ({
-          ...post,
-          categorySlug: category,
-        }));
-        setMarketNewsByCategory((current) => ({
-          ...current,
-          [category]: posts,
-        }));
-        setLoadedNewsCategories((current) => new Set(current).add(category));
-      } catch (error) {
-        if (!controller.signal.aborted && !isNavigatingAwayRef.current) {
-          logLoadError(`Failed to load homepage ${category} news:`, error);
-          setNewsCategoryError(`Unable to load ${category} news.`);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoadingNewsCategory("");
-        }
-      }
-    }
-
-    loadCategoryNews();
     return () => controller.abort();
-  }, [activeNewsTab, loadedNewsCategories, newsRetryCount]);
+  }, [newsRetryCount]);
 
   const stocks = [];
 
-  // ---------- Latest News tabs ----------
-  // All is server-rendered; category tabs load their news when selected.
-  const displayNews = useMemo(() => {
-    if (activeNewsTab === "all") {
-      return (Array.isArray(marketNews) ? marketNews : []).slice(0, 5);
-    }
-    const byCategory = marketNewsByCategory?.[activeNewsTab];
-    return (Array.isArray(byCategory) ? byCategory : []).slice(0, 5);
-  }, [activeNewsTab, marketNews, marketNewsByCategory]);
+  const [activeNewsTab] = useState("all");
 
+  // ---------- Latest News ----------
+  const displayNews = useMemo(() => (Array.isArray(marketNews) ? marketNews : []).slice(0, 5), [marketNews]);
   const heroNews = displayNews[0] ?? null;
   const gridNews = displayNews.slice(1);
   const visibleNews = gridNews;
   const readsItems = Array.isArray(mustReadsNews) ? mustReadsNews : [];
   const [readsRef, showReadImages] = useHomeSectionImages();
-
-  const viewMoreNewsHref =
-    activeNewsTab === "all" ? "/news" : `/news/${activeNewsTab}`;
+  const viewMoreNewsHref = "/news";
 
   const openIpos = useMemo(
     () =>
@@ -2484,49 +2474,6 @@ export function HomeDashboard({
                 </h2>
               </div>
 
-              {/* News Tabs */}
-              <nav
-                className="nav d-flex flex-nowrap gap-3 gap-md-4 border-bottom w-100 overflow-x-auto mb-4"
-                role="tablist"
-                aria-label="News categories"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeNewsTab === "all"}
-                  onClick={() => setActiveNewsTab("all")}
-                  style={{ fontSize: "15px" }}
-                  className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
-                    activeNewsTab === "all"
-                      ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
-                      : "text-body-secondary fw-normal"
-                  }`}
-                >
-                  All
-                </button>
-                {newsCategories.map((category) => {
-                  const isActive = activeNewsTab === category.slug;
-                  return (
-                    <button
-                      key={category.slug}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveNewsTab(category.slug)}
-                      style={{ fontSize: "15px" }}
-                      className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
-                        isActive
-                          ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
-                          : "text-body-secondary fw-normal"
-                      }`}
-                    >
-                      {category.name}
-                    </button>
-                  );
-                })}
-              </nav>
-
               {!loadedNewsCategories.has(activeNewsTab) ||
               loadingNewsCategory === activeNewsTab ? (
                 <div
@@ -2793,7 +2740,7 @@ export function HomeDashboard({
                     </div>
                   )}
 
-                  <div className="mt-3 mt-md-4 mb-0 text-center">
+                  <div className="mt-0 mt-md-4 mb-0 text-center">
                     <PressableLink
                       href={viewMoreNewsHref}
                       className="text-primary text-decoration-none fw-semibold small"
@@ -2803,8 +2750,7 @@ export function HomeDashboard({
                     </PressableLink>
                   </div>
                 </>
-              )}
-            </div>
+              )}            </div>
 
             <div
               className={
@@ -3656,6 +3602,149 @@ export function HomeDashboard({
             </section>
           </StickySidebar>
         </div>
+
+        {/* ========== CATEGORY NEWS ========== */}
+        <section className="mb-4" aria-labelledby="category-news-heading">
+          <div className="row g-3 g-xl-4">
+            {homeNewsCategories.map(({ name, slug }) => {
+              const items = (marketNewsByCategory[slug] ?? []).slice(0, 5);
+              const isLoading =
+                !loadedNewsCategories.has(slug) &&
+                loadingNewsCategory === "home-categories";
+
+              return (
+                <section
+                  key={slug}
+                  className="col-12 col-sm-6 col-xl-3"
+                  aria-labelledby={`home-news-${slug}`}
+                >
+                  <div className="h-100 p-2 p-md-3 bg-body">
+                    <h3
+                      id={`home-news-${slug}`}
+                      className="fs-5 fw-semibold mb-2 pb-2 border-bottom"
+                    >
+                      <PressableLink
+                        href={`/news/${slug}`}
+                        className="text-decoration-none text-body-emphasis title-link"
+                      >
+                        {name}
+                        <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
+                      </PressableLink>
+                    </h3>
+                    {isLoading ? (
+                      <div
+                        className="text-secondary small py-4 text-center"
+                        role="status"
+                      >
+                        <span
+                          className="spinner-border spinner-border-sm text-primary me-2"
+                          aria-hidden="true"
+                        />
+                        Loading news…
+                      </div>
+                    ) : newsCategoryErrors[slug] ? (
+                      <div className="text-secondary small py-3 text-center">
+                        <p className="mb-2">{newsCategoryErrors[slug]}</p>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-secondary"
+                          onClick={() =>
+                            setNewsRetryCount((count) => count + 1)
+                          }
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    ) : items.length === 0 ? (
+                      <p className="text-secondary small py-3 mb-0 text-center">
+                        No news available right now.
+                      </p>
+                    ) : (
+                      <div className="d-flex flex-column">
+                        {items.map((item, index) => (
+                          <article
+                            key={item.id ?? item.slug ?? `${slug}-${index}`}
+                            className={`py-3 py-md-2${index < items.length - 1 ? " border-bottom" : ""}`}
+                          >
+                            <div className="d-md-none">
+                              <PressableLink
+                                href={newsHref(item, slug)}
+                                className="row g-3 align-items-start text-decoration-none text-body"
+                              >
+                                <div className="col-4">
+                                  <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-secondary">
+                                    {item.image ? (
+                                      <Image
+                                        src={item.image}
+                                        alt={item.title}
+                                        fill
+                                        className="w-100 h-100 object-fit-cover"
+                                        sizes="33vw"
+                                      />
+                                    ) : (
+                                      <div className="w-100 h-100 d-flex align-items-center justify-content-center">
+                                        <i className="fa-regular fa-image text-secondary" />
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="col">
+                                  <h3 className="fw-semibold fs-6 lh-sm mb-1 title-link">
+                                    {item.title}
+                                  </h3>
+                                </div>
+                              </PressableLink>
+                            </div>
+                            <div className="d-none d-md-block">
+                              <PressableLink
+                                href={newsHref(item, slug)}
+                                className="d-flex align-items-center gap-2 text-decoration-none text-body"
+                              >
+                                <div
+                                  className="flex-shrink-0 overflow-hidden rounded-1 bg-body-secondary"
+                                  style={{ width: "64px", height: "48px" }}
+                                >
+                                  {item.image ? (
+                                    <Image
+                                      src={item.image}
+                                      alt={item.title}
+                                      width={64}
+                                      height={48}
+                                      className="w-100 h-100 object-fit-cover"
+                                      sizes="64px"
+                                    />
+                                  ) : (
+                                    <div className="w-100 h-100 d-flex align-items-center justify-content-center">
+                                      <i className="fa-regular fa-image text-secondary" />
+                                    </div>
+                                  )}
+                                </div>
+                                <span className="small fw-semibold lh-sm title-link">
+                                  {item.title}
+                                </span>
+                              </PressableLink>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                    {!isLoading && !newsCategoryErrors[slug] && items.length > 0 && (
+                      <div className="mt-2 pt-1 text-center">
+                        <PressableLink
+                          href={`/news/${slug}`}
+                          className="text-primary text-decoration-none fw-semibold small"
+                        >
+                          View more
+                          <i className="fa-solid fa-chevron-right ms-1 small" />
+                        </PressableLink>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </section>
 
         {/* ========== WEEKLY OUTLOOK ========== */}
         <section className="mb-4" ref={weeklyOutlookRef}>
