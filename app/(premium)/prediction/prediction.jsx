@@ -3,6 +3,7 @@ import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { PredictionSidebar } from "./prediction-sidebar";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 
 const INDEX_ORDER = ["SENSEX", "NIFTY", "BANKNIFTY", "FINNIFTY"];
 
@@ -225,12 +226,17 @@ export default function MarketPrediction({ predictions }) {
               <PredictionCards predictions={predictions} />
             </Suspense>
           </div>
-
         </div>
 
         <StickySidebar as="aside" className="col-12 col-xl-3">
+          <div className="mb-3">
+            <HomeAdBanner format="rectangle" />
+          </div>
           <PredictionSidebar />
         </StickySidebar>
+      </div>
+      <div className="mt-4">
+        <HomeAdBanner format="leaderboard" />
       </div>
     </BootstrapPageShell>
   );
@@ -273,7 +279,7 @@ async function PredictionCards({ predictions }) {
         </p>
       )}
 
-      {indices.map((idx) => {
+      {indices.map((idx, index) => {
         const config = INDEX_CONFIG[idx.key] || {};
 
         const lowNum = parseNumber(idx.rangeLow);
@@ -291,6 +297,11 @@ async function PredictionCards({ predictions }) {
 
         return (
           <div key={idx.key} className="mb-4 mt-4">
+            {index === Math.ceil(indices.length / 2) && (
+              <div className="mb-4">
+                <HomeAdBanner format="leaderboard" />
+              </div>
+            )}
             <div className="">
               <div className="d-flex justify-content-between align-items-start mb-3">
                 <h3 className="text-danger fs-4 fw-medium mb-0">
