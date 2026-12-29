@@ -10,6 +10,7 @@ export default function robots() {
       rules: {
         userAgent: "*",
         disallow: "",
+        allow: "/",
       },
       host: siteUrl,
       sitemap: [
@@ -28,6 +29,7 @@ export default function robots() {
     rules: {
       userAgent: "*",
       disallow: "",
+      allow: "/"
     },
     host: siteUrl,
     sitemap: [
