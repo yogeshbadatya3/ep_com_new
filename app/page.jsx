@@ -20,6 +20,8 @@ import {
   getMostActive,
   get52WeekHigh,
   get52WeekLow,
+  getMarketScanRows,
+  normalizeMarketScan,
 } from "../lib/services/screeners";
 
 import {
@@ -31,6 +33,7 @@ import {
   getInsiderTrading,
   getMarketScanSectors,
   getMarketStocks,
+  getStockRatings,
 } from "../lib/services/stocks";
 
 import { getOpenIpos } from "../lib/services/ipo";
@@ -678,6 +681,51 @@ async function DashboardContent({ sections }) {
     }
   }
 
+  async function getHomeMarketScanAction({ scan, hLType } = {}) {
+    "use server";
+
+    if (!["fundamental", "technical", "near52"].includes(scan)) return [];
+    const rows = await getMarketScanRows(
+      scan,
+      scan === "near52"
+        ? { perPage: 5, currentPage: 1, hLType }
+        : { perPage: 5, currentPage: 1 },
+    );
+    const normalized = rows.map(normalizeMarketScan).filter(Boolean).slice(0, 5);
+    if (scan === "near52") return normalized;
+
+    return Promise.all(
+      normalized.map(async (row) => {
+        let payload;
+        try {
+          payload = await getStockRatings(row.coCode);
+        } catch {
+          return { ...row, ratingPillars: [] };
+        }
+        const source = payload?.data?.data || payload?.data || payload || {};
+        const ratings = source?.ratings || source?.rating || source;
+        const section = ratings?.[scan] || {};
+        const pillars = Array.isArray(section?.breakdown?.pillars)
+          ? section.breakdown.pillars
+          : Object.entries(section?.scores || {}).map(([label, score]) => ({
+              label,
+              score: typeof score === "object" ? score.score : score,
+              max: typeof score === "object" ? score.max : null,
+            }));
+
+        return {
+          ...row,
+          rating: ratings?.final?.rating ?? ratings?.final?.rawRating ?? ratings?.finalRating ?? "",
+          ratingPillars: pillars.slice(0, 6).map((pillar) => ({
+            label: pillar.label || pillar.name || pillar.id || "",
+            score: Number(pillar.score),
+            max: Number.isFinite(Number(pillar.max)) ? Number(pillar.max) : null,
+          })),
+        };
+      }),
+    );
+  }
+
   async function getHomeWeeklyOutlookSectorAction({ sectorCode } = {}) {
     "use server";
 
@@ -829,6 +877,7 @@ async function DashboardContent({ sections }) {
           bse: {},
         }}
         getMarketActionDataAction={getHomeMarketActionAction}
+        getMarketScanDataAction={getHomeMarketScanAction}
         getWeeklyOutlookSectorAction={getHomeWeeklyOutlookSectorAction}
         getWeeklyOutlookSectorsAction={getHomeWeeklyOutlookSectorsAction}
         getHomeDashboardSectionAction={getHomeDashboardSectionAction}
