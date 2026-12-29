@@ -11,27 +11,23 @@ export default function robots() {
         userAgent: "*",
         disallow: "",
       },
+      host: siteUrl,
+      sitemap: [
+        `${siteUrl}/sitemap.xml`,
+        `${siteUrl}/news/sitemap.xml`,
+        `${siteUrl}/share-price/sitemap.xml`,
+        `${siteUrl}/historical-data/sitemap.xml`,
+        `${siteUrl}/weekly-outlook/sitemap.xml`,
+        `${siteUrl}/ipo/sitemap.xml`,
+        `${siteUrl}/indices/sitemap.xml`,
+      ],
     };
   }
 
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
-      disallow: [
-        "/api/",
-        "/user/",
-        "/*?*search=",
-        "/*?*sectorCode=",
-        "/*?*marketCapType=",
-        "/*?*minMarketCap=",
-        "/*?*maxMarketCap=",
-        "/*?*minPrice=",
-        "/*?*maxPrice=",
-        "/*?*exchange=",
-        "/*?*period=",
-        "/*?*perPage=",
-      ],
+      disallow: "",
     },
     host: siteUrl,
     sitemap: [
