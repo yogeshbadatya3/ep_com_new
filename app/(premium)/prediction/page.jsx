@@ -1,5 +1,6 @@
 import { createRouteMetadata } from "../../route-metadata";
 import MarketPrediction from "./prediction";
+import { logoPath } from "../../../components/equity-pandit-logo";
 import { getMarketPredictions } from "../../../lib/services/predictions";
 import { siteUrl } from "../../../lib/routes";
 import { getRobots } from '../../../lib/seo-env.js';
@@ -10,7 +11,7 @@ const PAGE_URL = `${siteUrl}/prediction`;
 const HOME_URL = `${siteUrl}/`;
 const PAGE_TITLE = "Indian Market Prediction Today | Nifty, Sensex & More";
 const PRIMARY_IMAGE_URL = `${siteUrl}/images/brand/favicon-192x192.png`;
-const LOGO_URL = `${siteUrl}/images/brand/ep-logo.png`;
+const LOGO_URL = `${siteUrl}${logoPath}`;
 
 const pageDescription =
   "Get today's Indian market outlook with Nifty, Bank Nifty, FinNifty and Sensex trends, support, resistance and key levels.";
@@ -137,8 +138,8 @@ export default function PredictionPage() {
           "@id": `${siteUrl}/#/schema/logo/image/`,
           url: LOGO_URL,
           contentUrl: LOGO_URL,
-          width: 767,
-          height: 125,
+          width: 235,
+          height: 39,
           caption: "Equitypandit",
         },
         image: { "@id": `${siteUrl}/#/schema/logo/image/` },

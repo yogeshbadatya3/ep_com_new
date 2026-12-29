@@ -1,4 +1,5 @@
 import { LayoutLink as Link } from "../components/layout-link";
+import { EquityPanditLogo } from "../components/equity-pandit-logo";
 import { Inter } from "next/font/google";
 import {
   AccessibilityControls,
@@ -280,13 +281,7 @@ export default async function RootLayout({ children }) {
                         className="brand flex-shrink-0 d-inline-flex align-items-center"
                         href="/"
                       >
-                        <img
-                          src="/images/EquityPandit.svg"
-                          alt="EquityPandit"
-                          width={133}
-                          height={22}
-                          className="d-block"
-                        />
+                        <EquityPanditLogo width={133} height={22} fetchPriority="high" />
                       </Link>
                     </div>
                     {/* Phones: hidden until the bottom-nav search button opens
@@ -299,7 +294,13 @@ export default async function RootLayout({ children }) {
                           target="_blank"
                           rel="sponsored noopener noreferrer"
                         >
-                          <span className="header-algo-logo" role="img" aria-label="Alice Blue" />
+                          <img
+                            className="header-algo-logo"
+                            src="/images/partners/aliceblue.svg"
+                            alt="Alice Blue"
+                            width={49}
+                            height={21}
+                          />
                           Free Algo Trading
                         </a>
                         <HeaderSearch placeholder="Search a company" />
@@ -353,7 +354,7 @@ export default async function RootLayout({ children }) {
                                 <div
                                   // position-static: the Screener menu spans the whole <nav>.
                                   className={`nav-item ${screener ? "position-static" : "position-relative"}`}
-                                  key={href}
+          /*  */                        key={href}
                                 >
                                   <Link href={href}>{label}</Link>
                                   {links || screener ? (

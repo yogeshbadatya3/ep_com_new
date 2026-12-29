@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { LayoutLink as Link } from "./layout-link";
+import { EquityPanditLogo } from "./equity-pandit-logo";
 import { usePathname } from "next/navigation";
 
 // On phones the header search bar is hidden until this attribute is set
@@ -336,13 +337,7 @@ export function MobileNavDrawer({ items, screenerGroups, premium }) {
             <i className="fa-solid fa-xmark" aria-hidden="true" />
           </button>
           <Link href="/" className="d-inline-flex">
-            <img
-              src="/images/EquityPandit.svg"
-              alt="EquityPandit"
-              width={121}
-              height={20}
-              className="d-block"
-            />
+            <EquityPanditLogo />
           </Link>
         </div>
 
