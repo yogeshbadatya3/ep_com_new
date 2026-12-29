@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { Suspense, use, useState } from "react";
+import { NiftyQuotes } from "../../../components/common/nifty-quotes";
+import styles from "../../../components/common/nifty-quotes.module.css";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { HomeAdBanner } from "../../../components/home-ad-banner";
@@ -9,12 +11,10 @@ import { TopIndexPerformers } from "../../../components/common/top-index-perform
 import { IntradayTradersCard } from "../../../components/common/intraday-traders-card";
 import { MarketPredictionCard } from "../../../components/common/market-prediction-card";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
-import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { sgxNiftyFaqItems as faqs } from "./sgx-nifty-faqs";
 
 const sgxLogo = "/images/markets/sgx-nifty/sgx-nifty";
-const dhanLogo = "/images/partners/dhan";
 const breadcrumbs = getBreadcrumbs("/sgxnifty");
 
 export default function SgxNiftyPageClient({
@@ -23,72 +23,21 @@ export default function SgxNiftyPageClient({
   showMarketPrediction,
   marketPredictionsPromise,
   marketPulse,
-  description,
 }) {
   return (
-    <main className="sgx-page">
+    <main className={`sgx-page ${styles.page}`}>
       <BootstrapPageShell header={<HomeAdBanner format="billboard" />}>
         <div className="row g-4 align-items-start seo-layout fii-dii-page">
           <div className="col-xl-9">
             <Breadcrumbs breadcrumbs={breadcrumbs} />
 
-            <div className="mb-3">
-              <div className="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 gap-md-4 mb-3">
-                <div>
-                  <div className="d-flex align-items-center gap-2">
-                    <h1 className="fs-5 fw-bold lh-sm mb-1 text-body-emphasis">
-                      SGX NIFTY <span className="fw-normal">LIVE</span>
-                    </h1>
-                    <InfoPopover description={description} />
-                  </div>
-                  <Suspense fallback={<QuotePrice />}>
-                    <QuotePrice quotePromise={quotePromise} />
-                  </Suspense>
-                </div>
-
-                <div className="bg-body border border-light-subtle rounded-3 p-2 px-3 d-flex justify-content-center align-items-center gap-2">
-                  <img
-                    src={`${dhanLogo}-60.webp`}
-                    srcSet={`${dhanLogo}-60.webp 1x, ${dhanLogo}-120.webp 2x, ${dhanLogo}.webp 3x`}
-                    style={{ aspectRatio: "320 / 95" }}
-                    width="60"
-                    height="16"
-                    alt="Dhan Logo"
-                    className="img-fluid"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <Link
-                    className="btn btn-light btn-sm border-warning px-2 py-1"
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    href="https://dhan.co/indices/gift-nifty-chart/?utm_source=equitypandit&utm_medium=referral"
-                    aria-label="Open GIFT Nifty chart on Dhan"
-                  >
-                    <i className="fa-solid fa-chart-column" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    className="btn btn-sm btn-warning"
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    href="https://dhan.co/indices/gift-nifty-share-price/?utm_source=equitypandit&utm_medium=referral"
-                  >
-                    Analyse
-                  </Link>
-                </div>
-              </div>
-
-              <Suspense fallback={<QuotePerformance />}>
-                <QuotePerformance quotePromise={quotePromise} />
-              </Suspense>
-              <Suspense
-                fallback={<Futures showMarketPrediction={showMarketPrediction} />}
-              >
-                <Futures
-                  predictionPromise={predictionPromise}
-                  showMarketPrediction={showMarketPrediction}
-                />
-              </Suspense>
+            <div className={`${styles.content} mb-3`}>
+              <NiftyQuotes
+                market="SGX"
+                quotePromise={quotePromise}
+                predictionPromise={predictionPromise}
+                showMarketPrediction={showMarketPrediction}
+              />
 
               <HomeAdBanner format="leaderboard" />
               <SgxArticle quotePromise={quotePromise} />
@@ -119,164 +68,6 @@ function MarketPredictionCardFallback() {
       <p className="small text-secondary mb-0 mt-2" role="status">
         Loading prediction...
       </p>
-    </section>
-  );
-}
-
-// Reuse the quote rows for the loading state so the article stays in place.
-// A resolved null is a missing quote, distinct from a pending request.
-function QuotePrice({ quotePromise }) {
-  const sgx = quotePromise ? use(quotePromise) : null;
-  if (quotePromise && !sgx) return null;
-
-  const tradeTime = sgx ? formatApiDate(sgx.TradeTime) : null;
-  return (
-    <>
-      <div className="d-flex flex-wrap align-items-end gap-2">
-        <span className="fs-4 fw-bold lh-1 text-body-emphasis">
-          {formatNumber(sgx?.Price)}
-        </span>
-        {sgx && (
-          <span className={`${getChangeClass(sgx.PriceDiff)} fs-6`}>
-            {formatChange(sgx.PriceDiff, sgx.PerChange)}
-          </span>
-        )}
-      </div>
-      <p className="d-flex align-items-center gap-1 mt-1 mb-0 text-secondary">
-        {tradeTime ? (
-          <>
-            Last Updated At:{" "}
-            <time dateTime={tradeTime.iso}>{tradeTime.label}</time>
-          </>
-        ) : (
-          <span role="status">Loading live price…</span>
-        )}
-      </p>
-    </>
-  );
-}
-
-function QuotePerformance({ quotePromise }) {
-  const sgx = quotePromise ? use(quotePromise) : null;
-  if (quotePromise && !sgx) {
-    return <NoDataMessage title="No SGX Nifty data found" />;
-  }
-
-  return (
-    <section className="mb-2">
-      <h2 className="fs-6 fw-bold mb-2 text-body-emphasis">Performance</h2>
-      <div className="row g-2">
-        <Metric
-          label="Today's High"
-          value={formatNumber(sgx?.DayHigh)}
-          className="text-success"
-        />
-        <Metric
-          label="Today's Low"
-          value={formatNumber(sgx?.DayLow)}
-          className="text-danger"
-        />
-        <Metric label="Today's Open" value={formatNumber(sgx?.DayOpen)} />
-        <Metric label="Previous Close" value={formatNumber(sgx?.PrevPrice)} />
-      </div>
-    </section>
-  );
-}
-
-function Futures({ predictionPromise, showMarketPrediction }) {
-  const prediction = predictionPromise ? use(predictionPromise) : null;
-  if (predictionPromise && !prediction?.future) {
-    return <NoDataMessage title="No Nifty futures data found" />;
-  }
-
-  return (
-    <>
-      {showMarketPrediction && <PredictionMessage prediction={prediction} />}
-      <NiftyFutureBlock future={prediction?.future} />
-    </>
-  );
-}
-
-function PredictionMessage({ prediction }) {
-  if (!prediction) {
-    return (
-      <p className="h2 fs-6 fw-semibold my-2 text-secondary">
-        <i>
-          Checking GIFT Nifty and Nifty futures for the next trading session’s
-          opening outlook…
-        </i>
-      </p>
-    );
-  }
-
-  // A sentence, not a section title: <p> styled as a heading
-  return (
-    <p
-      className="h2 fs-6 fw-semibold my-2 text-body-emphasis"
-    >
-      <i>
-        {prediction.text}{" "}
-        {prediction.value ? (
-          <strong className={prediction.className}>{prediction.value}</strong>
-        ) : null}
-        {prediction.suffix}
-      </i>
-    </p>
-  );
-}
-
-function Metric({ label, value, className = "text-body-emphasis" }) {
-  return (
-    <div className="col-md-3 col-6">
-      <div className="h-100 px-0 py-1">
-        <p className="small text-secondary mb-0">{label}</p>
-        <span className={`${className} fw-semibold`}>{value}</span>
-      </div>
-    </div>
-  );
-}
-
-function NiftyFutureBlock({ future }) {
-  const data = future ?? {};
-  const expiry = future ? formatApiDate(data.EXPDATE, { dateOnly: true }) : null;
-  const updated = future ? formatApiDate(data.UPDTIME) : null;
-
-  return (
-    <section className="border rounded-3 p-3 mb-3">
-      <div className="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-1">
-        <h2 className="fs-6 fw-bold mb-0 text-body-emphasis">
-          Nifty 50 Futures
-        </h2>
-        <span className="badge rounded-3 bg-secondary bg-opacity-10 text-body-emphasis fw-normal">
-          Expiry {expiry?.label ?? "-"}
-        </span>
-      </div>
-      <div className="d-flex align-items-baseline gap-2 flex-wrap">
-        <p className="h3 text-body-emphasis mb-0 fs-2 fw-bold">
-          {formatNumber(data.LTP)}
-        </p>
-        <p className={`${getChangeClass(data.FaOdiff)} mb-0 small fw-semibold`}>
-          {future ? formatChange(data.FaOdiff, data.FaOchange) : "-"}
-        </p>
-      </div>
-      <p className="d-block mt-1 mb-2 small text-secondary">
-        Last Updated at{" "}
-        <time dateTime={updated?.iso}>{updated?.label ?? "-"}</time>
-      </p>
-      <div className="row g-2">
-        <Metric
-          label="Today's High"
-          value={formatNumber(data.HIGHPRICE)}
-          className="text-success"
-        />
-        <Metric
-          label="Today's Low"
-          value={formatNumber(data.LOWPRICE)}
-          className="text-danger"
-        />
-        <Metric label="Today's Open" value={formatNumber(data.OPENPRICE)} />
-        <Metric label="Previous Close" value={formatNumber(data.PrevLtp)} />
-      </div>
     </section>
   );
 }
@@ -447,31 +238,6 @@ function formatNumber(value) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(number);
-}
-
-function NoDataMessage({ title = "No data found" }) {
-  return (
-    <div className="alert alert-secondary mt-3 mb-0" role="status">
-      <strong>{title}</strong>
-      <p className="mb-0 small text-secondary">Please check again later.</p>
-    </div>
-  );
-}
-
-function formatChange(diff, percent) {
-  const diffValue = Number(diff);
-  const percentValue = Number(percent);
-  const sign = diffValue > 0 ? "+" : "";
-  const percentSign = percentValue > 0 ? "+" : "";
-
-  return `${sign}${formatNumber(diffValue)} (${percentSign}${percentValue.toFixed(2)}%)`;
-}
-
-function getChangeClass(value) {
-  const number = Number(value);
-  if (number > 0) return "text-success";
-  if (number < 0) return "text-danger";
-  return "text-muted";
 }
 
 function formatApiDate(value, options = {}) {

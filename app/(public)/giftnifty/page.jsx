@@ -115,7 +115,6 @@ export default function GiftNiftyPage() {
             <GiftNiftyMarketPulse />
           </Suspense>
         }
-        description={description}
       />
     </>
   );
