@@ -1,0 +1,116 @@
+.carousel {
+  container-type: inline-size;
+  max-width: 25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.alpha {
+  --tint: #e3eeff;
+  --edge: #c9dbf7;
+  --ink: #0f2347;
+  --tag: #e7f1ff;
+  --tag-color: #0d6efd;
+  --chip: #d6e5ff;
+  --action: #1463d8;
+}
+
+.multibagger {
+  --tint: #def5ea;
+  --edge: #bfe5d2;
+  --ink: #0b3326;
+  --tag: #e0f2e9;
+  --chip: #cfeede;
+  --action: #00754a;
+}
+
+.wealth {
+  --tint: #eee7fb;
+  --edge: #d9cbf3;
+  --ink: #25144d;
+  --tag: #ede6f9;
+  --chip: #e2d6f8;
+  --action: #5b2fa8;
+}
+
+/* The reference is 310 × 246. Scale with the sidebar and allow text to wrap. */
+.carousel .card {
+  font: 400 max(.53rem, 3.226cqw)/1.2 Arial, sans-serif;
+  aspect-ratio: 310 / 246;
+  width: 100%;
+  padding: calc(1.4em - 1px);
+  border: 1px solid var(--edge);
+  border-radius: .8em;
+  background: linear-gradient(162deg, white, var(--tint) 88%);
+  color: var(--ink);
+}
+
+.brand {
+  height: 2em;
+  gap: .5em;
+}
+
+.brand img {
+  width: 9.6em;
+  height: 1.6em;
+}
+
+.advisor {
+  border-left: 1px solid #008254;
+  padding-left: .55em;
+  font: 900 .9em/1.1 Verdana, sans-serif;
+}
+
+.advisor span {
+  color: #008254;
+  font-size: .85em;
+  letter-spacing: .2em;
+}
+
+.tag {
+  margin-top: 1.27em;
+  padding-inline: .73em;
+  line-height: 1.82;
+  font-size: 1.1em;
+  color: var(--tag-color, var(--action));
+  letter-spacing: .035em;
+  background: var(--tag);
+}
+
+.title {
+  margin-top: .4em;
+  font-size: 1.8em;
+}
+
+.description {
+  margin-top: .3em;
+  font-size: 1.3em;
+  letter-spacing: .01em;
+}
+
+.features {
+  margin: 1.15em 0 1.5em;
+  gap: .6em;
+}
+
+.features li {
+  background: var(--chip);
+  padding: .31em .7em;
+  font-size: 1.15em;
+  letter-spacing: .018em;
+}
+
+.features li:last-child {
+  min-width: 9.55em;
+  text-align: center;
+}
+
+.action {
+  padding: .66em .5em;
+  border-radius: .33em;
+  background: var(--action);
+  font-size: 1.5em;
+}
+
+.card:is(:hover, :focus-visible) .action {
+  filter: brightness(.9);
+}

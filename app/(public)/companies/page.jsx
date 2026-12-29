@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { CommonTableSearch } from "../../../components/CommonTable";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import {
@@ -282,6 +283,8 @@ export default async function CompaniesPage({ searchParams }) {
               </span>
             </h1>
 
+            <HomeAdBanner format="leaderboard" />
+
             <nav
               className="d-flex flex-wrap align-items-center gap-2 mb-3"
               aria-label="Browse companies by first letter"
@@ -385,6 +388,12 @@ export default async function CompaniesPage({ searchParams }) {
                 />
               </div>
             </div>
+
+            {visibleCompanies.length > 0 && (
+              <div className="mt-4">
+                <HomeAdBanner format="billboard" />
+              </div>
+            )}
           </div>
         </div>
       </BootstrapPageShell>

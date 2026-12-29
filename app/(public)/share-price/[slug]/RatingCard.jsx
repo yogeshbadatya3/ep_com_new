@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronsUpDown, ExternalLink } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import { EquityPanditLogo } from "../../../../components/equity-pandit-logo";
 import { WatchlistButton } from "../../../../components/watchlist-button";
 import { hasUsableQuote } from "../../../../lib/stock-exchange";
 import { useStockExchange } from "./stock-exchange-context";
@@ -435,12 +435,10 @@ export function RatingHero({
               </span>
 
               <strong className="d-inline-flex align-items-center gap-2 lh-1 justify-content-center">
-                <Image
-                  alt="EquityPandit Investment Advisor"
-                  src="/images/brand/logo-white.png"
+                <EquityPanditLogo
+                  label="EquityPandit Investment Advisor"
                   width={114}
                   height={24}
-                  style={{ height: 24, width: "auto" }}
                 />
 
                 <ExternalLink

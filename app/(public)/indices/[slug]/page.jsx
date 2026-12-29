@@ -124,7 +124,7 @@ export default async function IndexDetailPage({ params, searchParams }) {
 
             <section className="mb-3">
               <div className="row g-3 align-items-center mb-3">
-                <div className="col-12 col-xl-4">
+                <div className="col-12 col-xl-auto">
                   <h1 className="fs-3 fw-bold lh-sm mb-1 text-body-emphasis">
                     {index.name} Today
                   </h1>
@@ -145,7 +145,7 @@ export default async function IndexDetailPage({ params, searchParams }) {
                     </small>
                   </p>
                 </div>
-                <div className="col-12 col-xl-8">
+                <div className="col-12 col-xl min-w-0">
                   <HomeAdBanner format="leaderboard" />
                 </div>
               </div>

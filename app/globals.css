@@ -535,6 +535,16 @@ h1 {
   min-width: 0;
 }
 
+.ep-wordmark {
+  object-fit: contain;
+  filter: brightness(0);
+}
+
+.ep-wordmark[data-tone="white"],
+[data-bs-theme="dark"] .ep-wordmark[data-tone="auto"] {
+  filter: brightness(0) invert(1);
+}
+
 .brand {
   display: inline-grid;
   align-items: center;
@@ -2401,27 +2411,30 @@ body .rounded-circle {
 
 .header-algo-ad {
   display: none;
-  /* Keep the original artwork's dimensions and visible pill. */
-  aspect-ratio: 271 / 47;
-  clip-path: inset(9% 2.6% round 999px);
-  background: linear-gradient(159deg, #e4f7ae, #aada3a);
-  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, #eafab7, #a5d92c);
+  gap: 7px;
   color: #101800;
-  font: 600 min(10px, 2.5cqw)/1 var(--font-inter), sans-serif;
+  font: 600 min(11px, 2.6cqw)/1.2 var(--font-inter), sans-serif;
   text-decoration: none;
 }
 
-.header-algo-ad:focus-visible {
-  text-decoration: underline;
+.header-algo-ad:hover {
+  background: linear-gradient(155deg, #f2ffcb, #b8ed3e);
+  color: #101800;
 }
 
-/* Frame the wordmark and icon without the tiny line below them. */
+.header-algo-ad:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
 .header-algo-logo {
-  width: min(42px, 10cqw);
-  aspect-ratio: 49 / 19;
-  background: url("/images/partners/free-algo-trading-with-logo.png") no-repeat;
-  background-size: calc(100% * 271 / 49) auto;
-  background-position: calc(100% * 61 / (271 - 49)) calc(100% * 12 / (47 - 19));
+  width: min(49px, 11.5cqw);
+  height: auto;
+  flex-shrink: 0;
 }
 
 /* Keep room for the company search when the menu or account takes more space. */

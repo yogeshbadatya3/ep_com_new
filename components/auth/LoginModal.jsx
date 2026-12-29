@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
+import { EquityPanditLogo } from "../equity-pandit-logo";
 import {
   completeLogin,
   selectAuth,
@@ -753,13 +754,7 @@ export function LoginModal({ GoogleAuth }) {
                   height={36}
                   className="flex-shrink-0"
                 />
-                <img
-                  src="/images/EquityPandit.svg"
-                  alt="EquityPandit"
-                  width={121}
-                  height={20}
-                  className="d-none d-md-block"
-                />
+                <EquityPanditLogo className="d-none d-md-block" />
                 <span className="fw-bold d-md-none">
                   Smarter Market Insights.
                 </span>

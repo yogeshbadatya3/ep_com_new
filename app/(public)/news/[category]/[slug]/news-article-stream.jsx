@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BootstrapPageShellXl } from "../../../../../components/bootstrap-page-shell-xl";
 import { HomeAdBanner } from "../../../../../components/home-ad-banner";
+import { EquityPanditLogo } from "../../../../../components/equity-pandit-logo";
 import { titleFromSlug } from "../../../../../lib/routes";
 import { Breadcrumbs } from "../../../../../components/breadcrumbs";
 import { StickySidebar } from "../../../../../components/common/sticky-sidebar";
@@ -211,41 +212,7 @@ export function NewsArticleStream({
                     {/* Meta row: source | author | category  +  action icons */}
                     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                       <div className="d-flex flex-wrap align-items-center gap-2 small text-muted">
-                        <style>
-                          {`
-                        .logo-light {
-                          display: block;
-                        }
-
-                        .logo-dark {
-                          display: none;
-                        }
-
-                        [data-bs-theme="dark"] .logo-light {
-                          display: none;
-                        }
-
-                        [data-bs-theme="dark"] .logo-dark {
-                          display: block;
-                        }
-                      `}
-                        </style>
-
-                        {/* Light mode logo (black logo) */}
-                        <img
-                          src="/images/brand/logo-black.png"
-                          height={20}
-                          alt="EquityPandit"
-                          className="logo-light"
-                        />
-
-                        {/* Dark mode logo (white logo) */}
-                        <img
-                          src="/images/brand/logo-white.png"
-                          height={20}
-                          alt="EquityPandit"
-                          className="logo-dark"
-                        />
+                        <EquityPanditLogo tone="auto" />
 
                         <span className="opacity-50">|</span>
                         {post.author ? (

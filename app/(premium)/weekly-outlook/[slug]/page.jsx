@@ -7,7 +7,7 @@ import {
 } from "../../../../lib/weekly-outlook";
 import { siteUrl } from "../../../../lib/routes";
 import { getRobots } from "../../../../lib/seo-env";
-import { toJsonLdDate } from "../../../../lib/utils/jsonld-date";
+import { toJsonLdDate } from "../../../lib/utils/jsonld-date";
 import { WeeklyOutlookDetail } from "./weekly-outlook-detail";
 
 export const dynamicParams = true;

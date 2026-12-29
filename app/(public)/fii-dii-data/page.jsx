@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
+import { logoPath } from "../../../components/equity-pandit-logo";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { createRouteMetadata } from "../../route-metadata";
 import { siteUrl } from "../../../lib/routes";
@@ -19,7 +20,7 @@ const pageDescription =
   "See FII and DII cash, F&O and net flows to track institutional buying and selling and assess Indian market sentiment.";
 const publisherName = "EquityPandit Media";
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
-const logoUrl = `${siteUrl}/images/brand/ep-logo.png`;
+const logoUrl = `${siteUrl}${logoPath}`;
 const websiteId = `${siteUrl}/#website`;
 const organizationId = `${siteUrl}/#organization`;
 const logoId = `${siteUrl}/#/schema/logo/image/`;
@@ -318,8 +319,8 @@ function getStructuredData(period = getDefaultPeriod()) {
           "@id": logoId,
           url: logoUrl,
           contentUrl: logoUrl,
-          width: 767,
-          height: 125,
+          width: 235,
+          height: 39,
           caption: "Equitypandit",
         },
         image: { "@id": logoId },
