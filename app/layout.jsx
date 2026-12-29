@@ -123,6 +123,7 @@ const siteStructuredData = {
       name: publisherName,
       legalName: publisherName,
       url: siteUrl,
+      image: `${siteUrl}/images/brand/favicon-192x192.png`,
       logo: `${siteUrl}/images/brand/favicon-192x192.png`,
       email: "info@equitypandit.com",
       telephone: "+91-8000816688",
