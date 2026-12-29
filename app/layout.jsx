@@ -489,6 +489,7 @@ export default async function RootLayout({ children }) {
                         // ["Unicorn Scans", "/scans"],
                         ["Stockfact Screener", "/stockfact"],
                         ["Screener", "/screener"],
+                        ["Technical Chart", "/technical-chart/BSE"],
                         // ["Result Calendar", "/corporate-events"],
                       ]}
                     />

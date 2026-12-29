@@ -84,7 +84,10 @@ export default function SgxNiftyPage() {
   // Start both feeds now. Only the prediction needs to wait for both.
   const quote = getGiftNiftyQuote(0);
   const prediction = Promise.all([quote, getNiftyFutureQuote(0)]).then(
-    ([sgx, future]) => (sgx ? createNiftyPrediction(sgx.Price, future) : null),
+    ([sgx, future]) =>
+      sgx && future?.LTP
+        ? generatePredictionMessage(Number(sgx.Price), Number(future.LTP))
+        : null,
   );
   const marketPredictionsPromise = getMarketPredictions(undefined, {
     symbols: ["NIFTY", "BANKNIFTY", "SENSEX"],
@@ -113,7 +116,6 @@ export default function SgxNiftyPage() {
             <SgxMarketPulse />
           </Suspense>
         }
-        description={description}
       />
     </>
   );
@@ -140,14 +142,6 @@ async function QuoteStructuredData({ quote }) {
       }}
     />
   );
-}
-
-function createNiftyPrediction(sgxPrice, future) {
-  if (!future?.LTP) return null;
-  return {
-    ...generatePredictionMessage(Number(sgxPrice), Number(future.LTP)),
-    future,
-  };
 }
 
 function generatePredictionMessage(sgxPrice, niftyFutPrice) {
