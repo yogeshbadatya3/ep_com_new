@@ -3567,7 +3567,7 @@ export function HomeDashboard({
                   />
                 </span>
                 <Image
-                  src="/images/ask-the-analyst/ask1.png"
+                  src="/images/ask-the-analyst/ask1.webp"
                   alt=""
                   className="object-fit-contain flex-shrink-0"
                   width={88}

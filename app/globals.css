@@ -2631,7 +2631,7 @@ body .rounded-circle {
 }
 
 .home-ad-banner {
-  --artwork: url("/images/idt-new-year-2027.png");
+  --artwork: url("/images/idt-new-year-2027.webp");
   position: relative;
   width: 100%;
   container: offer / size;

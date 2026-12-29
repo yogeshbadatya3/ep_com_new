@@ -113,7 +113,7 @@ export function GiftNiftyWidget({ gift, asOf }) {
           {/* Logo */}
           <div className="flex-shrink-0 pe-2 me-2 border-end">
             <img
-              src="/images/markets/gift-nifty/gift-nifty.png"
+              src="/images/markets/gift-nifty/gift-nifty.webp"
               alt="GIFT Nifty"
               width="40"
               height="40"

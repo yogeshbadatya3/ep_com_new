@@ -94,7 +94,7 @@ const seoTitle =
 const pageDescription =
   "Live Indian stock market news, NSE and BSE updates, Nifty and Sensex trends, share prices, analysis and IPO news.";
 const shareImage = {
-  url: "/images/brand/og-image.png",
+  url: "/images/brand/og-image.webp",
   width: 1200,
   height: 630,
   alt: "EquityPandit - Stock Market Today",

@@ -10,7 +10,7 @@ export default function DhanIpoActions() {
       <span className="small text-secondary me-1">Explore On</span>
 
       <img
-        src="/images/partners/dhan.png"
+        src="/images/partners/dhan.webp"
         width="80"
         height="24"
         alt="Dhan"

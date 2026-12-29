@@ -82,7 +82,7 @@ export async function generateMetadata({ params }) {
       type: "article",
       images: [
         {
-          url: `${siteUrl}/images/brand/og-image.png`,
+          url: `${siteUrl}/images/brand/og-image.webp`,
           alt: `${symbol} weekly stock outlook from EquityPandit`,
         },
       ],
@@ -91,7 +91,7 @@ export async function generateMetadata({ params }) {
       card: "summary_large_image",
       title,
       description,
-      images: [`${siteUrl}/images/brand/og-image.png`],
+      images: [`${siteUrl}/images/brand/og-image.webp`],
     },
   };
 }

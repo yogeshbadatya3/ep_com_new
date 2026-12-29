@@ -30,7 +30,7 @@ export default function DhanStockActions() {
       <small className="text-nowrap">
         Explore On&nbsp;
         <img
-          src="/images/partners/dhan.png"
+          src="/images/partners/dhan.webp"
           width="80"
           height="24"
           alt="Dhan Logo"

@@ -15,7 +15,6 @@ import { CommonTable } from "../../../components/CommonTable";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { giftNiftyFaqItems as faqItems } from "./gift-nifty-faqs";
 
-const giftLogo = "/images/markets/gift-nifty/gift-nifty";
 const breadcrumbs = getBreadcrumbs("/giftnifty");
 
 export default function GiftNiftyPageClient({
@@ -110,8 +109,7 @@ function GiftNiftyArticle() {
       <div className="mx-auto text-center">
         <figure>
           <img
-            src={`${giftLogo}-173.webp`}
-            srcSet={`${giftLogo}-173.webp 1x, ${giftLogo}-300.webp 2x`}
+            src="/images/markets/gift-nifty/gift-nifty.webp"
             alt="GIFT Nifty logo"
             width="173"
             height="145"

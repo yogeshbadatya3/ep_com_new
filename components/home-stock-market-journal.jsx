@@ -8,7 +8,7 @@ const stockMarketJournals = [
   {
     id: "october-2026",
     title: "Stock Market Journal – October 2026",
-    image: "/images/home/oct-1.png",
+    image: "/images/home/oct-1.webp",
     alt: "Indian Stock Market Journal, October 2026 issue",
     published: "Oct 2026",
     downloadUrl: "/ismj/october-2026.pdf",
@@ -16,7 +16,7 @@ const stockMarketJournals = [
   {
     id: "july-2026",
     title: "Stock Market Journal – July 2026",
-    image: "/images/home/july-1.png",
+    image: "/images/home/july-1.webp",
     alt: "Indian Stock Market Journal, July 2026 issue",
     published: "Jul 2026",
     downloadUrl: "/ismj/july-2026.pdf",
@@ -24,7 +24,7 @@ const stockMarketJournals = [
   {
     id: "june-2026",
     title: "Stock Market Journal – June 2026",
-    image: "/images/home/june-1.png",
+    image: "/images/home/june-1.webp",
     alt: "Indian Stock Market Journal, June 2026 issue",
     published: "Jun 2026",
     downloadUrl: "/ismj/june-2026.pdf",
@@ -32,7 +32,7 @@ const stockMarketJournals = [
   {
     id: "april-2026",
     title: "Stock Market Journal – April 2026",
-    image: "/images/home/april-1.png",
+    image: "/images/home/april-1.webp",
     alt: "Indian Stock Market Journal, April 2026 issue",
     published: "Apr 2026",
     downloadUrl: "/ismj/april-2026.pdf",
@@ -40,7 +40,7 @@ const stockMarketJournals = [
   {
     id: "march-2026",
     title: "Stock Market Journal – March 2026",
-    image: "/images/home/march-1.png",
+    image: "/images/home/march-1.webp",
     alt: "Indian Stock Market Journal, March 2026 issue",
     published: "Mar 2026",
     downloadUrl: "/ismj/march2026.pdf",
@@ -48,7 +48,7 @@ const stockMarketJournals = [
   {
     id: "jan-2026",
     title: "Yearbook 2026",
-    image: "/images/home/jan-1.png",
+    image: "/images/home/jan-1.webp",
     alt: "EquityPandit Yearbook 2026, January 2026 special edition",
     published: "Jan 2026",
     downloadUrl: "/ismj/jan-2026.pdf",

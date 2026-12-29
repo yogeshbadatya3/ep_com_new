@@ -16,7 +16,7 @@ import { NewsArticleStream } from "./news-article-stream";
 
 export const revalidate = 0;
 
-const defaultNewsImage = `${siteUrl}/images/brand/og-image.png`;
+const defaultNewsImage = `${siteUrl}/images/brand/og-image.webp`;
 
 
 export async function generateMetadata({ params }) {
