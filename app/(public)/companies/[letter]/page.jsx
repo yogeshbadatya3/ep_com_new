@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import { CommonTableSearch } from "../../../../components/CommonTable";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
+import { HomeAdBanner } from "../../../../components/home-ad-banner";
 import InfoPopover from "../../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import {
@@ -228,6 +229,7 @@ export default async function CompaniesByLetterPage({ params, searchParams }) {
   const { letter: requestedLetter } = await params;
   const query = await searchParams;
   const letter = requestedLetter.toUpperCase();
+  const showBanners = letter === "H" || letter === "L";
 
   if (!companyLetters.includes(letter)) {
     notFound();
@@ -301,6 +303,8 @@ export default async function CompaniesByLetterPage({ params, searchParams }) {
                 />
               </span>
             </h1>
+
+            {showBanners && <HomeAdBanner format="leaderboard" />}
 
             <nav
               className="d-flex flex-wrap align-items-center gap-2 mb-3"
@@ -410,6 +414,12 @@ export default async function CompaniesByLetterPage({ params, searchParams }) {
                 />
               </div>
             </div>
+
+            {showBanners && visibleCompanies.length > 0 && (
+              <div className="mt-4">
+                <HomeAdBanner format="billboard" />
+              </div>
+            )}
           </div>
         </div>
       </BootstrapPageShell>

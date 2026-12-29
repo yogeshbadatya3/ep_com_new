@@ -6,6 +6,7 @@ import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { ScreenerSidebar } from "../../../components/common/common-sidebar";
 import { StickySidebar } from "../../../components/common/sticky-sidebar";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 import InfoPopover from "../../../components/InfoPopover";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { marketMoverTabs, priceScanTabs } from "../../../lib/market-movers";
@@ -236,6 +237,9 @@ export function ScreenerLandingPage({ description }) {
 
           <StickySidebar as="aside" className="col-xl-3 d-none d-xl-block">
             <ScreenerSidebar />
+            <div className="mt-3">
+              <HomeAdBanner format="rectangle" />
+            </div>
           </StickySidebar>
         </div>
       </BootstrapPageShell>
@@ -340,6 +344,8 @@ function ScreenerDirectory({ groups, why, faqs }) {
         </p>
       </div>
 
+      <HomeAdBanner format="leaderboard" />
+
       <nav
         ref={categoryNavRef}
         className="nav flex-nowrap sticky-top bg-body gap-2 gap-md-3 border-bottom w-100 overflow-x-auto mb-4"
@@ -401,6 +407,8 @@ function ScreenerDirectory({ groups, why, faqs }) {
           </div>
         </section>
       ))}
+
+      <HomeAdBanner format="wide" />
 
       <section
         className="mt-4 mb-4 d-none d-md-block"
