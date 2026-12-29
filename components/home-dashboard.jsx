@@ -67,6 +67,19 @@ function formatSignedNumber(value) {
   return `${number > 0 ? "+" : ""}${numberFormatter.format(number)}`;
 }
 
+function formatRatingScore(value) {
+  if (value == null || String(value).trim() === "") return "—";
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "—";
+  return Number.isInteger(number) ? String(number) : number.toFixed(1);
+}
+
+function formatOverallRating(value) {
+  if (value == null || String(value).trim() === "") return "—";
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(2).replace(/\.?0+$/, "") : "—";
+}
+
 // A server action that is cut off (dev server recompiling or restarting, the
 // page being left, the connection dropping) rejects with a TypeError such as
 // "Failed to fetch". Each section already falls back to empty data, so that
@@ -137,6 +150,10 @@ function PressableAnchor({ className = "", ...props }) {
 function MarketActionTabbedTable({
   group,
   columns,
+  columnsForTab,
+  mobileColumnsForTab,
+  tableStyleForTab,
+  scrollableForTab,
   mobileColumns,
   rowsByTab,
   loadingTabs,
@@ -253,10 +270,14 @@ function MarketActionTabbedTable({
   );
 
   function renderTable(tableColumns, tableMobileColumns) {
+    const resolvedColumns = columnsForTab?.(active.key) ?? tableColumns;
+    const resolvedMobileColumns =
+      mobileColumnsForTab?.(active.key) ?? tableMobileColumns;
+    const resolvedTableStyle = tableStyleForTab?.(active.key) ?? tableStyle;
     return (
       <CommonTable
-        columns={tableColumns}
-        mobileColumns={tableMobileColumns}
+        columns={resolvedColumns}
+        mobileColumns={resolvedMobileColumns}
         data={rowsByTab[active.key] || []}
         caption={`${active.label} stocks`}
         // emptyTitle="No data"
@@ -264,11 +285,11 @@ function MarketActionTabbedTable({
         emptyMessage="Please try again shortly."
         tableClassName="small screener-stock-table mb-0"
         containerClassName="border-0 border-bottom bg-white"
-        tableStyle={tableStyle}
+        tableStyle={resolvedTableStyle}
         // Columns carry their own mobile/desktop classes and screener
         // spacing, so skip the compact table's tighter mobile layout
-        compactMobile={false}
-        scrollable={false}
+        compactMobile={Boolean(resolvedMobileColumns)}
+        scrollable={scrollableForTab?.(active.key) ?? false}
         pagination={false}
       />
     );
@@ -1187,6 +1208,7 @@ export function HomeDashboard({
   marketCalendarLatest,
   getMarketCalendarLatestAction,
   getMarketActionDataAction,
+  getMarketScanDataAction,
   getWeeklyOutlookSectorAction,
   getWeeklyOutlookSectorsAction,
   getHomeDashboardSectionAction,
@@ -2026,17 +2048,13 @@ export function HomeDashboard({
     marketScanRequestedRef.current.add(key);
     setMarketScanLoading((current) => ({ ...current, [key]: true }));
     try {
-      const response = await fetch(
-        `/api/market-scans?${new URLSearchParams(tab.params)}`,
-        { cache: "no-store" },
-      );
-      const payload = response.ok ? await response.json() : null;
+      const rows = await getMarketScanDataAction?.(tab.params);
       if (!isDashboardMountedRef.current) return;
-      const rows = Array.isArray(payload?.data) ? payload.data : [];
-      if (!rows.length) marketScanRequestedRef.current.delete(key);
+      const scanRows = Array.isArray(rows) ? rows : [];
+      if (!scanRows.length) marketScanRequestedRef.current.delete(key);
       setMarketScanRows((current) => ({
         ...current,
-        [key]: rows.map((row) => ({ ...row, changePercent: row.percent })),
+        [key]: scanRows.map((row) => ({ ...row, changePercent: row.percent })),
       }));
     } catch (error) {
       marketScanRequestedRef.current.delete(key);
@@ -2046,7 +2064,7 @@ export function HomeDashboard({
         setMarketScanLoading((current) => ({ ...current, [key]: false }));
       }
     }
-  }, []);
+  }, [getMarketScanDataAction]);
 
   // Load the first tab of each table once the section is near the viewport.
   useEffect(() => {
@@ -2316,6 +2334,142 @@ export function HomeDashboard({
     },
     moverWatchlistColumn,
   ];
+  // Keep the mobile Market Today table on the same tap-to-cycle metrics as
+  // the full Market Today page: CMP, intraday range, and 52 week range.
+  const moverMobileColumns = [
+    moverCompanyColumn,
+    {
+      key: "mobilePrice",
+      mobileTitle: "CMP",
+      title: "CMP",
+      render: (stock) => (
+        <span className="d-flex align-items-center justify-content-end gap-2">
+          {renderMoverPrice(stock)}
+          <span className="d-none">{moverWatchlistColumn.render(stock)}</span>
+        </span>
+      ),
+    },
+    {
+      ...moverColumnsScan.find((column) => column.key === "dayRange"),
+      mobileTitle: "Day range",
+      mobileWrap: true,
+    },
+    {
+      ...moverColumnsScan.find((column) => column.key === "weekRange"),
+      mobileTitle: "52W range",
+      mobileWrap: true,
+    },
+  ];
+  const ratingPillarLabels = {
+    fundamental: [
+      "Profitability",
+      "Valuation",
+      "Leverage & Liquidity",
+      "Growth",
+      "Earnings Quality",
+      "Efficiency & Safety",
+    ],
+    technical: [
+      "Trend Structure",
+      "Momentum",
+      "Volatility Profile",
+      "Volume Confirmation",
+      "Breakout Positioning",
+      "Regime Check",
+    ],
+  };
+  const ratingColumn = {
+    key: "rating",
+    title: "Final Rating",
+    headerClassName: `d-none d-md-table-cell ${moverHeaderClass} align-top`,
+    cellClassName: `d-none d-md-table-cell ${moverCellClass}`,
+    render: (stock) => (
+      <span className="fw-semibold text-body-emphasis">
+        {formatOverallRating(stock.rating)}
+      </span>
+    ),
+  };
+  const ratingCmpColumn = {
+    key: "ratingCmp",
+    title: "CMP",
+    mobileTitle: "CMP",
+    headerClassName: `${moverHeaderClass} align-top`,
+    cellClassName: moverCellClass,
+    render: renderMoverPrice,
+  };
+  const getMarketScanColumns = (tabKey) => {
+    const labels = ratingPillarLabels[tabKey];
+    if (!labels) return moverColumnsScan;
+
+    const pillarColumns = labels.map((label, index) => ({
+      key: `ratingPillar${index}`,
+      mobileTitle: label,
+      title: (
+        <span
+          className={`d-block d-none d-md-block ${[
+            "Leverage & Liquidity",
+            "Earnings Quality",
+            "Efficiency & Safety",
+            "Volume Confirmation",
+            "Breakout Positioning",
+          ].includes(label) ? "text-wrap" : "text-nowrap"}`}
+          style={{ fontSize: "12px", lineHeight: 1.15 }}
+        >
+          {label === "Leverage & Liquidity" ? (
+            <>
+              Leverage &amp;<br />
+              Liquidity
+            </>
+          ) : label === "Earnings Quality" ? (
+            <>
+              Earnings<br />
+              Quality
+            </>
+          ) : label === "Efficiency & Safety" ? (
+            <>
+              Efficiency &amp;<br />
+              Safety
+            </>
+          ) : label === "Volume Confirmation" ? (
+            <>
+              Volume<br />
+              Confirmation
+            </>
+          ) : label === "Breakout Positioning" ? (
+            <>
+              Breakout<br />
+              Positioning
+            </>
+          ) : (
+            label
+          )}
+        </span>
+      ),
+      headerClassName: `d-none d-md-table-cell ${moverHeaderClass} lh-sm align-top`,
+      cellClassName: `d-none d-md-table-cell ${moverCellClass}`,
+      render: (stock) => {
+        const pillar = stock.ratingPillars?.[index];
+        if (!pillar || !Number.isFinite(pillar.score)) return "—";
+        return pillar.max != null && Number.isFinite(pillar.max)
+          ? `${formatRatingScore(pillar.score)} / ${formatRatingScore(pillar.max)}`
+          : formatRatingScore(pillar.score);
+      },
+    }));
+
+    // Keep CMP first, followed by the six breakdown fields and overall score.
+    return [
+      {
+        ...moverColumnsScan[0],
+        headerClassName: moverColumnsScan[0].headerClassName.replace(
+          "align-bottom",
+          "align-top",
+        ),
+      },
+      ratingCmpColumn,
+      ...pillarColumns,
+      ratingColumn,
+    ];
+  };
 
   // Locked preview for Top Rating / Near 52W tables until the user signs in
   const moverColumnsScanLocked = lockedTableColumns(moverColumnsScan);
@@ -2821,35 +2975,21 @@ export function HomeDashboard({
                       </div>
 
                       {/* Gauge */}
-                      <div className="row g-0 align-items-center flex-grow-1 py-2">
-                        <div className="col-7 pe-3">
+                      <div className="row g-0 align-items-center flex-grow-1 pt-1 pb-0">
+                        <div className="col-8 pe-2">
                           <div className="d-flex flex-column align-items-center">
                             <svg
-                              viewBox="0 0 240 158"
-                              className="w-100"
-                              style={{ maxWidth: 250 }}
+                              viewBox="0 0 240 145"
+                              className="w-100 d-block"
+                              style={{ maxWidth: 300 }}
                               role="img"
                               aria-label={`Breadth gauge: ${(gaugeShare * 100).toFixed(1)}% of stocks are advancing`}
                             >
-                              <defs>
-                                <linearGradient
-                                  id="breadth-gauge-grad"
-                                  x1="25"
-                                  y1="0"
-                                  x2="215"
-                                  y2="0"
-                                  gradientUnits="userSpaceOnUse"
-                                >
-                                  <stop offset="0" stopColor="#ef4444" />
-                                  <stop offset=".5" stopColor="#f59e0b" />
-                                  <stop offset="1" stopColor="#22c55e" />
-                                </linearGradient>
-                              </defs>
                               <path
                                 d={gaugeArc(0, 1)}
                                 fill="none"
-                                stroke="var(--bs-border-color)"
-                                strokeWidth={14}
+                                stroke="var(--bs-danger)"
+                                strokeWidth={16}
                                 strokeLinecap="round"
                               />
                               {/* Zone ticks at 40% and 60% */}
@@ -2871,14 +3011,14 @@ export function HomeDashboard({
                               <path
                                 d={gaugeArc(0, Math.max(0.001, gaugeShare))}
                                 fill="none"
-                                stroke="url(#breadth-gauge-grad)"
-                                strokeWidth={14}
+                                stroke="var(--bs-success)"
+                                strokeWidth={16}
                                 strokeLinecap="round"
                               />
                               <circle
                                 cx={gaugeKnob[0].toFixed(1)}
                                 cy={gaugeKnob[1].toFixed(1)}
-                                r={9}
+                                r={10}
                                 fill="var(--bs-body-bg)"
                                 stroke="var(--bs-emphasis-color)"
                                 strokeWidth={4}
@@ -2888,7 +3028,7 @@ export function HomeDashboard({
                                 y="104"
                                 textAnchor="middle"
                                 fill="var(--bs-emphasis-color)"
-                                fontSize="28"
+                                fontSize="30"
                                 fontWeight="600"
                               >
                                 {(gaugeShare * 100).toFixed(1)}%
@@ -2902,28 +3042,10 @@ export function HomeDashboard({
                               >
                                 advancing
                               </text>
-                              <text
-                                x="25"
-                                y="156"
-                                textAnchor="middle"
-                                fill="var(--bs-secondary-color)"
-                                fontSize="10"
-                              >
-                                Bearish
-                              </text>
-                              <text
-                                x="215"
-                                y="156"
-                                textAnchor="middle"
-                                fill="var(--bs-secondary-color)"
-                                fontSize="10"
-                              >
-                                Bullish
-                              </text>
                             </svg>
                           </div>
                         </div>
-                        <div className="col-5 border-start ps-3">
+                        <div className="col-4 border-start ps-2">
                           <div className="d-flex flex-column gap-3">
                             <div>
                               <div className="small fw-semibold mb-1">
@@ -3139,6 +3261,7 @@ export function HomeDashboard({
                       tabVariant="underline"
                       showTitle={false}
                       columns={moverColumnsScan}
+                      mobileColumns={moverMobileColumns}
                       rowsByTab={allMoverRows}
                       loadingTabs={marketActionLoading}
                       onTabChange={loadMarketActionTab}
@@ -3239,6 +3362,40 @@ export function HomeDashboard({
                 group={marketScanMergedGroup}
                 tabVariant="underline"
                 columns={moverColumnsScan}
+                columnsForTab={getMarketScanColumns}
+                mobileColumnsForTab={(tabKey) => {
+                  if (ratingPillarLabels[tabKey]) {
+                    return getMarketScanColumns(tabKey).map((column) =>
+                        column.key.startsWith("ratingPillar")
+                          ? { ...column, mobileWrap: true }
+                          : column,
+                      );
+                  }
+
+                  if (tabKey === "near52-high" || tabKey === "near52-low") {
+                    const mobileCmp = {
+                      ...moverColumnsScan[1],
+                      mobileTitle: "CMP",
+                      headerClassName: moverColumnsScan[1].headerClassName.replace(
+                        "d-md-none",
+                        "",
+                      ),
+                    };
+                    return [
+                      moverCompanyColumn,
+                      mobileCmp,
+                      { ...moverColumnsScan[5], mobileWrap: true },
+                      { ...moverColumnsScan[6], mobileWrap: true },
+                    ];
+                  }
+
+                  return undefined;
+                }}
+                tableStyleForTab={() => ({
+                  width: "100%",
+                  minWidth: 0,
+                })}
+                scrollableForTab={() => false}
                 lockedColumns={moverColumnsScanLocked}
                 rowsByTab={marketScanRows}
                 loadingTabs={marketScanLoading}

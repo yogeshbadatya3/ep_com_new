@@ -149,7 +149,7 @@ export default async function NewsArticlePage({ params }) {
         "@type": "ListItem",
         position: index + 1,
         name: crumb.label,
-        item: `${siteUrl}${crumb.href === "/" ? "" : crumb.href}`,
+    item: `${siteUrl}${crumb.href === "/" ? "" : crumb.href}`,
       })),
     },
   };

@@ -55,7 +55,7 @@ export default async function CompanyListPage({ params }) {
     <main id="main-content" className="route-main">
       <BootstrapPageShell>
         <div className="seo-layout market-movers-page">
-          <Breadcrumbs breadcrumbs={[
+                   <Breadcrumbs breadcrumbs={[
             ...getBreadcrumbs("/indices"),
             { label: `${list.name} Companies`, href: list.path },
           ]} />
