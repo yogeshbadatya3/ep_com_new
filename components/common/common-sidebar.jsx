@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CommonAside } from "./common-aside";
+import { EquityPanditLogo } from "../equity-pandit-logo";
 import { indexCompanyLists } from "../../lib/routes";
+import promo from "./portfolio-promo.module.css";
 
 export const defaultSidebarGroups = [
   {
@@ -123,30 +125,25 @@ const sidebarLinkTextStyle = {
 const portfolioSlides = [
   {
     tag: "PORTFOLIO 2026",
-    image: "/images/brand/alpha-india-card.svg",
-    alt: "Alpha India Portfolio: 18 handpicked stocks, research-backed with regular reviews",
+    theme: promo.alpha,
     title: "Alpha India Portfolio",
     description: "One focused portfolio, built for the year ahead.",
     features: ["18 handpicked stocks", "Research-backed", "Regular reviews"],
     action: "See the 18 Stocks",
     href: "https://equitypandit.in/portfolio",
-    background: "linear-gradient(150deg, #0b2a5b, #1d6fe8)",
   },
   {
     tag: "MID-TERM INVESTING",
-    image: "/images/brand/multibagger-card.svg",
-    alt: "EP Multibagger: mid-term investing for growth-focused investors",
+    theme: promo.multibagger,
     title: "EP – Multibagger",
     description: "For investors who think in years, not days.",
     features: ["Mid-term view", "Growth-focused", "Advisor guidance"],
     action: "Explore Multibagger",
     href: "https://equitypandit.in/next-multibagger",
-    background: "linear-gradient(150deg, #0a3d2e, #0fb584)",
   },
   {
     tag: "SHORT + LONG TERM",
-    image: "/images/brand/wealthx-card.svg",
-    alt: "WealthX: curated stock portfolio with monthly research-backed ideas",
+    theme: promo.wealth,
     title: "WealthX",
     description: "Opportunities don't wait. Neither should you.",
     features: [
@@ -156,7 +153,6 @@ const portfolioSlides = [
     ],
     action: "Explore WealthX",
     href: "https://equitypandit.in/new-wealthx",
-    background: "linear-gradient(150deg, #3a1d6e, #7a4bd6)",
   },
 ];
 
@@ -237,21 +233,31 @@ export function PortfolioPromoCarousel({ initialIndex = 0 }) {
   const slide = portfolioSlides[activeIndex];
 
   return (
-    <div className="d-grid gap-1 d-none">
+    <div className={`${promo.carousel} d-grid gap-1 w-100 mx-auto`}>
       <Link
         href={slide.href}
-        className="d-block rounded-3 overflow-hidden"
+        className={`${promo.card} ${slide.theme} d-flex flex-column align-items-start text-decoration-none`}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={slide.tag}
       >
-        <img
-          src={slide.image}
-          alt={slide.alt}
-          width="310"
-          height="246"
-          className="d-block w-100 h-auto"
-        />
+        <span className={`${promo.brand} d-flex align-items-center`}>
+          <EquityPanditLogo tone="black" width={96} height={16} />
+          <span className={`${promo.advisor} text-center text-black`}>
+            INVESTMENT
+            <span className="d-block">ADVISOR</span>
+          </span>
+        </span>
+        <span className={`${promo.tag} rounded-pill fw-bold`}>{slide.tag}</span>
+        <strong className={promo.title}>{slide.title}</strong>
+        <span className={promo.description}>{slide.description}</span>
+        <ul className={`${promo.features} list-unstyled d-flex flex-wrap`}>
+          {slide.features.map((feature) => (
+            <li key={feature} className="rounded-pill">{feature}</li>
+          ))}
+        </ul>
+        <span className={`${promo.action} w-100 mt-auto text-center text-white fw-bold`}>
+          {slide.action} <span aria-hidden="true">→</span>
+        </span>
       </Link>
       <div
         className="d-flex justify-content-center align-items-center gap-2 py-1"
