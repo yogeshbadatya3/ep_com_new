@@ -1,12 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, use, useTransition } from "react";
 import { RotateCw } from "lucide-react";
 import styles from "./nifty-quotes.module.css";
-
-const dhanLogo = "/images/partners/dhan";
 
 export function NiftyQuotes({
   market,
@@ -46,12 +45,11 @@ export function NiftyQuotes({
         </div>
 
         <div className="bg-body border border-light-subtle rounded-3 p-2 px-3 d-flex justify-content-center align-items-center gap-2">
-          <img
-            src={`${dhanLogo}-60.webp`}
-            srcSet={`${dhanLogo}-60.webp 1x, ${dhanLogo}-120.webp 2x, ${dhanLogo}.webp 3x`}
-            style={{ aspectRatio: "320 / 95" }}
+          <Image
+            src="/images/partners/dhan.webp"
+            style={{ height: "auto", aspectRatio: "320 / 95" }}
             width="60"
-            height="16"
+            height="18"
             alt="Dhan Logo"
             className="img-fluid"
             loading="lazy"

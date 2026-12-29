@@ -237,9 +237,9 @@ export default function AskTheAnalyst() {
             </p>
           </div>
 
-          {/* ask1.png decorative image */}
+          {/* Ask the Analyst illustration */}
           <img
-            src="/images/ask-the-analyst/ask1.png"
+            src="/images/ask-the-analyst/ask1.webp"
             alt="Ask The Analyst illustration"
             className="d-none d-sm-block flex-shrink-0"
             style={{

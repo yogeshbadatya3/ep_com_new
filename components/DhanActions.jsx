@@ -158,7 +158,7 @@ export default async function DhanActions({ isin, variant = "stock" }) {
 function DhanLogo() {
   return (
     <Image
-      src="/images/partners/dhan.png"
+      src="/images/partners/dhan.webp"
       width={52}
       height={15}
       alt="Dhan Logo"

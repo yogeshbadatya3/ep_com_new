@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function DhanIndexActions() {
   const nifty50Url =
     "https://dhan.co/indices/nifty-50-share-price/?utm_source=equitypandit&utm_medium=referral";
@@ -12,9 +14,8 @@ export default function DhanIndexActions() {
         <small className="fw-normal text-body-emphasis text-nowrap">
           Explore On
         </small>
-        <img
-          src="/images/partners/dhan-60.webp"
-          srcSet="/images/partners/dhan-60.webp 1x, /images/partners/dhan-120.webp 2x, /images/partners/dhan.webp 3x"
+        <Image
+          src="/images/partners/dhan.webp"
           alt="Dhan"
           width="64"
           height="19"

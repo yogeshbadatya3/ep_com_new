@@ -70,7 +70,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: `${siteUrl}/images/brand/og-image.png`,
+        url: `${siteUrl}/images/brand/og-image.webp`,
         alt: "EquityPandit weekly stock market outlook",
       },
     ],
@@ -79,7 +79,7 @@ export const metadata = {
     card: "summary_large_image",
     title: pageTitle,
     description: pageDescription,
-    images: [`${siteUrl}/images/brand/og-image.png`],
+    images: [`${siteUrl}/images/brand/og-image.webp`],
   },
 };
 

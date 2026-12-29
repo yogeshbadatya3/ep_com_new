@@ -12,7 +12,7 @@ export default function DhanScanxActions() {
       <small className="text-nowrap">
         Explore On&nbsp;
         <Image
-          src="/images/partners/dhan.png"
+          src="/images/partners/dhan.webp"
           width={80}
           height={24}
           alt="Dhan Logo"

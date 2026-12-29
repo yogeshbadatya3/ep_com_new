@@ -102,7 +102,7 @@ function mapPost(post) {
     post.categorySlug ?? post.categories?.[0]?.slug ?? "news",
     post.title,
     newsDate.format(new Date(post.date)),
-    post.image || "/images/home/services/service-1.png",
+    post.image || "/images/home/services/service-1.webp",
     post.slug ?? "",
     post.date,
     post.excerpt ?? "",

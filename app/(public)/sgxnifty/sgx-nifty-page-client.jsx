@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense, use, useState } from "react";
 import { NiftyQuotes } from "../../../components/common/nifty-quotes";
@@ -14,7 +15,6 @@ import { StickySidebar } from "../../../components/common/sticky-sidebar";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { sgxNiftyFaqItems as faqs } from "./sgx-nifty-faqs";
 
-const sgxLogo = "/images/markets/sgx-nifty/sgx-nifty";
 const breadcrumbs = getBreadcrumbs("/sgxnifty");
 
 export default function SgxNiftyPageClient({
@@ -88,14 +88,13 @@ function SgxArticle({ quotePromise }) {
           Everything about SGX Nifty
         </h2>
         <figure className="text-center mt-3">
-          <img
+          <Image
             className="rounded-3 img-fluid"
             decoding="async"
             loading="eager"
             fetchPriority="high"
-            src={`${sgxLogo}-186.webp`}
-            srcSet={`${sgxLogo}-186.webp 1x, ${sgxLogo}-372.webp 2x, ${sgxLogo}.webp 3x`}
-            style={{ aspectRatio: "542 / 320" }}
+            src="/images/markets/sgx-nifty/sgx-nifty.jpg"
+            style={{ height: "auto", aspectRatio: "542 / 320" }}
             alt="SGX Nifty logo"
             width={186}
             height={109}
