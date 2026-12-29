@@ -1,0 +1,29 @@
+.quoteSize {
+  font-size: clamp(1.625rem, 8.25vw, 2rem);
+}
+
+h1.quoteSize {
+  letter-spacing: -0.025em;
+}
+
+@media (max-width: 767.98px) {
+  .page {
+    background-color: var(--bs-tertiary-bg);
+  }
+
+  .content {
+    margin-inline: 0.5rem;
+    padding: 1rem;
+    background-color: var(--bs-body-bg);
+    border-radius: var(--bs-border-radius-lg);
+  }
+}
+
+.outlook {
+  text-wrap: balance;
+}
+
+/* Hide the streamed outlook if either quote is unavailable. */
+.outlook:empty {
+  display: none;
+}

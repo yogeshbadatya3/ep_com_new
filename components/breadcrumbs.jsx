@@ -41,7 +41,7 @@ export function Breadcrumbs({ breadcrumbs, light = false, className = "", prefet
                     {crumb.label}
                   </span>
                 </>
-              ) : (
+              ) : crumb.href ? (
                 <Link
                   prefetch={prefetch}
                   className={`d-inline-block py-1${light ? " text-white-50" : ""}`}
@@ -49,6 +49,10 @@ export function Breadcrumbs({ breadcrumbs, light = false, className = "", prefet
                 >
                   {crumb.label}
                 </Link>
+              ) : (
+                <span className={`d-inline-block py-1${light ? " text-white-50" : ""}`}>
+                  {crumb.label}
+                </span>
               )}
             </li>
           );

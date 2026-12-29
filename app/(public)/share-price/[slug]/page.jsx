@@ -424,6 +424,15 @@ export default async function SharePriceDetailPage({ params }) {
                 <div className="col-lg-8 d-flex">
                   <div className="border rounded-3 bg-body p-2 p-md-3 h-100 w-100">
                     <SharePriceChart companySymbol={symbol || companyName} />
+                    <div className="text-end mt-2">
+                      <Link
+                        href={`/technical-chart/${encodeURIComponent((symbol || slug).trim().toUpperCase())}`}
+                        prefetch={false}
+                        className="small fw-semibold link-primary"
+                      >
+                        Open technical chart <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
