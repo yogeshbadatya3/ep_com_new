@@ -59,7 +59,7 @@ export const metadata = {
 export default function PredictionPage() {
   const predictions = getMarketPredictions();
 
-  const dateModified = new Date().toISOString();
+  const dateModified = new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [

@@ -405,8 +405,12 @@ function toIsoDate(value) {
   const date = new Date(value);
 
   if (Number.isNaN(date.valueOf())) {
-    return new Date().toISOString();
+    return formatJsonLdDate(new Date());
   }
 
-  return date.toISOString();
+  return formatJsonLdDate(date);
+}
+
+function formatJsonLdDate(value) {
+  return value.toISOString().replace(/\.\d{3}Z$/, "+00:00");
 }

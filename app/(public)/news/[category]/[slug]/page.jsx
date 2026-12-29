@@ -122,8 +122,8 @@ export default async function NewsArticlePage({ params }) {
     "@type": "NewsArticle",
     headline: post.title,
     description: articleDescription,
-    datePublished: post.date,
-    dateModified: post.modified || post.date,
+    datePublished: formatJsonLdDate(post.date),
+    dateModified: formatJsonLdDate(post.modified || post.date),
     articleSection: categoryLabel,
     inLanguage: "en-IN",
     ...(post.content
@@ -178,6 +178,13 @@ export default async function NewsArticlePage({ params }) {
       />
     </main>
   );
+}
+
+function formatJsonLdDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? undefined
+    : date.toISOString().replace(/\.\d{3}Z$/, "+00:00");
 }
 
 async function ArticleMarketPulse() {

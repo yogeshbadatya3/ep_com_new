@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getRobots } from "../../../lib/seo-env";
 import { siteUrl } from "../../../lib/routes";
+import { toJsonLdDate } from "../../../lib/utils/jsonld-date";
 import { createRouteMetadata } from "../../route-metadata";
 import {
   getGiftNiftyQuote,
@@ -206,7 +207,7 @@ function parseApiDate(value) {
 }
 
 function toIsoDate(value) {
-  return parseApiDate(value)?.toISOString();
+  return toJsonLdDate(parseApiDate(value));
 }
 
 function isWithinMarketHours() {
