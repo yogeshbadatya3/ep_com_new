@@ -169,7 +169,7 @@ export function NewsArticleStream({
     { label: "News", href: "/news" },
     { label: categoryLabel, href: `/news/${category}` },
     {
-      label: activePost.title || titleFromSlug(activePost.slug),
+      label: formatSlugLabel(activePost.slug),
       href: `/news/${category}/${activePost.slug}`,
     },
   ];

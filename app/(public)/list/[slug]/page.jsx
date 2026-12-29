@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
-import { BreadcrumbJsonLd } from "../../../../components/breadcrumb-json-ld";
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import { indexCompanyLists } from "../../../../lib/routes";
 import { getIndianIndices, getIndexConstituents } from "../../../../lib/services/indices";
@@ -51,17 +50,15 @@ export default async function CompanyListPage({ params }) {
       updatedAt: quote?.updatedAt,
     };
   });
-  const breadcrumbs = [
-    ...getBreadcrumbs("/indices"),
-    { label: `${list.name} Companies`, href: list.path },
-  ];
 
   return (
     <main id="main-content" className="route-main">
-      <BreadcrumbJsonLd breadcrumbs={breadcrumbs} />
       <BootstrapPageShell>
         <div className="seo-layout market-movers-page">
-          <Breadcrumbs breadcrumbs={breadcrumbs} />
+                   <Breadcrumbs breadcrumbs={[
+            ...getBreadcrumbs("/indices"),
+            { label: `${list.name} Companies`, href: list.path },
+          ]} />
           <IndexMovers key={list.path} path={list.path} quotes={quotes} stocks={stocks} />
         </div>
       </BootstrapPageShell>
