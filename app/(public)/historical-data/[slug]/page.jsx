@@ -13,6 +13,7 @@ import DhanActions from "../../../../components/DhanActions";
 import ExchangeQuote from "../ExchangeQuote";
 
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
+import { HomeAdBanner } from "../../../../components/home-ad-banner";
 import HistoricalDataTable from "./HistoricalDataTable";
 import {
   WatchlistLayout,
@@ -29,6 +30,7 @@ import { getRobots } from "../../../../lib/seo-env.js";
 
 // Bars the sticky watchlist sits below (same as the share-price page).
 const WATCHLIST_OFFSET_SELECTORS = [".site-header", ".stock-section-nav-wrap"];
+const BANNER_SLUGS = new Set(["tmcv", "reliance", "sbin", "suzlon", "wipro"]);
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -258,6 +260,12 @@ export default async function HistoricalDataPage({ params, searchParams }) {
                 <i className="fa-solid fa-arrow-right text-primary ms-1" />
               </a>
             </div>
+
+            {BANNER_SLUGS.has(slug) && (
+              <div className="mt-3">
+                <HomeAdBanner format="leaderboard" />
+              </div>
+            )}
 
             {/* Historical Data */}
             <div id="historical-data" className="mt-3">
@@ -498,6 +506,11 @@ async function HistoryRecords({ prices, company, slug, exchange, query }) {
           slug={slug}
         />
       </div>
+      {BANNER_SLUGS.has(slug) && totalRecords > 0 && (
+        <div className="mt-4">
+          <HomeAdBanner format="billboard" />
+        </div>
+      )}
     </>
   );
 }

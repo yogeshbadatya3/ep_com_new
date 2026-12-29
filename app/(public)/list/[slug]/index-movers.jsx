@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ChevronDown, RefreshCw, Share2, TrendingDown, TrendingUp } from "lucide-react";
 import { StickySidebar } from "../../../../components/common/sticky-sidebar";
+import { HomeAdBanner } from "../../../../components/home-ad-banner";
 import { getIndexMovers, stockPoints } from "../../../../lib/page-data/index-movers.mjs";
 import styles from "./movers.module.css";
 
@@ -398,10 +399,16 @@ export default function IndexMovers({ quotes, path, stocks }) {
     <div className={styles.movers}>
       <PageActions index={index} />
       <IndexLinks quotes={quotes} path={path} />
+      <HomeAdBanner format="leaderboard" />
       {!stocks.length ? (
         <p role="status" className="my-4">Company data is unavailable. Please refresh to try again.</p>
       ) : (
-        <IndexBreakdown index={index} data={data} total={stocks.length} />
+        <>
+          <IndexBreakdown index={index} data={data} total={stocks.length} />
+          <div className="mt-4">
+            <HomeAdBanner format="billboard" />
+          </div>
+        </>
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import { BootstrapPageShell } from "../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { PageHeader } from "../../../components/page-header";
 import { HeaderSearch } from "../../../components/header-search";
+import { HomeAdBanner } from "../../../components/home-ad-banner";
 
 const POPULAR_SCREENERS = [
   {
@@ -182,6 +183,10 @@ export function StockFact({ popularStocks = [] }) {
           </div>
         </div>
 
+        <div className="col-12">
+          <HomeAdBanner format="leaderboard" />
+        </div>
+
         <div className="col-12 mt-4">
           <div className="text-center mb-4">
             <h2 className="fs-3 fw-bold mb-0">
@@ -234,6 +239,10 @@ export function StockFact({ popularStocks = [] }) {
               );
             })}
           </div>
+        </div>
+
+        <div className="col-12 mt-4">
+          <HomeAdBanner format="billboard" />
         </div>
       </div>
     </BootstrapPageShell>
