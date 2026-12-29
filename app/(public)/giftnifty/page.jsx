@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getRobots } from "../../../lib/seo-env";
 import { siteUrl } from "../../../lib/routes";
+import { toJsonLdDate } from "../../../lib/utils/jsonld-date";
 import { createRouteMetadata } from "../../route-metadata";
 import {
   getGiftNiftyQuote,
@@ -260,7 +261,7 @@ function getFaqStructuredData() {
 }
 
 function toIsoDate(value) {
-  return parseApiDate(value)?.toISOString() || "2026-08-04T06:03:00.000Z";
+  return toJsonLdDate(parseApiDate(value) || new Date("2026-08-04T06:03:00Z"));
 }
 
 function parseApiDate(value) {

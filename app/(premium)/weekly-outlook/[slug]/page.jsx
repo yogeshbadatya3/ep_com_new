@@ -7,6 +7,7 @@ import {
 } from "../../../../lib/weekly-outlook";
 import { siteUrl } from "../../../../lib/routes";
 import { getRobots } from "../../../../lib/seo-env";
+import { toJsonLdDate } from "../../../../lib/utils/jsonld-date";
 import { WeeklyOutlookDetail } from "./weekly-outlook-detail";
 
 export const dynamicParams = true;
@@ -118,7 +119,7 @@ export default async function WeeklyOutlookStockPage({ params }) {
   /* ==========================================================================
      JSON-LD
   ========================================================================== */
-  const datePublished = outlook.week.calculationFriday.toISOString();
+  const datePublished = toJsonLdDate(outlook.week.calculationFriday);
   const jsonLd = [
     {
       "@context": "https://schema.org",

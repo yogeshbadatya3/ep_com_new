@@ -211,7 +211,7 @@ async function getFiiDiiActivityWithFallback({
 function getStructuredData(period = getDefaultPeriod()) {
   const normalizedPeriod = normalizePeriod(period);
   const temporalCoverage = `${normalizedPeriod.year}-${normalizedPeriod.month}`;
-  const dateModified = new Date().toISOString();
+  const dateModified = new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
 
   return {
     "@context": "https://schema.org",
