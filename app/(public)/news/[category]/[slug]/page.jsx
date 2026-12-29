@@ -112,7 +112,7 @@ export default async function NewsArticlePage({ params }) {
   const breadcrumbs = [
     { label: "Home", href: "/" },
     { label: "News", href: "/news" },
-    { label: `${categoryLabel} News`, href: `/news/${canonicalCategory}` },
+    { label: categoryLabel, href: `/news/${canonicalCategory}` },
     { label: post.title, href: `/news/${canonicalCategory}/${post.slug}` },
   ];
   // Our own NewsArticle, not Yoast's schema: Yoast's ids and URLs all point
@@ -149,7 +149,9 @@ export default async function NewsArticlePage({ params }) {
         "@type": "ListItem",
         position: index + 1,
         name: crumb.label,
-        item: `${siteUrl}${crumb.href === "/" ? "" : crumb.href}`,
+        item: decodeURI(
+          `${siteUrl}${crumb.href === "/" ? "" : crumb.href}`,
+        ),
       })),
     },
   };
