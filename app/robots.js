@@ -5,12 +5,22 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default function robots() {
-  if (!shouldIndexSite) {
+  if (shouldIndexSite) {
     return {
       rules: {
         userAgent: "*",
         disallow: "/",
       },
+      host: siteUrl,
+      sitemap: [
+        `${siteUrl}/sitemap.xml`,
+        `${siteUrl}/news/sitemap.xml`,
+        `${siteUrl}/share-price/sitemap.xml`,
+        `${siteUrl}/historical-data/sitemap.xml`,
+        `${siteUrl}/weekly-outlook/sitemap.xml`,
+        `${siteUrl}/ipo/sitemap.xml`,
+        `${siteUrl}/indices/sitemap.xml`,
+      ],
     };
   }
 
