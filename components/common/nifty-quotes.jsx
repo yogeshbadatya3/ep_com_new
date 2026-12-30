@@ -22,7 +22,9 @@ export function NiftyQuotes({
       <div className="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 gap-md-4 mb-3">
         <div>
           <div className="d-flex align-items-baseline mb-1">
-            <h1 className={`${styles.quoteSize} fw-bold mb-0 text-body-emphasis`}>
+            <h1
+              className={`${styles.quoteSize} fw-bold mb-0 text-body-emphasis`}
+            >
               {market} NIFTY <span className="fw-normal">LIVE</span>
             </h1>
             <button
@@ -33,9 +35,17 @@ export function NiftyQuotes({
               onClick={() => startTransition(() => router.refresh())}
             >
               {refreshing ? (
-                <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+                <span
+                  className="spinner-border spinner-border-sm"
+                  aria-hidden="true"
+                />
               ) : (
-                <RotateCw className="align-baseline" size={16} strokeWidth={2.75} aria-hidden="true" />
+                <RotateCw
+                  className="align-baseline"
+                  size={16}
+                  strokeWidth={2.75}
+                  aria-hidden="true"
+                />
               )}
             </button>
           </div>
@@ -75,23 +85,28 @@ export function NiftyQuotes({
         </div>
       </div>
 
-      <Suspense fallback={<QuotePerformance />}>
-        <QuotePerformance quotePromise={quotePromise} />
-      </Suspense>
       {showMarketPrediction && (
-        <p className={`${styles.outlook} fs-6 fw-semibold my-2 text-body-emphasis`}>
+        <p
+          className={`${styles.outlook} fs-5 fw-bold mt-3 mb-2 text-body-emphasis`}
+        >
           <Suspense
             fallback={
               <i role="status">
-                Loading GIFT Nifty and Nifty futures prices to estimate
-                where Nifty may open in the next trading session…
+                Loading GIFT Nifty and Nifty futures prices to estimate where
+                Nifty may open in the next trading session…
               </i>
             }
           >
-            <PredictionMessage market={market} predictionPromise={predictionPromise} />
+            <PredictionMessage
+              market={market}
+              predictionPromise={predictionPromise}
+            />
           </Suspense>
         </p>
       )}
+      <Suspense fallback={<QuotePerformance />}>
+        <QuotePerformance quotePromise={quotePromise} />
+      </Suspense>
       {futurePromise && (
         <Suspense fallback={<NiftyFutures />}>
           <NiftyFutures futurePromise={futurePromise} />
@@ -111,7 +126,7 @@ function LivePrice({ market, quotePromise }) {
 
   return (
     <>
-      <h2 className="mb-0">
+      <h2 className="mt-3 mb-0">
         <QuotePrice
           primary
           price={quote?.Price}
@@ -127,8 +142,12 @@ function LivePrice({ market, quotePromise }) {
 
 function QuotePrice({ price, diff, percent, loading, primary = false }) {
   return (
-    <span className={`d-flex flex-wrap align-items-baseline ${primary ? "gap-1" : "gap-2"}`}>
-      <span className={`${primary ? styles.quoteSize : "fs-4"} fw-bold lh-1 text-body-emphasis`}>
+    <span
+      className={`d-flex flex-wrap align-items-baseline ${primary ? "gap-1" : "gap-2"}`}
+    >
+      <span
+        className={`${primary ? styles.quoteSize : "fs-3"} fw-bold lh-1 text-body-emphasis`}
+      >
         {formatPrice(price)}
       </span>
       {!loading && (
@@ -140,15 +159,17 @@ function QuotePrice({ price, diff, percent, loading, primary = false }) {
   );
 }
 
-function QuoteUpdatedAt({ updatedAt, loading }) {
+function QuoteUpdatedAt({ updatedAt, loading, className = "mt-1" }) {
   return (
-    <p className="small mt-1 mb-0 text-secondary">
+    <p className={`small ${className} mb-0 text-secondary`}>
       {loading ? (
         <span role="status">Loading live price…</span>
       ) : (
         <>
           Last Updated At:{" "}
-          <time dateTime={toIsoDate(updatedAt)}>{formatApiDate(updatedAt)}</time>
+          <time dateTime={toIsoDate(updatedAt)}>
+            {formatApiDate(updatedAt)}
+          </time>
         </>
       )}
     </p>
@@ -161,7 +182,7 @@ function QuotePerformance({ quotePromise }) {
 
   return (
     <section className="mb-2">
-      <h2 className="fs-6 fw-bold mb-2 text-body-emphasis">Performance</h2>
+      <h2 className="fs-6 fw-bold mt-3 mb-2 text-body-emphasis">Performance</h2>
       <QuoteMetrics
         high={quote?.DayHigh}
         low={quote?.DayLow}
@@ -199,15 +220,18 @@ function NiftyFutures({ futurePromise }) {
   const future = futurePromise ? use(futurePromise) : null;
 
   return (
-    <section className="border rounded-3 p-3 mb-3">
-      <div className="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-1">
+    <section className="my-3">
+      <div className="">
+      <div className="d-flex flex-wrap align-items-baseline gap-1 mb-2">
         <h2 className="fs-5 fw-bold lh-sm mb-0 text-body-emphasis">
-          Nifty 50 Futures
-        </h2>
-        <span className="badge rounded-3 bg-secondary bg-opacity-10 text-body-emphasis fw-normal">
-          Expiry {formatApiDate(future?.EXPDATE, { dateOnly: true })}
-        </span>
-      </div>
+            Nifty 50 Futures
+          </h2>
+        <span className="small text-body-emphasis ms-1">
+          Expiry ({formatApiDate(future?.EXPDATE, { dateOnly: true })})
+          </span>
+        </div>
+     
+
       {futurePromise && !future ? (
         <NoDataMessage title="No Nifty futures data found" />
       ) : (
@@ -219,7 +243,7 @@ function NiftyFutures({ futurePromise }) {
               percent={future?.FaOchange}
               loading={!future}
             />
-            <QuoteUpdatedAt updatedAt={future?.UPDTIME} loading={!future} />
+            <QuoteUpdatedAt updatedAt={future?.UPDTIME} loading={!future} className="mt-3" />
           </div>
           <QuoteMetrics
             high={future?.HIGHPRICE}
@@ -229,6 +253,7 @@ function NiftyFutures({ futurePromise }) {
           />
         </>
       )}
+     </div>
     </section>
   );
 }

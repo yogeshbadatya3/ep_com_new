@@ -39,7 +39,6 @@ export default function SgxNiftyPageClient({
                 showMarketPrediction={showMarketPrediction}
               />
 
-              <HomeAdBanner format="leaderboard" />
               <SgxArticle quotePromise={quotePromise} />
             </div>
           </div>

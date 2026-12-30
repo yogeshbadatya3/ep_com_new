@@ -715,7 +715,15 @@ async function DashboardContent({ sections }) {
 
         return {
           ...row,
-          rating: ratings?.final?.rating ?? ratings?.final?.rawRating ?? ratings?.finalRating ?? "",
+          rating:
+            (typeof section === "number" ? section : null) ??
+            section?.rating ??
+            section?.rawRating ??
+            section?.overallRating ??
+            ratings?.[`${scan}Rating`] ??
+            source?.[`${scan}Rating`] ??
+            row.rating ??
+            "",
           ratingPillars: pillars.slice(0, 6).map((pillar) => ({
             label: pillar.label || pillar.name || pillar.id || "",
             score: Number(pillar.score),
