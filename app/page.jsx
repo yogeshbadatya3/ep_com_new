@@ -89,14 +89,13 @@ const pageUrl = `${siteUrl}/`;
 // Page H1. The <title> and description below are the same as the live
 // www.equitypandit.com home page.
 const pageTitle = "Stock Market Today: Live NSE, BSE Updates";
-const seoTitle =
-  "Stock Market Today: NSE, BSE, Nifty & Sensex | EquityPandit";
+const seoTitle = "Stock Market Today: NSE, BSE, Nifty & Sensex | EquityPandit";
 const pageDescription =
   "Live Indian stock market news, NSE and BSE updates, Nifty and Sensex trends, share prices, analysis and IPO news.";
 const shareImage = {
-  url: "/images/brand/og-image.webp",
-  width: 1200,
-  height: 630,
+  url: "/images/brand/favicon-192x192.png",
+  width: 192,
+  height: 192,
   alt: "EquityPandit - Stock Market Today",
 };
 
@@ -691,7 +690,10 @@ async function DashboardContent({ sections }) {
         ? { perPage: 5, currentPage: 1, hLType }
         : { perPage: 5, currentPage: 1 },
     );
-    const normalized = rows.map(normalizeMarketScan).filter(Boolean).slice(0, 5);
+    const normalized = rows
+      .map(normalizeMarketScan)
+      .filter(Boolean)
+      .slice(0, 5);
     if (scan === "near52") return normalized;
 
     return Promise.all(
@@ -727,7 +729,9 @@ async function DashboardContent({ sections }) {
           ratingPillars: pillars.slice(0, 6).map((pillar) => ({
             label: pillar.label || pillar.name || pillar.id || "",
             score: Number(pillar.score),
-            max: Number.isFinite(Number(pillar.max)) ? Number(pillar.max) : null,
+            max: Number.isFinite(Number(pillar.max))
+              ? Number(pillar.max)
+              : null,
           })),
         };
       }),
@@ -800,7 +804,9 @@ async function DashboardContent({ sections }) {
       SENSEX: "20558",
       BANKNIFTY: "26753",
     };
-    const selectedIndex = String(index || "").trim().toUpperCase();
+    const selectedIndex = String(index || "")
+      .trim()
+      .toUpperCase();
     const coCode = indexCodes[selectedIndex];
     if (!coCode) return null;
 
@@ -818,45 +824,29 @@ async function DashboardContent({ sections }) {
   /* ========================================================================
      JSON-LD
   ======================================================================== */
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "@id": `${pageUrl}#webpage`,
-      name: seoTitle,
-      description: pageDescription,
-      url: pageUrl,
-      inLanguage: "en-IN",
-      isPartOf: {
-        "@type": "WebSite",
-        "@id": `${siteUrl}/#website`,
-        name: "EquityPandit",
-        url: siteUrl,
-      },
-      about: { "@id": `${siteUrl}/#organization` },
-      publisher: { "@id": `${siteUrl}/#organization` },
-      primaryImageOfPage: {
-        "@type": "ImageObject",
-        url: `${siteUrl}${shareImage.url}`,
-        width: shareImage.width,
-        height: shareImage.height,
-      },
-    },
-    {
-      // Same @id as the layout's Organization, so search engines merge the
-      // two; adds the brand's social profiles on the home page.
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "@id": `${siteUrl}/#organization`,
-      name: "EquityPandit Media",
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    name: seoTitle,
+    description: pageDescription,
+    url: pageUrl,
+    inLanguage: "en-IN",
+    isPartOf: {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: "EquityPandit",
       url: siteUrl,
-      sameAs: [
-        "https://www.facebook.com/equitypandit",
-        "https://twitter.com/equitypandit",
-        "https://www.linkedin.com/company/equitypandit",
-      ],
     },
-  ];
+    about: { "@id": `${siteUrl}/#organization` },
+    publisher: { "@id": `${siteUrl}/#organization` },
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: `${siteUrl}${shareImage.url}`,
+      width: shareImage.width,
+      height: shareImage.height,
+    },
+  };
   return (
     <>
       <script

@@ -1,7 +1,3 @@
-const {
-  HTML_LIMITED_BOT_UA_RE,
-} = require("next/dist/shared/lib/router/utils/html-bots");
-
 const currentBranch =
   process.env.VERCEL_GIT_COMMIT_REF ||
   process.env.GIT_BRANCH ||
@@ -12,15 +8,7 @@ const nextConfig = {
   turbopack: {
     root: __dirname,
   },
-  // Next streams <title>, canonical and robots tags into <body> for browsers
-  // and Googlebot, but Google reads canonical and robots only from <head>.
-  // Bots listed here get them in <head>; people still get the streamed page.
-  // This option replaces Next's own list, so that list is kept and Googlebot
-  // and the SEO audit crawlers are added to it.
-  htmlLimitedBots: new RegExp(
-    `${HTML_LIMITED_BOT_UA_RE.source}|Googlebot|AhrefsBot|SemrushBot|Screaming Frog|bot|crawler|spider|slurp|audit`,
-    "i",
-  ),
+  htmlLimitedBots: /.*/,
   // Prevent production builds from replacing assets used by a running dev server.
   distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   trailingSlash: false,

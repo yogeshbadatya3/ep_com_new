@@ -27,9 +27,9 @@ const description =
 const path = "/sgxnifty";
 const canonical = `${siteUrl}${path}`;
 const shareImage = {
-  url: "/images/markets/sgx-nifty/sgx-nifty-og.png",
-  width: 1200,
-  height: 630,
+  url: "/images/brand/favicon-192x192.png",
+  width: 192,
+  height: 192,
   alt: "SGX Nifty Live - Now GIFT Nifty - EquityPandit",
 };
 const keywords = [
@@ -317,19 +317,6 @@ function getStructuredData(modifiedTime) {
             name: "SGX Nifty Live",
             item: canonical,
           },
-        ],
-      },
-      {
-        // Merged with the layout's Organization (same @id); adds its social
-        // profiles.
-        "@type": "Organization",
-        "@id": organizationId,
-        name: "EquityPandit Media",
-        url: siteUrl,
-        sameAs: [
-          "https://www.facebook.com/equitypandit",
-          "https://twitter.com/equitypandit",
-          "https://www.linkedin.com/company/equitypandit",
         ],
       },
     ],

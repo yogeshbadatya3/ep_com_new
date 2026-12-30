@@ -308,7 +308,7 @@ function getStructuredData(market) {
       description:
         "Learn how to read Indian market direction by comparing headline indices, market breadth, top movers and 52-week highs and lows.",
       url: pageUrl,
-      image: `${siteUrl}/images/brand/og-image.webp`,
+      image: `${siteUrl}/images/brand/favicon-192x192.png`,
       dateModified: modifiedAt,
       inLanguage: "en-IN",
       mainEntityOfPage: { "@id": `${pageUrl}#webpage` },

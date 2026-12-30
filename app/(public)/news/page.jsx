@@ -8,7 +8,7 @@ import { createHomeNewsLoader } from "../../../lib/page-data/home-news.mjs";
 
 const routeMetadata = createRouteMetadata("/news");
 const newsShareImage = {
-  url: `${siteUrl}/images/brand/og-image.webp`,
+  url: `${siteUrl}/images/brand/favicon-192x192.png`,
   alt: "EquityPandit Indian stock market news",
 };
 

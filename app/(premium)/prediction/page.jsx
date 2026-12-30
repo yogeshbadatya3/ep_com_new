@@ -43,8 +43,8 @@ export const metadata = {
     images: [
       {
         url: PRIMARY_IMAGE_URL,
-        width: 300,
-        height: 177,
+        width: 192,
+        height: 192,
         alt: "Market Prediction - EquityPandit",
       },
     ],

@@ -38,12 +38,19 @@ export function createRouteMetadata(path) {
       description,
       url: `${siteUrl}${route.canonicalPath}`,
       siteName: "EquityPandit",
-      type: "website"
+      type: "website",
+      images: [{
+        url: `${siteUrl}/images/brand/favicon-192x192.png`,
+        width: 192,
+        height: 192,
+        alt: "EquityPandit - Stock Market Updates",
+      }],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
-      description
+      description,
+      images: [`${siteUrl}/images/brand/favicon-192x192.png`],
     },
     robots: getRobots({
       noIndex: !isIndexableRoute(route)

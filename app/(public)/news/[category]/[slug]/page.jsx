@@ -16,7 +16,7 @@ import { NewsArticleStream } from "./news-article-stream";
 
 export const revalidate = 0;
 
-const defaultNewsImage = `${siteUrl}/images/brand/og-image.webp`;
+const defaultNewsImage = `${siteUrl}/images/brand/favicon-192x192.png`;
 
 
 export async function generateMetadata({ params }) {
@@ -37,16 +37,8 @@ export async function generateMetadata({ params }) {
       post.excerpt ||
       `Read the latest ${titleFromSlug(canonicalCategory)} news on EquityPandit.`,
   );
-  const openGraphImages = post.seo?.openGraph?.images?.length
-    ? post.seo.openGraph.images
-    : post.image
-      ? [{ url: post.image }]
-      : [{ url: defaultNewsImage }];
-  const twitterImages = post.seo?.twitter?.images?.length
-    ? post.seo.twitter.images
-    : post.image
-      ? [post.image]
-      : [defaultNewsImage];
+  const openGraphImages = [{ url: defaultNewsImage }];
+  const twitterImages = [defaultNewsImage];
   // Yoast's "Written by" and "Est. reading time" labels, as on the live
   // article (twitter:label1 / twitter:data1 and so on)
   const twitterLabels = Object.entries(post.seo?.twitter?.misc ?? {}).flatMap(

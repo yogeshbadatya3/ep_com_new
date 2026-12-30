@@ -49,12 +49,14 @@ export async function generateMetadata({ params }) {
       description,
       url: `${siteUrl}/tag/${tag.slug}`,
       siteName: "EquityPandit",
-      type: "website"
+      type: "website",
+      images: [`${siteUrl}/images/brand/favicon-192x192.png`],
     },
     twitter: {
       card: "summary_large_image",
       title,
-      description
+      description,
+      images: [`${siteUrl}/images/brand/favicon-192x192.png`],
     }
   };
 }
