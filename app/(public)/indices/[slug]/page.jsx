@@ -104,11 +104,15 @@ export default async function IndexDetailPage({ params, searchParams }) {
     : 25;
 
   // The price and chart can render as soon as the index is known.
-  const constituents = getIndexConstituents({
-    coCode: index.coCode,
-    currentPage: requestedPage,
-    perPage: requestedPerPage,
-  });
+  const hasConstituents =
+    index.name.trim().toLowerCase() !== "india vix";
+  const constituents = hasConstituents
+    ? getIndexConstituents({
+        coCode: index.coCode,
+        currentPage: requestedPage,
+        perPage: requestedPerPage,
+      })
+    : null;
   const prices = getIndexChartData({
     coCode: index.coCode,
     exchange: index.exchange || "nse",
@@ -163,15 +167,17 @@ export default async function IndexDetailPage({ params, searchParams }) {
             <div className="mb-4">
               <HomeAdBanner format="leaderboard" />
             </div>
-            <Suspense fallback={<ConstituentsPlaceholder />}>
-              <IndexConstituents
-                constituents={constituents}
-                index={index}
-                slug={slug}
-                page={requestedPage}
-                requestedPerPage={requestedPerPage}
-              />
-            </Suspense>
+            {hasConstituents ? (
+              <Suspense fallback={<ConstituentsPlaceholder />}>
+                <IndexConstituents
+                  constituents={constituents}
+                  index={index}
+                  slug={slug}
+                  page={requestedPage}
+                  requestedPerPage={requestedPerPage}
+                />
+              </Suspense>
+            ) : null}
             <HomeAdBanner format="billboard" />
           </div>
         </div>
