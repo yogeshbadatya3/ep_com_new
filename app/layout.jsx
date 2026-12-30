@@ -34,7 +34,7 @@ import {
 } from "../components/mobile-bottom-nav";
 import { MarketMoversFooterVisibility } from "../components/market-movers-footer-visibility";
 import { RouteProgressBar } from "../components/route-progress-bar";
-// import { FixedCallbackButton } from "../components/fixed-callback-button";
+import { FixedCallbackButton } from "../components/fixed-callback-button";
 
 // export const dynamic = "force-dynamic";
 // export const revalidate = 0;
@@ -446,7 +446,7 @@ export default async function RootLayout({ children }) {
             <div id="main-content" tabIndex={-1}>
               {children}
             </div>
-            {/* <FixedCallbackButton /> */}
+            <FixedCallbackButton />
             <MarketMoversFooterVisibility mobileNav={<MobileBottomNav />}>
               <BootstrapPageShell>
                 <div className="footer-grid">

@@ -21,16 +21,16 @@ export function FixedCallbackButton() {
   return (
     <>
       <div
-        className="position-fixed end-0 d-md-none"
-        style={{ bottom: 84, zIndex: 2000 }}
-      >
-        <CallbackLink message={OFFER_MESSAGES[messageIndex]} width={156} height={42} />
-      </div>
-      <div
-        className="position-fixed bottom-0 end-0 mb-4 d-none d-md-block"
+        className="position-fixed top-50 end-0 translate-middle-y d-md-none"
         style={{ zIndex: 2000 }}
       >
-        <CallbackLink message={OFFER_MESSAGES[messageIndex]} width={172} height={44} />
+        <CallbackLink message={OFFER_MESSAGES[messageIndex]} width={146} height={64} />
+      </div>
+      <div
+        className="position-fixed top-50 end-0 translate-middle-y d-none d-md-block"
+        style={{ zIndex: 2000 }}
+      >
+        <CallbackLink message={OFFER_MESSAGES[messageIndex]} width={146} height={54} />
       </div>
     </>
   );
@@ -39,25 +39,41 @@ export function FixedCallbackButton() {
 function CallbackLink({ message, width, height }) {
   return (
     <a
-      className="btn position-relative rounded-end-0 d-flex align-items-center justify-content-center p-1 shadow text-center"
-      href="tel:+918000816688"
+      className="btn position-relative rounded-start-2 rounded-end-0 d-flex flex-row align-items-center justify-content-center p-1 shadow text-center"
+      href="https://idt.equitypandit.in/login-idt"
+      target="_blank"
+      rel="noopener noreferrer"
       style={{
         width,
         height,
-        background: "linear-gradient(90deg, #b98a2e 0%, #17130a 15%, #17130a 85%, #b98a2e 100%)",
-        border: "1px solid #d8b45c",
+        background: "#050505",
+        border: "1px solid #9b7424",
         color: "#fff",
       }}
     >
-      <span className="d-flex flex-column w-100 lh-sm" aria-live="polite">
-        <span className="small fw-semibold text-white">{message[0]}</span>
-        <span className="small fw-bold" style={{ color: "#f4cf73" }}>{message[1]} <span className="text-white">{message[2]}</span></span>
+      {/* <span className="offer-hanger offer-hanger-left" aria-hidden="true" />
+      <span className="offer-hanger offer-hanger-right" aria-hidden="true" /> */}
+      <span className="offer-corner-lights" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
       </span>
-      <i
-        className="fa-solid fa-square-phone position-absolute top-50 end-0 translate-middle-y me-2"
-        style={{ color: "#f4cf73" }}
-        aria-hidden="true"
-      />
+      <i className="fa-solid fa-gift offer-gift-icon me-2" aria-hidden="true" />
+      <span className="d-flex flex-column lh-sm text-center" aria-live="polite">
+        <span className="small fw-semibold text-white">{message[0]}</span>
+        {message[0] === "Trades Now" ? (
+          <span className="small">
+            <span className="fw-bolder offer-gold-text">{message[1]}</span>{" "}
+            <span className="fw-semibold text-white">{message[2]}</span>
+          </span>
+        ) : (
+          <span className="small fw-semibold text-white">{message[1]} {message[2]}</span>
+        )}
+      </span>
     </a>
   );
 }
