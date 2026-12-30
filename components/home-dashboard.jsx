@@ -2384,7 +2384,15 @@ export function HomeDashboard({
     headerClassName: `d-none d-md-table-cell ${moverHeaderClass} align-top`,
     cellClassName: `d-none d-md-table-cell ${moverCellClass}`,
     render: (stock) => (
-      <span className="fw-semibold text-body-emphasis">
+      <span
+        className="d-inline-block rounded px-2 py-1 fw-semibold"
+        style={{
+          backgroundColor: "#f3ecdf",
+          color: "#9a6500",
+          minWidth: 50,
+          textAlign: "center",
+        }}
+      >
         {formatOverallRating(stock.rating)}
       </span>
     ),
@@ -2445,14 +2453,27 @@ export function HomeDashboard({
           )}
         </span>
       ),
-      headerClassName: `d-none d-md-table-cell ${moverHeaderClass} lh-sm align-top`,
-      cellClassName: `d-none d-md-table-cell ${moverCellClass}`,
+      headerClassName: `d-none d-md-table-cell ${moverHeaderClass} lh-sm align-top px-1 px-md-2 text-end`,
+      cellClassName: `d-table-cell ${moverCellClass} px-1 px-md-2 text-end`,
       render: (stock) => {
         const pillar = stock.ratingPillars?.[index];
         if (!pillar || !Number.isFinite(pillar.score)) return "—";
-        return pillar.max != null && Number.isFinite(pillar.max)
-          ? `${formatRatingScore(pillar.score)} / ${formatRatingScore(pillar.max)}`
-          : formatRatingScore(pillar.score);
+        const hasMax = Number.isFinite(pillar.max) && pillar.max > 0;
+        const max = hasMax ? pillar.max : 1;
+        const score = Math.max(0, Math.min(Number(pillar.score), max));
+        const ratio = (score / max) * 100;
+        const barColor = ratio >= 70 ? "bg-success" : ratio >= 40 ? "bg-warning" : "bg-danger";
+        return (
+          <span className="d-flex flex-column align-items-end gap-1">
+            <span className="text-nowrap small">
+              {formatRatingScore(pillar.score)}
+              {hasMax ? ` / ${formatRatingScore(max)}` : ""}
+            </span>
+            <span className="progress w-100 rounded-pill" style={{ height: "4px", maxWidth: "52px" }} aria-hidden="true">
+              <span className={`progress-bar ${barColor}`} style={{ width: `${ratio}%` }} />
+            </span>
+          </span>
+        );
       },
     }));
 
@@ -2460,14 +2481,20 @@ export function HomeDashboard({
     return [
       {
         ...moverColumnsScan[0],
-        headerClassName: moverColumnsScan[0].headerClassName.replace(
-          "align-bottom",
-          "align-top",
-        ),
+        headerClassName: `d-none d-md-table-cell ${moverColumnsScan[0].headerClassName}`,
+        cellClassName: `d-none d-md-table-cell ${moverColumnsScan[0].cellClassName}`,
       },
-      ratingCmpColumn,
+      {
+        ...ratingCmpColumn,
+        headerClassName: `d-none d-md-table-cell ${ratingCmpColumn.headerClassName}`,
+        cellClassName: `d-none d-md-table-cell ${ratingCmpColumn.cellClassName}`,
+      },
       ...pillarColumns,
-      ratingColumn,
+      {
+        ...ratingColumn,
+        headerClassName: `d-none d-md-table-cell ${moverHeaderClass} align-top px-1 px-md-2 text-end`,
+        cellClassName: `d-table-cell ${moverCellClass} px-1 px-md-2 text-end`,
+      },
     ];
   };
 
