@@ -41,14 +41,43 @@ allowedDevOrigins: ["*"],
   async redirects() {
     return [
       {
+        source: "/:stockName-outlook-for-the-week",
+        destination: "/weekly-outlook/:stockName",
+        statusCode: 301,
+      },
+      ...[
+        "penny-stocks-list-in-india",
+        "stocks-under-10-rs",
+        "top-gainers",
+        "top-losers",
+        "52-week-high-stocks",
+        "52-week-low-stocks",
+        "most-active-stocks",
+        "stocks-under-20-rs",
+        "stocks-under-40-rs",
+        "stocks-under-50-rs",
+        "stocks-under-100-rs",
+        "stocks-under-500-rs",
+        "stocks-under-1000-rs",
+      ].map((slug) => ({
+        source: `/${slug}`,
+        destination: `/screener/${slug}`,
+        statusCode: 301,
+      })),
+      {
+        source: "/:stockName-share-price",
+        destination: "/share-price/:stockName",
+        statusCode: 301,
+      },
+      {
+        source: "/shareprice",
+        destination: "/share-price",
+        statusCode: 301,
+      },
+      {
         source: "/ipo/upcomming",
         destination: "/ipo/upcoming",
         permanent: true,
-      },
-      {
-        source: "/subscription",
-        destination: "https://idt.equitypandit.in/",
-        permanent: false,
       },
     ];
   },
