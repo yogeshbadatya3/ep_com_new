@@ -1,8 +1,9 @@
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { RouteContent } from "../../../components/route-content";
 import { getAllKnownPaths, newsCategories, normalizePath, resolveRoute, routeToSlug } from "../../../lib/routes";
 import { createRouteMetadata } from "../../route-metadata";
 import { getWordPressPosts, WORDPRESS_POST_LIST_FIELDS } from "../../../lib/services/news";
+import { getCompanyBySlug } from "../../../lib/services/stocks";
 
 export const dynamicParams = true;
 export const revalidate = 0;
@@ -36,15 +37,36 @@ export default async function DynamicRoutePage({ params }) {
   const { slug } = await params;
   const route = resolveRoute(slug);
 
-  if (!route) {
-    if (Array.isArray(slug) && (slug.length === 1 || (slug.length === 2 && newsCategories.includes(slug[0])))) {
-      const post = await findNewsPost(slug.at(-1));
-      if (post?.categorySlug) permanentRedirect(`/news/${post.categorySlug}/${post.slug}`);
-    }
-    notFound();
+  if (route) return <RouteContent route={route} />;
+
+  const singleSegment = Array.isArray(slug) && slug.length === 1;
+  if (singleSegment || (slug?.length === 2 && newsCategories.includes(slug[0]))) {
+    const post = await findNewsPost(slug.at(-1));
+    if (post?.categorySlug) permanentRedirect(`/news/${post.categorySlug}/${post.slug}`);
   }
 
-  return <RouteContent route={route} />;
+  if (singleSegment) {
+    const path = await findSharePricePath(slug[0]);
+    if (path) redirect(path);
+  }
+
+  notFound();
+}
+
+async function findSharePricePath(rawSlug) {
+  let slug;
+  try {
+    slug = decodeURIComponent(rawSlug).toLowerCase();
+  } catch {
+    return null;
+  }
+  if (!/^[a-z0-9]+(?:[&-][a-z0-9]+)*$/.test(slug)) return null;
+
+  const company = await getCompanyBySlug(slug, { exactOnly: true });
+  const coCode = Number(company?.Co_Code ?? company?.co_code ?? company?.coCode);
+  if (!Number.isFinite(coCode) || coCode <= 0) return null;
+
+  return `/share-price/${encodeURIComponent(slug)}`;
 }
 
 async function findNewsPost(rawSlug) {
