@@ -4,7 +4,6 @@ import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { HomeAdBanner } from "../../../components/home-ad-banner";
 import { getBreadcrumbs } from "../../../lib/page-data";
 import { siteUrl } from "../../../lib/routes";
-// import { getExploreIndices } from "../../../lib/services/indices";
 import { getIndianIndices } from "../../../lib/services/indices";
 import { getRobots } from "../../../lib/seo-env";
 import IndicesTable from "./indices-table";
@@ -19,6 +18,57 @@ const pageUrl = `${siteUrl}/indices`;
 const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
 const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/indices");
+
+const DISPLAYED_INDEX_NAMES = [
+  "NIFTY 50",
+  "BSE Sensex",
+  "NIFTY Bank",
+  "India Vix",
+  "NIFTY IT",
+  "Nifty Midcap Select",
+  "NIFTY Private Bank",
+  "NIFTY Metal",
+  "NIFTY Smallcap 250",
+  "NIFTY Pharma",
+  "NIFTY PSU Bank",
+  "NIFTY MIDCAP 150",
+  "NIFTY Smallcap 100",
+  "NIFTY Midcap 100",
+  "NIFTY Auto",
+  "Nifty Next 50",
+  "Nifty FMCG",
+  "Nifty Financial Services",
+  "NIFTY Commodities",
+  "BSE Midcap",
+  "NIFTY Realty",
+  "BSE Smallcap",
+  "BSE Focused IT",
+  "NIFTY 500",
+  "Nifty Media Index",
+  "NIFTY MIDCAP 50",
+  "Nifty Total Market",
+  "NIFTY 100",
+  "BSE 100",
+];
+
+function normalizeIndexName(name) {
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+const INDEX_NAME_ALIASES = new Map([
+  ["bsemidcapselect", "bsemidcap"],
+  ["bsesmallcapselect", "bsesmallcap"],
+  ["niftymedia", "niftymediaindex"],
+]);
+
+function getIndexNameKey(name) {
+  const normalizedName = normalizeIndexName(name);
+  return INDEX_NAME_ALIASES.get(normalizedName) || normalizedName;
+}
+
+const DISPLAYED_INDEX_KEYS = new Set(
+  DISPLAYED_INDEX_NAMES.map(normalizeIndexName),
+);
 
 export const metadata = {
   ...routeMetadata,
@@ -48,13 +98,29 @@ export const metadata = {
   },
 };
 
-export default async function IndicesPage({ searchParams }) {
-  const query = await searchParams;
+export default async function IndicesPage() {
   // const indices = await getExploreIndices();
-  const indices = await getIndianIndices();
+  const availableIndices = await getIndianIndices();
+  const availableByName = new Map();
 
-  const initialExchange =
-    String(query?.exchange || "").toLowerCase() === "bse" ? "BSE" : "NSE";
+  for (const index of availableIndices) {
+    const nameKey = getIndexNameKey(index.name);
+
+    if (DISPLAYED_INDEX_KEYS.has(nameKey) && !availableByName.has(nameKey)) {
+      availableByName.set(nameKey, index);
+    }
+  }
+
+  const indices = DISPLAYED_INDEX_NAMES.map((name) => {
+    const availableIndex = availableByName.get(normalizeIndexName(name));
+
+    return (
+      (availableIndex && { ...availableIndex, name }) || {
+        name,
+        exchange: name.toLowerCase().startsWith("bse") ? "BSE" : "NSE",
+      }
+    );
+  });
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -102,7 +168,7 @@ export default async function IndicesPage({ searchParams }) {
         "@type": "ListItem",
         position: position + 1,
         name: index.name,
-        url: `${siteUrl}/indices/${toSlug(index.name)}`,
+        url: `${siteUrl}/indices/${toIndexRouteSlug(index.name)}`,
       })),
     },
   };
@@ -121,22 +187,21 @@ export default async function IndicesPage({ searchParams }) {
 
       <BootstrapPageShell>
         <div className="seo-layout market-movers-page">
-          <header className="row g-3 align-items-center mb-3">
-            <div className="col-12 col-xl-4">
-              <Breadcrumbs breadcrumbs={getBreadcrumbs("/indices")} />
+          <header className="mb-2">
+            <Breadcrumbs breadcrumbs={getBreadcrumbs("/indices")} />
+          </header>
+
+          <IndicesTable
+            indices={indices}
+            title={
               <div className="d-flex align-items-center gap-1">
                 <h1 className="fs-3 fw-bold lh-sm mb-0 text-body-emphasis">
                   Indian Stock Market Indices
                 </h1>
                 <InfoPopover description={description} />
               </div>
-            </div>
-            <div className="col-12 col-xl-8">
-              <HomeAdBanner format="leaderboard" />
-            </div>
-          </header>
-
-          <IndicesTable indices={indices} initialExchange={initialExchange} />
+            }
+          />
           <div className="mt-4">
             <HomeAdBanner format="billboard" />
           </div>
@@ -146,11 +211,16 @@ export default async function IndicesPage({ searchParams }) {
   );
 }
 
-function toSlug(value) {
-  return String(value || "index")
+function toIndexRouteSlug(value) {
+  const slug = String(value || "index")
     .trim()
     .toLowerCase()
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+  if (slug === "bse-midcap") return "bse-midcap-select";
+  if (slug === "bse-smallcap") return "bse-smallcap-select";
+  if (slug === "nifty-media-index") return "nifty-media";
+  return slug;
 }
