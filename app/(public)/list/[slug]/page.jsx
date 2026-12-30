@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { BootstrapPageShell } from "../../../../components/bootstrap-page-shell";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { getBreadcrumbs } from "../../../../lib/page-data";
-import { indexCompanyLists } from "../../../../lib/routes";
+import { indexCompanyLists, siteUrl } from "../../../../lib/routes";
 import { getIndianIndices, getIndexConstituents } from "../../../../lib/services/indices";
 import { createRouteMetadata } from "../../../route-metadata";
 import IndexMovers from "./index-movers";
@@ -50,15 +50,50 @@ export default async function CompanyListPage({ params }) {
       updatedAt: quote?.updatedAt,
     };
   });
+  const pageUrl = `${siteUrl}${list.path}`;
+  const pageTitle = `${list.name} Companies, Weightage & Index Contributors`;
+  const pageDescription = `See which stocks are moving ${list.name} today. Compare share prices, daily changes, weightage, estimated point contributions and sector performance.`;
+  const breadcrumbs = [
+    ...getBreadcrumbs("/indices"),
+    { label: `${list.name} Companies`, href: list.path },
+  ];
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: pageTitle,
+      description: pageDescription,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      breadcrumb: { "@id": breadcrumbId },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
+      itemListElement: breadcrumbs.map((crumb, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: crumb.label,
+        item: `${siteUrl}${crumb.href === "/" ? "" : crumb.href}`,
+      })),
+    },
+  ];
 
   return (
     <main id="main-content" className="route-main">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <BootstrapPageShell>
         <div className="seo-layout market-movers-page">
-                   <Breadcrumbs breadcrumbs={[
-            ...getBreadcrumbs("/indices"),
-            { label: `${list.name} Companies`, href: list.path },
-          ]} />
+          <Breadcrumbs breadcrumbs={breadcrumbs} />
           <IndexMovers key={list.path} path={list.path} quotes={quotes} stocks={stocks} />
         </div>
       </BootstrapPageShell>

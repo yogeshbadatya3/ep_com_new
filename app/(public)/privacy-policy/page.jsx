@@ -61,6 +61,19 @@ export default function PrivacyPolicyPage() {
     },
     {
       "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      headline: `${pageTitle} - EquityPandit`,
+      description: pageDescription,
+      url: pageUrl,
+      inLanguage: "en-IN",
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+      author: { "@id": `${siteUrl}/#organization` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      articleSection: "Privacy Policy",
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "@id": `${pageUrl}#breadcrumb`,
       itemListElement: [

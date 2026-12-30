@@ -436,10 +436,7 @@ async function HistoryRecords({ prices, company, slug, exchange, query }) {
         description: `Historical ${exchange?.toUpperCase() || "stock"} market data for ${companyName}, including price, open, high, low and volume.`,
         url: companyUrl,
         inLanguage: "en-IN",
-        isPartOf: {
-          "@type": "WebPage",
-          "@id": `${companyUrl}#webpage`,
-        },
+        license: `${siteUrl}/terms-and-conditions`,
         creator: {
           "@type": "Organization",
           name: "EquityPandit Media",

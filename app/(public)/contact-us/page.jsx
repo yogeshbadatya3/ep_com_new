@@ -66,6 +66,20 @@ export default function ContactUsPage() {
     },
     {
       "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      headline: "Contact Us - EquityPandit",
+      description: pageDescription,
+      url: pageUrl,
+      image: pageImage,
+      inLanguage: "en-IN",
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+      author: { "@id": `${siteUrl}/#organization` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      articleSection: "Contact EquityPandit",
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "@id": `${pageUrl}#breadcrumb`,
       itemListElement: [

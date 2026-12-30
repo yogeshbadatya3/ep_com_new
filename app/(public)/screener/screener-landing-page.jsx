@@ -195,6 +195,20 @@ export function ScreenerLandingPage({ description }) {
       })),
     },
   };
+  const articleStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${pageUrl}#article`,
+    headline: "Understanding Stock Screeners",
+    description:
+      "Learn how stock screeners filter NSE and BSE stocks by price change, volume, price range and technical signals, and how to use the results for research.",
+    url: pageUrl,
+    inLanguage: "en-IN",
+    mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+    author: { "@id": `${siteUrl}/#organization` },
+    publisher: { "@id": `${siteUrl}/#organization` },
+    articleSection: "Stock Market Research",
+  };
   const faqStructuredData = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -214,6 +228,12 @@ export function ScreenerLandingPage({ description }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleStructuredData).replace(/</g, "\\u003c"),
         }}
       />
       <script

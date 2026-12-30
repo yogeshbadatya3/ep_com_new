@@ -218,6 +218,20 @@ async function OutlookStructuredData({ stocks, currentPage }) {
     },
     {
       "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      headline: pageTitle,
+      description:
+        "Read weekly Indian stock market analysis with sector trends, stock outlooks, support and resistance levels, and potential trading ranges.",
+      url: pageUrl,
+      inLanguage: "en-IN",
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+      author: { "@id": `${siteUrl}/#organization` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      articleSection: "Weekly Stock Market Outlook",
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "@id": `${pageUrl}#breadcrumb`,
       itemListElement: [

@@ -113,7 +113,8 @@ function getStructuredData(breadcrumbs, companyCount) {
         name: "EquityPandit Media",
         url: siteUrl,
       },
-      spatialCoverage: { "@type": "Country", name: "India" },
+      license: `${siteUrl}/terms-and-conditions`,
+      spatialCoverage: "India",
       keywords: [
         "NSE listed companies",
         "BSE listed companies",
