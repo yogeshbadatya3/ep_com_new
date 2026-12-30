@@ -39,8 +39,6 @@ export default function GiftNiftyPageClient({
                 predictionPromise={predictionPromise}
               />
 
-              <HomeAdBanner format="leaderboard" />
-
               <article className="mt-4">
                 <GiftNiftyArticle />
               </article>

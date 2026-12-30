@@ -2233,6 +2233,11 @@ export function HomeDashboard({
       </span>
     );
   };
+  const renderMoverCmp = (stock) => (
+    <span className="d-flex w-100 flex-column align-items-end">
+      {formatNumber(stock.price)}
+    </span>
+  );
 
   // Top Rating / Near 52W grid. One table for all sizes: on mobile only the
   // company and the price column show (screener spacing, not the compact
@@ -2298,7 +2303,7 @@ export function HomeDashboard({
       ...moverColumnsCompact[1],
       render: (stock) => (
         <span className="d-flex align-items-center justify-content-end gap-2">
-          {renderMoverPrice(stock)}
+          {renderMoverCmp(stock)}
           <span className="d-none">{moverWatchlistColumn.render(stock)}</span>
         </span>
       ),
@@ -2403,7 +2408,7 @@ export function HomeDashboard({
     mobileTitle: "CMP",
     headerClassName: `${moverHeaderClass} align-top`,
     cellClassName: moverCellClass,
-    render: renderMoverPrice,
+    render: renderMoverCmp,
   };
   const getMarketScanColumns = (tabKey) => {
     const labels = ratingPillarLabels[tabKey];
@@ -2454,7 +2459,7 @@ export function HomeDashboard({
         </span>
       ),
       headerClassName: `d-none d-md-table-cell ${moverHeaderClass} lh-sm align-top px-1 px-md-2 text-end`,
-      cellClassName: `d-table-cell ${moverCellClass} px-1 px-md-2 text-end`,
+      cellClassName: "d-table-cell py-3 px-1 px-md-2 text-end text-nowrap",
       render: (stock) => {
         const pillar = stock.ratingPillars?.[index];
         if (!pillar || !Number.isFinite(pillar.score)) return "—";
@@ -2462,15 +2467,36 @@ export function HomeDashboard({
         const max = hasMax ? pillar.max : 1;
         const score = Math.max(0, Math.min(Number(pillar.score), max));
         const ratio = (score / max) * 100;
-        const barColor = ratio >= 70 ? "bg-success" : ratio >= 40 ? "bg-warning" : "bg-danger";
+        const status =
+          ratio >= 80
+            ? { label: "Excellent", className: "text-success", barClassName: "bg-success" }
+            : ratio >= 60
+              ? { label: "Good", className: "text-primary", barClassName: "bg-primary" }
+              : ratio >= 40
+                ? { label: "Average", className: "text-warning", barClassName: "bg-warning" }
+                : { label: "Poor", className: "text-danger", barClassName: "bg-danger" };
         return (
-          <span className="d-flex flex-column align-items-end gap-1">
-            <span className="text-nowrap small">
-              {formatRatingScore(pillar.score)}
-              {hasMax ? ` / ${formatRatingScore(max)}` : ""}
+          <span className="d-flex flex-column align-items-end">
+            <span
+              className={`small ${status.className}`}
+              style={{ height: "24px", lineHeight: "24px" }}
+            >
+              {status.label}
             </span>
-            <span className="progress w-100 rounded-pill" style={{ height: "4px", maxWidth: "52px" }} aria-hidden="true">
-              <span className={`progress-bar ${barColor}`} style={{ width: `${ratio}%` }} />
+            <span
+              className="d-flex w-100 align-items-center justify-content-end"
+              style={{ height: "18px" }}
+            >
+              <span
+                className="progress w-100 rounded-pill"
+                style={{ height: "4px", maxWidth: "52px" }}
+                aria-hidden="true"
+              >
+                <span
+                  className={`progress-bar ${status.barClassName}`}
+                  style={{ width: `${ratio}%` }}
+                />
+              </span>
             </span>
           </span>
         );
@@ -2492,6 +2518,13 @@ export function HomeDashboard({
       ...pillarColumns,
       {
         ...ratingColumn,
+        title: (
+          <span className="d-block text-wrap lh-sm">
+            {tabKey === "technical" ? "Technical" : "Fundamental"}
+            <br />
+            Rating
+          </span>
+        ),
         headerClassName: `d-none d-md-table-cell ${moverHeaderClass} align-top px-1 px-md-2 text-end`,
         cellClassName: `d-table-cell ${moverCellClass} px-1 px-md-2 text-end`,
       },
@@ -3433,6 +3466,18 @@ export function HomeDashboard({
           </div>
           {/* Sidebar: FII/DII, Market Calendar, Tools & Screeners */}
           <StickySidebar as="aside" className="col-12 col-xl-3">
+            <Link
+              href="/prediction"
+              className="d-block rounded-3 border bg-body px-3 py-3 mb-3 text-decoration-none"
+              aria-label="Market Prediction for next trading session"
+            >
+              <h2 className="fs-6 fw-bold text-body-emphasis mb-2">
+                Market Prediction <i className="fa-solid fa-chevron-right fa-xs text-muted" />
+              </h2>
+              <p className="small fw-semibold text-primary mb-0">
+                Market Prediction for next trading session
+              </p>
+            </Link>
             <div className="mt-0">
               <DhanIndexActions />
             </div>
