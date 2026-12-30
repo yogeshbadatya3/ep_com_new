@@ -112,7 +112,7 @@ export default async function NewsArticlePage({ params }) {
   const breadcrumbs = [
     { label: "Home", href: "/" },
     { label: "News", href: "/news" },
-    { label: `${categoryLabel} News`, href: `/news/${canonicalCategory}` },
+    { label: categoryLabel, href: `/news/${canonicalCategory}` },
     { label: post.title, href: `/news/${canonicalCategory}/${post.slug}` },
   ];
   // Our own NewsArticle, not Yoast's schema: Yoast's ids and URLs all point
@@ -132,7 +132,13 @@ export default async function NewsArticlePage({ params }) {
     ...(articleImages.length ? { image: articleImages } : {}),
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     author: post.author
-      ? { "@type": "Person", name: post.author }
+      ? {
+          "@type": "Person",
+          name: post.author,
+          ...(post.authorUrl
+            ? { url: absoluteImageUrl(post.authorUrl) }
+            : {}),
+        }
       : { "@type": "Organization", name: "EquityPandit Media", url: siteUrl },
     publisher: {
       "@type": "Organization",
@@ -250,6 +256,11 @@ function normalizePost(post, includeContent = false) {
     image: post?._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? "",
     imageCaption: stripHtml(post?._embedded?.["wp:featuredmedia"]?.[0]?.caption?.rendered),
     author: post?._embedded?.author?.[0]?.name ?? post?.author_name ?? "",
+    authorUrl:
+      post?._embedded?.author?.[0]?.link ??
+      post?._embedded?.author?.[0]?.url ??
+      post?.author_url ??
+      "",
     categoryId: category?.id ?? null,
     categorySlug: category?.slug ?? "",
     content: includeContent ? (post?.content?.rendered ?? "") : "",

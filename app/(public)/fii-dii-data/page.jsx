@@ -231,6 +231,21 @@ function getStructuredData(period = getDefaultPeriod()) {
         potentialAction: [{ "@type": "ReadAction", target: [pageUrl] }],
       },
       {
+        "@type": "Article",
+        "@id": `${pageUrl}#article`,
+        headline: "Understanding FII and DII Market Activity",
+        description:
+          "Learn how foreign and domestic institutional buying and selling can shape Indian market trends and investor sentiment.",
+        url: pageUrl,
+        image: { "@id": `${pageUrl}#primaryimage` },
+        dateModified,
+        inLanguage: "en-IN",
+        mainEntityOfPage: { "@id": pageUrl },
+        author: { "@id": organizationId },
+        publisher: { "@id": organizationId },
+        articleSection: "Institutional Market Activity",
+      },
+      {
         "@type": "ImageObject",
         inLanguage: "en-US",
         "@id": `${pageUrl}#primaryimage`,
