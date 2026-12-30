@@ -332,12 +332,10 @@ function getStructuredData(market) {
         name: "EquityPandit Media",
         url: siteUrl,
       },
+      license: `${siteUrl}/terms-and-conditions`,
       dateModified: modifiedAt,
       temporalCoverage: modifiedAt.slice(0, 10),
-      spatialCoverage: {
-        "@type": "Country",
-        name: "India",
-      },
+      spatialCoverage: "India",
       keywords: [
         "stock market today",
         "nifty today",
