@@ -57,7 +57,7 @@ export function MarketScanClientPage({
     <div className="btn-group btn-group-sm" role="group" aria-label="Duration">
       {scanDurations.map(([value, label]) => (
         <Link
-          className={`btn ${value === duration ? "btn-secondary" : "btn-outline-secondary"}`}
+          className={`btn ${value === duration ? "btn-primary" : "btn-outline-primary"}`}
           aria-current={value === duration ? "true" : undefined}
           href={marketScanHref(slug, value)}
           prefetch={false}
