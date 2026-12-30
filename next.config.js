@@ -45,6 +45,11 @@ allowedDevOrigins: ["*"],
         destination: "/ipo/upcoming",
         permanent: true,
       },
+      {
+        source: "/subscription",
+        destination: "https://idt.equitypandit.in/",
+        permanent: false,
+      },
     ];
   },
   async headers() {
