@@ -170,7 +170,8 @@ function getStructuredData(path, breadcrumbs, letter, companyCount) {
         name: "EquityPandit Media",
         url: siteUrl,
       },
-      spatialCoverage: { "@type": "Country", name: "India" },
+      license: `${siteUrl}/terms-and-conditions`,
+      spatialCoverage: "India",
       keywords: [
         `companies starting with ${letter}`,
         `NSE companies ${letter}`,

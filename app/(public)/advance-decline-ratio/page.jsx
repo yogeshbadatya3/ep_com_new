@@ -183,7 +183,8 @@ export default async function AdvanceDeclineRatioPage({ searchParams }) {
         name: "EquityPandit Media",
         url: siteUrl,
       },
-      spatialCoverage: { "@type": "Country", name: "India" },
+      license: `${siteUrl}/terms-and-conditions`,
+      spatialCoverage: "India",
       keywords: [
         "advance decline ratio",
         "NSE market breadth",

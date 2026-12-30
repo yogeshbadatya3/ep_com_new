@@ -131,7 +131,6 @@ export default function PredictionPage() {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         name: "EquityPandit Media",
-        url: HOME_URL,
         logo: {
           "@type": "ImageObject",
           inLanguage: "en-IN",

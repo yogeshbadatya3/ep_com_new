@@ -55,9 +55,56 @@ export default async function TechnicalChartPage({ params }) {
   const stockSlug = encodeURIComponent(stock.symbol.toLowerCase());
   const shareUrl = `/share-price/${stockSlug}`;
   const bseCode = quotes.bse?.Sc_code || stock.bseCode;
+  const pageUrl = `${siteUrl}/technical-chart/${encodeURIComponent(stock.symbol)}`;
+  const pageTitle = `${stock.name} (${stock.symbol}) Technical Chart`;
+  const pageDescription = `Explore ${stock.name} candlesticks, trading volume and historical prices across daily, weekly and monthly intervals.`;
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${pageUrl}#webpage`,
+      name: pageTitle,
+      description: pageDescription,
+      url: pageUrl,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      breadcrumb: { "@id": breadcrumbId },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: siteUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Technical Chart",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: stock.symbol,
+          item: pageUrl,
+        },
+      ],
+    },
+  ];
 
   return (
     <main className={styles.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <BootstrapPageShell>
         <Breadcrumbs breadcrumbs={[
           { label: "Home", href: "/" },

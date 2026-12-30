@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
       title: { absolute: "Tag Not Found - EquityPandit" },
       description: "The requested EquityPandit tag archive could not be found.",
       keywords: getSeoKeywords(["EquityPandit tag archive"]),
-      robots: getRobots({ noIndex: true })
+      robots: getRobots()
     };
   }
 

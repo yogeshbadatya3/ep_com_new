@@ -27,11 +27,6 @@ export const dynamicParams = true;
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// The IPO synopsis has no image field. Use verified issuer images only.
-const issuerImages = new Map([
-  ["supreet-chemicals-ipo", "https://www.supreetchemicals.com/uploads/images/1/supreet-chemicals-limited-vapi1.png"],
-]);
-
 function getIpoDescription(companyName) {
   const text = `View ${companyName} IPO details, including price band, issue dates, lot size and company information.`;
   if (text.length <= 155) return text;
@@ -91,10 +86,9 @@ export default async function IpoDetailPage({ params }) {
 
   const description = getIpoDescription(ipo.lname);
 
-  const streetAddress = [ipo.regadd1, ipo.regadd2].filter(hasIpoValue).join(", ");
-  const addressLocality = hasIpoValue(ipo.regdist) ? ipo.regdist : undefined;
-  const addressRegion = hasIpoValue(ipo.regstate) ? ipo.regstate : undefined;
-  const postalCode = hasIpoValue(ipo.regpin) ? String(ipo.regpin).trim() : undefined;
+  const addressParts = getIpoAddressParts(ipo);
+  const { streetAddress, addressLocality, addressRegion, postalCode } =
+    addressParts;
   const address = [streetAddress, addressLocality, addressRegion, postalCode]
     .filter(Boolean)
     .join(", ");
@@ -167,7 +161,7 @@ export default async function IpoDetailPage({ params }) {
       provider: {
         "@type": "Organization",
         name: ipo.lname,
-        image: issuerImages.get(slug),
+        image: getIpoOrganizationImage(ipo),
         ...(website ? { url: website } : {}),
         ...(hasIpoValue(ipo.email) ? { email: ipo.email } : {}),
         ...(hasIpoValue(ipo.tel1) ? { telephone: ipo.tel1 } : {}),
@@ -346,6 +340,78 @@ export default async function IpoDetailPage({ params }) {
       </BootstrapPageShell>
     </main>
   );
+}
+
+function getIpoAddressParts(ipo) {
+  const get = (...keys) =>
+    keys
+      .flatMap((key) => [
+        ipo[key],
+        ipo[key.toLowerCase()],
+        ipo[key.toUpperCase()],
+      ])
+      .find(hasIpoValue);
+  const directStreet = [get("regadd1"), get("regadd2")]
+    .filter(hasIpoValue)
+    .map((value) => String(value).trim())
+    .join(", ");
+  const rawAddress = get("registeredAddress", "regaddress", "reg_address");
+  const combinedAddress =
+    (typeof rawAddress === "string" && rawAddress.trim()) || directStreet;
+  const addressTokens = String(combinedAddress || "")
+    .split(/[,;\n]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const postalCode =
+    get("regpin", "postalCode", "postal_code") ??
+    String(combinedAddress || "").match(/\b\d{6}\b/)?.[0];
+  const normalizedPostalCode = hasIpoValue(postalCode)
+    ? String(postalCode).trim()
+    : undefined;
+  const postalTokenIndex = normalizedPostalCode
+    ? addressTokens.findIndex((part) => part.includes(normalizedPostalCode))
+    : -1;
+  const hasAddressSuffix = postalTokenIndex >= 2;
+  const suffixStart = hasAddressSuffix ? postalTokenIndex - 2 : addressTokens.length;
+  const inferredStreet = hasAddressSuffix
+    ? addressTokens.slice(0, suffixStart).join(", ")
+    : combinedAddress;
+
+  return {
+    streetAddress: directStreet || inferredStreet || undefined,
+    addressLocality:
+      get("regdist", "addressLocality") ||
+      (hasAddressSuffix ? addressTokens[postalTokenIndex - 2] : undefined),
+    addressRegion:
+      get("regstate", "addressRegion") ||
+      (hasAddressSuffix ? addressTokens[postalTokenIndex - 1] : undefined),
+    postalCode: normalizedPostalCode,
+  };
+}
+
+function getIpoOrganizationImage(ipo) {
+  const candidate = [
+    "logo",
+    "logoUrl",
+    "companyLogo",
+    "company_logo",
+    "image",
+    "imageUrl",
+    "image_url",
+  ]
+    .flatMap((key) => [
+      ipo[key],
+      ipo[key.toLowerCase()],
+      ipo[key.toUpperCase()],
+    ])
+    .find(hasIpoValue);
+
+  if (!candidate) return `${siteUrl}/images/brand/favicon-192x192.png`;
+
+  const value = String(candidate).trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  if (value.startsWith("/")) return `${siteUrl}${value}`;
+  return `${siteUrl}/${value}`;
 }
 
 function MarketPredictionCardFallback() {
