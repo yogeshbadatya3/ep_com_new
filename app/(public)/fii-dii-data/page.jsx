@@ -263,7 +263,6 @@ function getStructuredData(period = getDefaultPeriod()) {
         description:
           "Daily Foreign Institutional Investor and Domestic Institutional Investor buying, selling and net market activity in Rs crore.",
         url: pageUrl,
-        creator: { "@id": organizationId },
         publisher: { "@id": organizationId },
         license: `${siteUrl}/terms-and-conditions`,
         temporalCoverage,
@@ -286,7 +285,7 @@ function getStructuredData(period = getDefaultPeriod()) {
       {
         "@type": "WebSite",
         "@id": websiteId,
-        url: `${siteUrl}/`,
+        url: siteUrl,
         name: "EquityPandit Media",
         description:
           "EquityPandit | Breaking News, NSE/BSE, Share Price, Nifty, Sensex Today",
