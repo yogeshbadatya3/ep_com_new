@@ -309,7 +309,7 @@ export function NewsArticleStream({
                     >
                       <img
                         src={post.image}
-                        alt={post.title}
+                        alt={post.imageAlt || post.imageCaption || post.title}
                         className="img-fluid"
                         loading={index ? "lazy" : "eager"}
                         decoding="async"

@@ -107,12 +107,13 @@ export default async function NewsArticlePage({ params }) {
     : post.image
       ? [absoluteImageUrl(post.image)].filter(Boolean)
       : [defaultNewsImage];
+  const imageAlt = post.imageAlt || post.imageCaption || post.title;
   // Same URL as the canonical in generateMetadata
   const canonical = `${siteUrl}/news/${canonicalCategory}/${post.slug}`;
   const breadcrumbs = [
     { label: "Home", href: "/" },
     { label: "News", href: "/news" },
-    { label: `${categoryLabel} News`, href: `/news/${canonicalCategory}` },
+    { label: categoryLabel, href: `/news/${canonicalCategory}` },
     { label: post.title, href: `/news/${canonicalCategory}/${post.slug}` },
   ];
   // Our own NewsArticle, not Yoast's schema: Yoast's ids and URLs all point
@@ -129,10 +130,24 @@ export default async function NewsArticlePage({ params }) {
     ...(post.content
       ? { articleBody: stripHtml(post.content).slice(0, 5000) }
       : {}),
-    ...(articleImages.length ? { image: articleImages } : {}),
+    ...(articleImages.length
+      ? {
+          image: articleImages.map((url) => ({
+            "@type": "ImageObject",
+            url,
+            caption: imageAlt,
+          })),
+        }
+      : {}),
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     author: post.author
-      ? { "@type": "Person", name: post.author }
+      ? {
+          "@type": "Person",
+          name: post.author,
+          ...(post.authorUrl
+            ? { url: absoluteImageUrl(post.authorUrl) }
+            : {}),
+        }
       : { "@type": "Organization", name: "EquityPandit Media", url: siteUrl },
     publisher: {
       "@type": "Organization",
@@ -249,7 +264,13 @@ function normalizePost(post, includeContent = false) {
     modified: post.modified,
     image: post?._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? "",
     imageCaption: stripHtml(post?._embedded?.["wp:featuredmedia"]?.[0]?.caption?.rendered),
+    imageAlt: stripHtml(post?._embedded?.["wp:featuredmedia"]?.[0]?.alt_text),
     author: post?._embedded?.author?.[0]?.name ?? post?.author_name ?? "",
+    authorUrl:
+      post?._embedded?.author?.[0]?.link ??
+      post?._embedded?.author?.[0]?.url ??
+      post?.author_url ??
+      "",
     categoryId: category?.id ?? null,
     categorySlug: category?.slug ?? "",
     content: includeContent ? (post?.content?.rendered ?? "") : "",

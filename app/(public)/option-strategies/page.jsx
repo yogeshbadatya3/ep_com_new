@@ -23,6 +23,19 @@ const structuredData = {
   inLanguage: "en-IN",
   isPartOf: { "@id": `${siteUrl}/#website` },
   publisher: { "@id": `${siteUrl}/#organization` },
+  mainEntity: {
+    "@type": "Article",
+    "@id": `${pageUrl}#article`,
+    headline: metadata.openGraph.title,
+    description: metadata.description,
+    url: pageUrl,
+    image: `${siteUrl}/images/brand/og-image.webp`,
+    inLanguage: "en-IN",
+    mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+    author: { "@id": `${siteUrl}/#organization` },
+    publisher: { "@id": `${siteUrl}/#organization` },
+    articleSection: "Options Strategy Guide",
+  },
   breadcrumb: {
     "@type": "BreadcrumbList",
     itemListElement: breadcrumbs.map((item, index) => ({

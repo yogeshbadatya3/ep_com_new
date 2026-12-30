@@ -57,7 +57,7 @@ export function MarketScanClientPage({
     <div className="btn-group btn-group-sm" role="group" aria-label="Duration">
       {scanDurations.map(([value, label]) => (
         <Link
-          className={`btn ${value === duration ? "btn-secondary" : "btn-outline-secondary"}`}
+          className={`btn ${value === duration ? "btn-primary" : "btn-outline-primary"}`}
           aria-current={value === duration ? "true" : undefined}
           href={marketScanHref(slug, value)}
           prefetch={false}
@@ -72,48 +72,22 @@ export function MarketScanClientPage({
 
   return (
     <main className="market-movers-page">
-      <BootstrapPageShell
-        header={
-          <section
-            className="text-white"
-            style={{ backgroundColor: "#0B1D33" }}
-          >
-            <div className="container-fluid px-2 px-xl-4 py-3">
-              <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-1 gap-md-2">
-                <div style={{ minWidth: 0 }}>
-                  <Breadcrumbs
-                    breadcrumbs={breadcrumbs}
-                    prefetch={false}
-                    light
-                    className="mb-0"
-                  />
-                  <div className="d-flex align-items-center gap-2 mt-2">
-                    <h1 className="fs-6 fs-md-5 fw-bold lh-sm mb-0 text-white">
-                      {title}
-                    </h1>
-                    <InfoPopover
-                      description={config.description}
-                      className="text-white"
-                    />
-                  </div>
-                </div>
-                <div className="text-md-end flex-shrink-0">
-                  <p className="small text-white-50 text-nowrap mb-0">
-                    <small>Last updated at </small>{" "}
-                    <br className="d-none d-md-inline" />
-                    <small>
-                      <Suspense fallback="Loading...">
-                        <ScanUpdatedAt scan={scan} />
-                      </Suspense>
-                    </small>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-        }
-      >
+      <BootstrapPageShell>
         <ScreenerResultsLayout content={content}>
+          <Breadcrumbs breadcrumbs={breadcrumbs} prefetch={false} />
+          <div className="d-flex align-items-center gap-2">
+            <h1 className="fs-3 fw-bold lh-sm text-body-emphasis mb-0">
+              {title}
+            </h1>
+            <InfoPopover description={config.description} />
+          </div>
+          <p className="small text-secondary mb-3 d-inline-flex align-items-center gap-2">
+            <small>
+              Last Updated: <Suspense fallback="Loading...">
+                <ScanUpdatedAt scan={scan} />
+              </Suspense>
+            </small>
+          </p>
           <Suspense fallback={<LoadingMovers />}>
             <ScanTable
               scan={scan}

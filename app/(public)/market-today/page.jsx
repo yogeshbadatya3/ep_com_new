@@ -302,6 +302,22 @@ function getStructuredData(market) {
     },
     {
       "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      headline: "How to Read Market Today",
+      description:
+        "Learn how to read Indian market direction by comparing headline indices, market breadth, top movers and 52-week highs and lows.",
+      url: pageUrl,
+      image: `${siteUrl}/images/brand/og-image.webp`,
+      dateModified: modifiedAt,
+      inLanguage: "en-IN",
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+      author: { "@id": `${siteUrl}/#organization` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      articleSection: "Indian Stock Market Guide",
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "@id": `${pageUrl}#breadcrumb`,
       itemListElement: [
