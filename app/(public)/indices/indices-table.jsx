@@ -1,16 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CommonTable } from "../../../components/CommonTable";
-import { HomeAdBanner } from "../../../components/home-ad-banner";
-
-const tabs = [
-  // ["all", "All Indices"],
-  ["NSE", "NSE Indices"],
-  ["BSE", "BSE Indices"],
-];
 
 function formatNumber(value) {
   const number = Number(value);
@@ -21,6 +13,20 @@ function formatNumber(value) {
         maximumFractionDigits: 2,
       }).format(number)
     : "—";
+}
+
+function toIndexRouteSlug(value) {
+  const slug = String(value || "index")
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  if (slug === "bse-midcap") return "bse-midcap-select";
+  if (slug === "bse-smallcap") return "bse-smallcap-select";
+  if (slug === "nifty-media-index") return "nifty-media";
+  return slug;
 }
 
 // function formatSignedNumber(value) {
@@ -78,102 +84,13 @@ function formatUpdatedAt(value) {
   return `${p.day} ${p.month}, ${p.hour}:${p.minute} ${p.dayPeriod.toUpperCase()}`;
 }
 
-function toSlug(value) {
-  return String(value || "index")
-    .trim()
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export default function IndicesTable({
   indices = [],
-  initialExchange = "NSE",
+  title,
 }) {
-  const router = useRouter();
-  const [activeTab, setActiveTab] = useState(initialExchange);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState(null);
   const [mobileMetricIndex, setMobileMetricIndex] = useState(0);
-
-  useEffect(() => {
-    const search = searchTerm.trim().toLowerCase();
-
-    if (!search) {
-      return;
-    }
-
-    // Direct exchange search
-    if (search === "nse") {
-      setActiveTab("NSE");
-      return;
-    }
-
-    if (search === "bse") {
-      setActiveTab("BSE");
-      return;
-    }
-
-    const matchedIndex = (Array.isArray(indices) ? indices : []).find(
-      (item) => {
-        if (!item) return false;
-
-        const name = String(item.name || "").toLowerCase();
-        const symbol = String(item.symbol || "").toLowerCase();
-        const indexCode = String(item.indexCode || "").toLowerCase();
-
-        return (
-          name.includes(search) ||
-          symbol.includes(search) ||
-          indexCode.includes(search)
-        );
-      },
-    );
-
-    if (matchedIndex?.exchange) {
-      const exchange = String(matchedIndex.exchange).toUpperCase();
-
-      if (exchange === "NSE" || exchange === "BSE") {
-        setActiveTab(exchange);
-      }
-    }
-  }, [searchTerm, indices]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    function restoreExchangeFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      setActiveTab(params.get("exchange") === "bse" ? "BSE" : "NSE");
-    }
-
-    window.addEventListener("popstate", restoreExchangeFromUrl);
-    return () => window.removeEventListener("popstate", restoreExchangeFromUrl);
-  }, []);
-
-  function changeExchange(value) {
-    setActiveTab(value);
-
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const params = new URLSearchParams(window.location.search);
-
-    if (value === "BSE") {
-      params.set("exchange", "bse");
-    } else {
-      params.delete("exchange");
-    }
-
-    params.delete("page");
-    const query = params.toString();
-
-    router.push(`${window.location.pathname}${query ? `?${query}` : ""}`, {
-      scroll: false,
-    });
-  }
 
   function toggleSort(key) {
     setSortConfig((current) => ({
@@ -205,25 +122,22 @@ export default function IndicesTable({
     return (Array.isArray(indices) ? indices : []).filter((item) => {
       if (!item) return false;
 
-      const itemExchange = String(item.exchange || "").toUpperCase();
-
-      // const matchesTab = activeTab === "all" || itemExchange === activeTab;
-      const matchesTab = itemExchange === activeTab;
-
       const indexName = String(item.name || item.symbol || "").toLowerCase();
 
-      const exchange = itemExchange.toLowerCase();
+      const exchange = String(item.exchange || "").toLowerCase();
       const indexCode = String(item.indexCode || "").toLowerCase();
+      const coCode = String(item.coCode || "").toLowerCase();
 
       const matchesSearch =
         !search ||
         indexName.includes(search) ||
         exchange.includes(search) ||
-        indexCode.includes(search);
+        indexCode.includes(search) ||
+        coCode.includes(search);
 
-      return matchesTab && matchesSearch;
+      return matchesSearch;
     });
-  }, [activeTab, searchTerm, indices]);
+  }, [searchTerm, indices]);
 
   const sortedIndices = useMemo(() => {
     if (!sortConfig) {
@@ -457,7 +371,7 @@ export default function IndicesTable({
             <Link
               className="text-body text-decoration-none fw-bold text-truncate primary-hover title-link"
               style={{ maxWidth: "200px" }}
-              href={`/indices/${toSlug(indexName)}`}
+              href={`/indices/${toIndexRouteSlug(indexName)}`}
             >
               {indexName}
             </Link>
@@ -481,33 +395,9 @@ export default function IndicesTable({
 
   return (
     <>
-      {/* Tabs + Search */}
+      {/* Title + Search */}
       <div className="row align-items-center justify-content-between g-3 mb-3">
-        {/* Tabs */}
-        <div className="col-12 col-xl-3">
-          <nav
-            className="nav d-inline-flex flex-nowrap gap-4 flex-grow-1 overflow-x-auto overflow-y-hidden mb-0 border-bottom rounded-top hide-scrollbar"
-            role="tablist"
-            aria-label="Index exchange"
-          >
-            {tabs.map(([value, label]) => (
-              <button
-                key={value}
-                className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 px-0 py-2 bg-transparent fs-6 ${
-                  activeTab === value
-                    ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
-                    : "text-body-emphasis fw-normal"
-                }`}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === value}
-                onClick={() => changeExchange(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <div className="col-12 col-xl-8">{title}</div>
 
         {/* Search */}
         <div className="col-12 col-xl-4">
@@ -536,11 +426,6 @@ export default function IndicesTable({
           columns={columns}
           data={tableData}
           caption="Live NSE and BSE index prices"
-          renderBeforeRow={(index, count) =>
-            count >= 8 && index === Math.floor(count / 2)
-              ? <HomeAdBanner format="leaderboard" />
-              : null
-          }
           emptyTitle={searchTerm ? "No Indices Found" : "No Indices Available"}
           emptyMessage={
             searchTerm
@@ -548,7 +433,7 @@ export default function IndicesTable({
               : "No indices are available right now."
           }
           pagination
-          paginationResetKey={`${activeTab}-${searchTerm}`}
+          paginationResetKey={searchTerm}
           pageSize={25}
           pageSizeOptions={[25, 50, 100]}
           tableClassName="small screener-stock-table"
