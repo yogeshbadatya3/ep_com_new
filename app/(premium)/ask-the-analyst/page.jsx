@@ -19,7 +19,7 @@ export const metadata = {
   creator: "EquityPandit Media",
   publisher: "EquityPandit Media",
   category: "Finance",
-  robots: getRobots({ noIndex: true }),
+  robots: getRobots(),
   alternates: {
     ...routeMetadata.alternates,
     canonical: "/ask-the-analyst",

@@ -44,7 +44,7 @@ export async function generateMetadata({ params }) {
   if (!stock) {
     return {
       title: "Weekly Stock Outlook | EquityPandit",
-      robots: getRobots({ noIndex: true }),
+      robots: getRobots(),
     };
   }
 
