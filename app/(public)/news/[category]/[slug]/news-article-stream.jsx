@@ -339,7 +339,6 @@ export function NewsArticleStream({
                   <div className="pe-xl-5 me-xl-5">
                     <div
                       className="news-article-content text-body-emphasis"
-                      style={{ textAlign: "justify" }}
                       dangerouslySetInnerHTML={{
                         __html: withArticleContentClasses(post.content),
                       }}
@@ -383,14 +382,14 @@ export function NewsArticleStream({
 
 function withArticleContentClasses(content = "") {
   const html = [
-    ["h2", "fs-4 fw-bold lh-sm mt-4 mb-3 text-body-emphasis"],
-    ["h3", "fs-5 fw-bold lh-sm mt-4 mb-2 text-body-emphasis"],
-    ["p", "fs-6 lh-lg mb-2 text-body-secondary"],
+    ["h2", "fs-4 fw-bold mt-4 mb-3 text-body-emphasis"],
+    ["h3", "fs-5 fw-bold mt-4 mb-2 text-body-emphasis"],
+    ["p", "fs-6  mb-2 text-body-secondary"],
     ["strong", "text-body-emphasis"],
     ["b", "text-body-emphasis"],
     ["em", "text-body-emphasis"],
     ["mark", "text-body-emphasis"],
-    ["li", "text-body-emphasis lh-lg mb-2"],
+    ["li", "text-body-emphasis mb-2"],
   ].reduce(
     (html, [tagName, className]) =>
       addClassesToHtmlTag(html, tagName, className),
