@@ -90,11 +90,13 @@ export default function CorporateActionsSection({
 
     try {
       if (event?.source === "legacy") {
-        setExpandedRows(getFallbackRowsForEvent(fallbackRows, event));
+        const eventRows = getFallbackRowsForEvent(fallbackRows, event);
+        const start = (page - 1) * limit;
+        setExpandedRows(eventRows.slice(start, start + limit));
         setEventMeta({
           currentPage: page,
           perPage: limit,
-          totalRecords: getFallbackRowsForEvent(fallbackRows, event).length,
+          totalRecords: eventRows.length,
         });
         return;
       }
