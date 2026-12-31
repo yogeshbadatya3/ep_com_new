@@ -140,11 +140,11 @@ export function MobileBottomNav() {
       <Link
         key={href}
         href={href}
-        className={`col d-flex flex-column align-items-center gap-1 py-2 text-decoration-none ${isActive ? "text-primary-emphasis" : "text-muted"}`}
+        className={`col d-flex flex-column align-items-center gap-1 py-2 border-top border-3 text-decoration-none ${isActive ? "border-primary text-white" : "border-transparent text-muted"}`}
         aria-current={isActive ? "page" : undefined}
       >
         <span
-          className={`d-flex justify-content-center rounded-pill px-3 py-1 fs-6${isActive ? " bg-primary bg-opacity-25" : ""}`}
+          className="d-flex justify-content-center px-3 py-1 fs-6"
         >
           <i className={icon} aria-hidden="true" />
         </span>
@@ -164,7 +164,7 @@ export function MobileBottomNav() {
       />
       <nav
         data-bs-theme="dark"
-        className="fixed-bottom d-md-none mx-3 mb-2 px-1 border rounded-4 shadow"
+        className="fixed-bottom d-md-none m-0 px-1 border-0 rounded-0 shadow-none"
         style={{
           background: HEADER_BG,
           "--bs-border-color": HEADER_BORDER,
@@ -183,13 +183,11 @@ export function MobileBottomNav() {
         <div className="row g-0 align-items-end">
           {NAV_ITEMS.slice(0, 2).map(renderItem)}
           <div
-            className={`col d-flex flex-column align-items-center gap-1 py-2 ${isSearchOpen ? "text-primary-emphasis" : "text-muted"}`}
+            className={`col d-flex flex-column align-items-center gap-1 py-2 border-top border-3 border-transparent ${isSearchOpen ? "text-white" : "text-muted"}`}
           >
-            {/* Bootstrap has no fixed-size or negative-margin utilities, so
-                the raised circle's size and lift stay inline. */}
             <button
               type="button"
-              className={`btn btn-primary rounded-circle border-4 shadow d-flex align-items-center justify-content-center p-0 fs-5${isSearchOpen ? " active" : ""}`}
+              className={`btn btn-primary rounded-circle border-3 shadow-sm d-flex align-items-center justify-content-center p-0 fs-6${isSearchOpen ? " active" : ""}`}
               style={{
                 width: 54,
                 height: 54,

@@ -200,15 +200,24 @@ function SectionHeader({ title, href }) {
 
 // Preserve direct URLs for other publishers and retry the original image
 // if the optimizer cannot serve a WordPress photo.
-function NewsPhoto({ src, alt, ...props }) {
+function NewsPhoto({ src, alt, className = "", ...props }) {
   const [failedSrc, setFailedSrc] = useState(null);
+  const [fit, setFit] = useState("contain");
   const optimize = failedSrc !== src && isNewsPhotoOptimizable(src);
+  const fitClassName = className.match(/\bobject-fit-(?:cover|contain)\b/)
+    ? className.replace(/\bobject-fit-(?:cover|contain)\b/, `object-fit-${fit}`)
+    : `${className} object-fit-${fit}`;
   return (
     <Image
       {...props}
       src={src}
       alt={alt}
+      className={fitClassName}
       unoptimized={!optimize}
+      onLoad={(event) => {
+        const image = event.currentTarget;
+        setFit(image.naturalWidth / image.naturalHeight <= 1.3 ? "contain" : "cover");
+      }}
       onError={optimize ? () => setFailedSrc(src) : undefined}
     />
   );

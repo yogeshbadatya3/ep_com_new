@@ -13,9 +13,6 @@ h1.quoteSize {
 
   .content {
     margin-inline: 0.5rem;
-    padding: 1rem;
-    background-color: var(--bs-body-bg);
-    border-radius: var(--bs-border-radius-lg);
   }
 }
 
