@@ -19,6 +19,7 @@ import { HomeSectionImage, useHomeSectionImages } from "./home-section-images";
 import { StickySidebar } from "./common/sticky-sidebar";
 import { PortfolioPromoCarousel } from "./common/common-sidebar";
 import { HomeAdBanner } from "./home-ad-banner";
+import { NewsRelatedStocks } from "../app/(public)/news/news-sidebar";
 import {
   homeHeroImageProps,
   isHomeHeroPhoto,
@@ -77,7 +78,9 @@ function formatRatingScore(value) {
 function formatOverallRating(value) {
   if (value == null || String(value).trim() === "") return "—";
   const number = Number(value);
-  return Number.isFinite(number) ? number.toFixed(2).replace(/\.?0+$/, "") : "—";
+  return Number.isFinite(number)
+    ? number.toFixed(2).replace(/\.?0+$/, "")
+    : "—";
 }
 
 // A server action that is cut off (dev server recompiling or restarting, the
@@ -101,17 +104,44 @@ function formatBreadthCount(value) {
 
 function HeroPhoto({ src, alt }) {
   const [failed, setFailed] = useState(false);
+  const [fit, setFit] = useState("contain");
   const optimize = !failed && isHomeHeroPhoto(src);
   return (
     <Image
       src={src}
       alt={alt}
-      className="w-100 h-100 d-block border rounded-2 object-fit-cover"
+      className={`w-100 h-100 d-block border rounded-2 object-fit-${fit}`}
       {...homeHeroImageProps}
       unoptimized={!optimize}
       priority
       fetchPriority="high"
+      onLoad={(event) => {
+        const image = event.currentTarget;
+        setFit(
+          image.naturalWidth / image.naturalHeight <= 1.3 ? "contain" : "cover",
+        );
+      }}
       onError={optimize ? () => setFailed(true) : undefined}
+    />
+  );
+}
+
+function NewsListPhoto({ src, alt = "", sizes = "80px" }) {
+  const [fit, setFit] = useState("contain");
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      className={`object-fit-${fit}`}
+      onLoad={(event) => {
+        const image = event.currentTarget;
+        setFit(
+          image.naturalWidth / image.naturalHeight <= 1.3 ? "contain" : "cover",
+        );
+      }}
     />
   );
 }
@@ -173,9 +203,8 @@ function MarketActionTabbedTable({
   return (
     <article>
       <div
-        className={`d-flex flex-column align-items-start gap-2 ${
-          tabVariant === "underline" ? "" : "mb-2"
-        }`}
+        className={`d-flex flex-column align-items-start gap-2 ${tabVariant === "underline" ? "" : "mb-2"
+          }`}
       >
         {showTitle && (
           <PressableLink
@@ -213,11 +242,10 @@ function MarketActionTabbedTable({
                     onTabChange?.(tab.key);
                   }}
                   style={{ fontSize: "15px" }}
-                  className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
-                    isActive
-                      ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
-                      : "text-body-secondary fw-normal"
-                  }`}
+                  className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${isActive
+                    ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
+                    : "text-body-secondary fw-normal"
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -314,10 +342,10 @@ function weeklySectorCode(group) {
 function weeklySectorName(group) {
   return String(
     group?.sector ??
-      group?.sectorName ??
-      group?.SectorName ??
-      group?.name ??
-      "",
+    group?.sectorName ??
+    group?.SectorName ??
+    group?.name ??
+    "",
   ).trim();
 }
 
@@ -600,16 +628,16 @@ const marketScanTableGroups = [
     title: "Top Rating Stocks",
     tabs: [
       {
-        key: "fundamental",
-        label: "Top Fundamental",
-        href: "/screener/top-fundamental-rating",
-        params: { scan: "fundamental" },
-      },
-      {
         key: "technical",
         label: "Top Technical",
         href: "/screener/top-technical-rating",
         params: { scan: "technical" },
+      },
+      {
+        key: "fundamental",
+        label: "Top Fundamental",
+        href: "/screener/top-fundamental-rating",
+        params: { scan: "fundamental" },
       },
     ],
   },
@@ -1149,7 +1177,7 @@ function getCalendarWeekStart(dateString) {
 function addCalendarWeekdays(dateString, count) {
   let key = dateString;
   const step = count < 0 ? -1 : 1;
-  for (let moved = 0; moved < Math.abs(count); ) {
+  for (let moved = 0; moved < Math.abs(count);) {
     key = addDaysToCalendarDate(key, step);
     const day = new Date(`${key}T00:00:00`).getDay();
     if (day !== 0 && day !== 6) moved += 1;
@@ -1368,16 +1396,16 @@ export function HomeDashboard({
       ...(hasInitialMarketNews
         ? []
         : [
-            [
-              "market-news",
-              (data) => {
-                setMarketNews(Array.isArray(data) ? data : []);
-                setLoadedNewsCategories((current) =>
-                  new Set(current).add("all"),
-                );
-              },
-            ],
-          ]),
+          [
+            "market-news",
+            (data) => {
+              setMarketNews(Array.isArray(data) ? data : []);
+              setLoadedNewsCategories((current) =>
+                new Set(current).add("all"),
+              );
+            },
+          ],
+        ]),
       ["fii-dii", async () => loadFiiDiiData(false)],
       ["ipo", setOpenIpoRows],
       [
@@ -1487,7 +1515,9 @@ export function HomeDashboard({
             signal: controller.signal,
           });
           if (!response.ok) {
-            throw new Error(`News request failed with status ${response.status}`);
+            throw new Error(
+              `News request failed with status ${response.status}`,
+            );
           }
           const payload = await response.json();
           if (!Array.isArray(payload?.data)) {
@@ -1524,13 +1554,20 @@ export function HomeDashboard({
   const [activeNewsTab] = useState("all");
 
   // ---------- Latest News ----------
-  const displayNews = useMemo(() => (Array.isArray(marketNews) ? marketNews : []).slice(0, 5), [marketNews]);
+  const displayNews = useMemo(
+    () => (Array.isArray(marketNews) ? marketNews : []).slice(0, 5),
+    [marketNews],
+  );
+  const desktopNews = useMemo(
+    () => (Array.isArray(marketNews) ? marketNews : []).slice(0, 7),
+    [marketNews],
+  );
   const heroNews = displayNews[0] ?? null;
   const gridNews = displayNews.slice(1);
-  const visibleNews = gridNews;
+  const desktopFeatureNews = desktopNews.slice(0, 2);
+  const desktopSideNews = desktopNews.slice(2);
   const readsItems = Array.isArray(mustReadsNews) ? mustReadsNews : [];
   const [readsRef, showReadImages] = useHomeSectionImages();
-  const viewMoreNewsHref = "/news";
 
   const openIpos = useMemo(
     () =>
@@ -1863,9 +1900,8 @@ export function HomeDashboard({
 
       {/* Desktop: fills the card's remaining height. Mobile: fixed max height */}
       <div
-        className={`px-2 pb-2 overflow-y-auto thin-scrollbar ${
-          isMobile ? "" : "flex-grow-1"
-        }`}
+        className={`px-2 pb-2 overflow-y-auto thin-scrollbar ${isMobile ? "" : "flex-grow-1"
+          }`}
         style={isMobile ? { maxHeight: 280 } : { minHeight: 0 }}
       >
         {filteredSectorsForPanel.length === 0 ? (
@@ -1916,24 +1952,31 @@ export function HomeDashboard({
   const [breadthLoading, setBreadthLoading] = useState(false);
   const breadthRequestsRef = useRef(new Set());
   const selectedMarketBreadth = marketBreadthData?.[breadthIndex];
-  const loadMarketBreadth = useCallback(async (index) => {
-    if (!getHomeMarketBreadthAction || breadthRequestsRef.current.has(index)) return;
-    breadthRequestsRef.current.add(index);
-    setBreadthLoading(true);
-    try {
-      const data = await getHomeMarketBreadthAction(index);
-      if (isDashboardMountedRef.current && !isNavigatingAwayRef.current) {
-        setMarketBreadthData((current) => ({ ...(current || {}), [index]: data }));
+  const loadMarketBreadth = useCallback(
+    async (index) => {
+      if (!getHomeMarketBreadthAction || breadthRequestsRef.current.has(index))
+        return;
+      breadthRequestsRef.current.add(index);
+      setBreadthLoading(true);
+      try {
+        const data = await getHomeMarketBreadthAction(index);
+        if (isDashboardMountedRef.current && !isNavigatingAwayRef.current) {
+          setMarketBreadthData((current) => ({
+            ...(current || {}),
+            [index]: data,
+          }));
+        }
+      } catch (error) {
+        logLoadError(`Failed to load ${index} market breadth:`, error);
+      } finally {
+        breadthRequestsRef.current.delete(index);
+        if (isDashboardMountedRef.current) {
+          setBreadthLoading(breadthRequestsRef.current.size > 0);
+        }
       }
-    } catch (error) {
-      logLoadError(`Failed to load ${index} market breadth:`, error);
-    } finally {
-      breadthRequestsRef.current.delete(index);
-      if (isDashboardMountedRef.current) {
-        setBreadthLoading(breadthRequestsRef.current.size > 0);
-      }
-    }
-  }, [getHomeMarketBreadthAction]);
+    },
+    [getHomeMarketBreadthAction],
+  );
 
   useEffect(() => {
     if (!selectedMarketBreadth) loadMarketBreadth(breadthIndex);
@@ -2041,30 +2084,36 @@ export function HomeDashboard({
   const marketScanRequestedRef = useRef(new Set());
   const marketScanSectionRef = useRef(null);
 
-  const loadMarketScanTab = useCallback(async (key) => {
-    const tab = marketScanTabs.find((item) => item.key === key);
-    if (!tab || marketScanRequestedRef.current.has(key)) return;
+  const loadMarketScanTab = useCallback(
+    async (key) => {
+      const tab = marketScanTabs.find((item) => item.key === key);
+      if (!tab || marketScanRequestedRef.current.has(key)) return;
 
-    marketScanRequestedRef.current.add(key);
-    setMarketScanLoading((current) => ({ ...current, [key]: true }));
-    try {
-      const rows = await getMarketScanDataAction?.(tab.params);
-      if (!isDashboardMountedRef.current) return;
-      const scanRows = Array.isArray(rows) ? rows : [];
-      if (!scanRows.length) marketScanRequestedRef.current.delete(key);
-      setMarketScanRows((current) => ({
-        ...current,
-        [key]: scanRows.map((row) => ({ ...row, changePercent: row.percent })),
-      }));
-    } catch (error) {
-      marketScanRequestedRef.current.delete(key);
-      logLoadError(`Failed to load homepage ${key} scan:`, error);
-    } finally {
-      if (isDashboardMountedRef.current) {
-        setMarketScanLoading((current) => ({ ...current, [key]: false }));
+      marketScanRequestedRef.current.add(key);
+      setMarketScanLoading((current) => ({ ...current, [key]: true }));
+      try {
+        const rows = await getMarketScanDataAction?.(tab.params);
+        if (!isDashboardMountedRef.current) return;
+        const scanRows = Array.isArray(rows) ? rows : [];
+        if (!scanRows.length) marketScanRequestedRef.current.delete(key);
+        setMarketScanRows((current) => ({
+          ...current,
+          [key]: scanRows.map((row) => ({
+            ...row,
+            changePercent: row.percent,
+          })),
+        }));
+      } catch (error) {
+        marketScanRequestedRef.current.delete(key);
+        logLoadError(`Failed to load homepage ${key} scan:`, error);
+      } finally {
+        if (isDashboardMountedRef.current) {
+          setMarketScanLoading((current) => ({ ...current, [key]: false }));
+        }
       }
-    }
-  }, [getMarketScanDataAction]);
+    },
+    [getMarketScanDataAction],
+  );
 
   // Load the first tab of each table once the section is near the viewport.
   useEffect(() => {
@@ -2171,9 +2220,8 @@ export function HomeDashboard({
         if (key === "change") {
           return (
             <span
-              className={`d-inline-flex align-items-end fw-normal ${
-                Number(stock.change) < 0 ? "text-danger" : "text-success"
-              }`}
+              className={`d-inline-flex align-items-end fw-normal ${Number(stock.change) < 0 ? "text-danger" : "text-success"
+                }`}
             >
               {Number(stock.change) > 0 ? "+" : ""}
               {formatNumber(stock.change)}
@@ -2269,9 +2317,8 @@ export function HomeDashboard({
           if (key === "change") {
             return (
               <span
-                className={`d-inline-flex align-items-end fw-normal ${
-                  Number(stock.change) < 0 ? "text-danger" : "text-success"
-                }`}
+                className={`d-inline-flex align-items-end fw-normal ${Number(stock.change) < 0 ? "text-danger" : "text-success"
+                  }`}
               >
                 {Number(stock.change) > 0 ? "+" : ""}
                 {formatNumber(stock.change)}
@@ -2388,19 +2435,31 @@ export function HomeDashboard({
     title: "Final Rating",
     headerClassName: `d-none d-md-table-cell ${moverHeaderClass} align-top`,
     cellClassName: `d-none d-md-table-cell ${moverCellClass}`,
-    render: (stock) => (
-      <span
-        className="d-inline-block rounded px-2 py-1 fw-semibold"
-        style={{
-          backgroundColor: "#f3ecdf",
-          color: "#9a6500",
-          minWidth: 50,
-          textAlign: "center",
-        }}
-      >
-        {formatOverallRating(stock.rating)}
-      </span>
-    ),
+    render: (stock) => {
+      const rating = Number(stock.rating);
+      const ratingStatus =
+        rating >= 8
+          ? { label: "Excellent", className: "bg-success bg-opacity-10 text-success" }
+          : rating >= 6
+            ? { label: "Good", className: "bg-primary bg-opacity-10 text-primary" }
+            : rating >= 4
+              ? { label: "Average", className: "bg-warning bg-opacity-10 text-warning-emphasis" }
+              : { label: "Poor", className: "bg-danger bg-opacity-10 text-danger" };
+
+      return (
+        <span
+          className={`d-inline-flex flex-column align-items-center rounded px-2 py-1 fw-semibold ${ratingStatus.className}`}
+          style={{
+            minWidth: 50,
+            textAlign: "center",
+            lineHeight: 1.2,
+          }}
+        >
+          {formatOverallRating(stock.rating)}
+          <span className="small fw-normal">{ratingStatus.label}</span>
+        </span>
+      );
+    },
   };
   const ratingCmpColumn = {
     key: "ratingCmp",
@@ -2425,32 +2484,40 @@ export function HomeDashboard({
             "Efficiency & Safety",
             "Volume Confirmation",
             "Breakout Positioning",
-          ].includes(label) ? "text-wrap" : "text-nowrap"}`}
+          ].includes(label)
+            ? "text-wrap"
+            : "text-nowrap"
+            }`}
           style={{ fontSize: "12px", lineHeight: 1.15 }}
         >
           {label === "Leverage & Liquidity" ? (
             <>
-              Leverage &amp;<br />
+              Leverage &amp;
+              <br />
               Liquidity
             </>
           ) : label === "Earnings Quality" ? (
             <>
-              Earnings<br />
+              Earnings
+              <br />
               Quality
             </>
           ) : label === "Efficiency & Safety" ? (
             <>
-              Efficiency &amp;<br />
+              Efficiency &amp;
+              <br />
               Safety
             </>
           ) : label === "Volume Confirmation" ? (
             <>
-              Volume<br />
+              Volume
+              <br />
               Confirmation
             </>
           ) : label === "Breakout Positioning" ? (
             <>
-              Breakout<br />
+              Breakout
+              <br />
               Positioning
             </>
           ) : (
@@ -2469,34 +2536,25 @@ export function HomeDashboard({
         const ratio = (score / max) * 100;
         const status =
           ratio >= 80
-            ? { label: "Excellent", className: "text-success", barClassName: "bg-success" }
+            ? { label: "Excellent", className: "text-success" }
             : ratio >= 60
-              ? { label: "Good", className: "text-primary", barClassName: "bg-primary" }
+              ? { label: "Good", className: "text-primary" }
               : ratio >= 40
-                ? { label: "Average", className: "text-warning", barClassName: "bg-warning" }
-                : { label: "Poor", className: "text-danger", barClassName: "bg-danger" };
+                ? { label: "Average", className: "text-warning" }
+                : { label: "Poor", className: "text-danger" };
         return (
           <span className="d-flex flex-column align-items-end">
             <span
-              className={`small ${status.className}`}
-              style={{ height: "24px", lineHeight: "24px" }}
+              className="small fw-semibold text-body"
+              style={{ fontSize: "12px", lineHeight: "1.25" }}
             >
-              {status.label}
+              {formatRatingScore(score)}/{formatRatingScore(max)}
             </span>
             <span
-              className="d-flex w-100 align-items-center justify-content-end"
-              style={{ height: "18px" }}
+              className={`small ${status.className}`}
+              style={{ fontSize: "12px", lineHeight: "1.25", marginTop: "4px" }}
             >
-              <span
-                className="progress w-100 rounded-pill"
-                style={{ height: "4px", maxWidth: "52px" }}
-                aria-hidden="true"
-              >
-                <span
-                  className={`progress-bar ${status.barClassName}`}
-                  style={{ width: `${ratio}%` }}
-                />
-              </span>
+              {status.label}
             </span>
           </span>
         );
@@ -2551,9 +2609,9 @@ export function HomeDashboard({
         const lotSize = Number(ipo.lotSize);
         const amount =
           Number.isFinite(price) &&
-          price > 0 &&
-          Number.isFinite(lotSize) &&
-          lotSize > 0
+            price > 0 &&
+            Number.isFinite(lotSize) &&
+            lotSize > 0
             ? `₹${investmentFormatter.format(price * lotSize)}`
             : "Not announced";
         return (
@@ -2672,240 +2730,161 @@ export function HomeDashboard({
         </div>
       </section>
 
-      <HomeAdBanner format="billboard" />
+      <div className="d-none">
+        <HomeAdBanner format="billboard" />
+      </div>
 
       <BootstrapPageShell>
         {/* ============================================================
             ROW 2 — News, IPO, Breadth (col-xl-9)  |  Sidebar (col-xl-3)
         ============================================================ */}
-        <div className="row g-3 mb-4 align-items-start ">
+        <div className="row gx-3 align-items-start">
           {/* News */}
-          <div className="col-12 col-xl-9 d-flex flex-column ">
-            <div
-              // className="rounded-3 bg-body p-3"
-              style={{ order: marketLive?.isMarketOpen === false ? -4 : 1 }}
-            >
-              <div className="">
-                <h2 className="fs-4 fw-semibold mb-2 pb-1 text-nowrap">
-                  <PressableLink
-                    href="/news"
-                    className="text-decoration-none text-body-emphasis title-link"
-                  >
-                    Latest News
-                    <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
-                  </PressableLink>
-                </h2>
-              </div>
-
-              {!loadedNewsCategories.has(activeNewsTab) ||
-              loadingNewsCategory === activeNewsTab ? (
-                <div
-                  className="text-secondary small py-5 text-center d-flex flex-column align-items-center justify-content-center gap-2"
-                  role="status"
-                >
-                  <div
-                    className="spinner-border spinner-border-sm text-primary"
-                    role="status"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Loading{" "}
-                    {activeNewsTab === "all"
-                      ? "latest"
-                      : (newsCategories.find((c) => c.slug === activeNewsTab)
-                          ?.name ?? activeNewsTab)}{" "}
-                    news…
-                  </span>
-                </div>
-              ) : activeNewsTab !== "all" && newsCategoryError ? (
-                <div className="text-secondary small py-4 text-center border rounded-3">
-                  <p className="mb-2">{newsCategoryError}</p>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                    onClick={() => setNewsRetryCount((count) => count + 1)}
-                  >
-                    Retry
-                  </button>
-                </div>
-              ) : displayNews.length === 0 ? (
-                <div className="text-secondary small py-4 text-center border rounded-3">
-                  {activeNewsTab === "all"
-                    ? "No news available right now."
-                    : `No ${
-                        newsCategories.find((c) => c.slug === activeNewsTab)
-                          ?.name ?? activeNewsTab
-                      } news available right now.`}
-                </div>
-              ) : (
-                <>
-                  {heroNews && (
-                    <article className="mb-md-4 mt-0 mt-md-3">
-                      <div className="d-md-none">
-                        <div className="row g-3 align-items-start py-3 border-bottom">
-                          <div className="col-4">
-                            <PressableLink
-                              href={newsHref(
-                                heroNews,
-                                activeNewsTab === "all"
-                                  ? undefined
-                                  : activeNewsTab,
-                              )}
-                              className="d-block text-decoration-none"
-                              aria-label={heroNews.title}
-                            >
-                              <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body">
-                                {heroNews.image ? (
-                                  <Image
-                                    src={heroNews.image}
-                                    alt={heroNews.title}
-                                    className="w-100 border h-100 rounded-2 object-fit-cover"
-                                    fill
-                                    sizes="33vw"
-                                  />
-                                ) : (
-                                  <div className="w-100 h-100 bg-body-secondary d-flex align-items-center justify-content-center">
-                                    <i className="fa-regular fa-image text-secondary" />
-                                  </div>
-                                )}
-                              </div>
-                            </PressableLink>
-                          </div>
-                          <div className="col">
-                            <PressableLink
-                              href={newsHref(
-                                heroNews,
-                                activeNewsTab === "all"
-                                  ? undefined
-                                  : activeNewsTab,
-                              )}
-                              className="d-block text-decoration-none text-body"
-                            >
-                              <h3 className="fw-semibold fs-6 lh-sm mb-1 text-body">
-                                {heroNews.title}
-                              </h3>
-                            </PressableLink>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-none d-md-block">
+          <div className="col-12 col-xl-9">
+            <div className="row gx-4 align-items-start">
+              <div
+                className="col-12"
+                style={{ order: marketLive?.isMarketOpen === false ? -4 : 1 }}
+              >
+                <div className="d-lg-none">
+                  <h2 className="fs-4 fw-semibold mb-2 pb-1 text-nowrap">
+                    <PressableLink
+                      href="/news"
+                      className="text-decoration-none text-body-emphasis title-link"
+                    >
+                      Latest News{" "}
+                      <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
+                    </PressableLink>
+                  </h2>
+                  {!loadedNewsCategories.has(activeNewsTab) ||
+                    loadingNewsCategory === activeNewsTab ? (
+                    <div
+                      className="text-secondary small py-5 text-center"
+                      role="status"
+                    >
+                      Loading latest news...
+                    </div>
+                  ) : activeNewsTab !== "all" && newsCategoryError ? (
+                    <div className="text-secondary small py-4 text-center">
+                      <p className="mb-2">{newsCategoryError}</p>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-secondary"
+                        onClick={() => setNewsRetryCount((count) => count + 1)}
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  ) : !heroNews ? (
+                    <div className="text-secondary small py-4 text-center">
+                      No news available right now.
+                    </div>
+                  ) : (
+                    <>
+                      <PressableLink
+                        href={newsHref(
+                          heroNews,
+                          activeNewsTab === "all" ? undefined : activeNewsTab,
+                        )}
+                        className="row g-3 align-items-start py-3 border-bottom text-decoration-none text-body"
+                      >
+                        <span className="col-4">
+                          <span className="ratio ratio-16x9 d-block overflow-hidden rounded-2 bg-body-secondary">
+                            {heroNews.image ? (
+                              <NewsListPhoto
+                                src={heroNews.image}
+                                alt={heroNews.title}
+                                sizes="33vw"
+                              />
+                            ) : null}
+                          </span>
+                        </span>
+                        <span className="col">
+                          <span className="d-block fw-semibold lh-sm">
+                            {heroNews.title}
+                          </span>
+                        </span>
+                      </PressableLink>
+                      {gridNews.map((item, index) => (
                         <PressableLink
+                          key={item.id ?? item.slug}
                           href={newsHref(
-                            heroNews,
+                            item,
                             activeNewsTab === "all" ? undefined : activeNewsTab,
                           )}
-                          className="text-decoration-none text-body"
+                          className={`row g-3 align-items-start py-3 text-decoration-none text-body${index === gridNews.length - 1 ? "" : " border-bottom"}`}
                         >
-                          <div className="row g-0 align-items-stretch">
-                            <div className="col-12 col-md-5">
-                              <div className="pe-md-4">
-                                <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body">
-                                  {heroNews.image ? (
-                                    <HeroPhoto
-                                      key={heroNews.image}
-                                      src={heroNews.image}
-                                      alt={heroNews.title}
-                                    />
-                                  ) : (
-                                    <div className="w-100 h-100 bg-body-secondary d-flex align-items-center justify-content-center">
-                                      <i className="fa-regular fa-image fa-2x text-secondary" />
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-12 col-md-7">
-                              <div className="h-100 d-flex flex-column justify-content-start pt-3 pt-md-0">
-                                <h3 className="fw-bold fs-3 mb-3 text-body-emphasis title-link">
-                                  {heroNews.title}
-                                </h3>
-                                {heroNews.excerpt && (
-                                  <p
-                                    className="text-body-secondary mb-0 lh-base fs-6"
-                                    style={{
-                                      display: "-webkit-box",
-                                      WebkitLineClamp: 3,
-                                      WebkitBoxOrient: "vertical",
-                                      overflow: "hidden",
-                                    }}
-                                  >
-                                    {heroNews.excerpt}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
+                          <span className="col-4">
+                            <span className="ratio ratio-16x9 d-block overflow-hidden rounded-2 bg-body-secondary">
+                              {item.image ? (
+                                <NewsListPhoto
+                                  src={item.image}
+                                  alt={item.title}
+                                  sizes="33vw"
+                                />
+                              ) : null}
+                            </span>
+                          </span>
+                          <span className="col">
+                            <span className="d-block fw-semibold lh-sm">
+                              {item.title}
+                            </span>
+                          </span>
+                        </PressableLink>
+                      ))}
+                      <div className="mt-3 text-center">
+                        <PressableLink
+                          href="/news"
+                          className="text-primary text-decoration-none fw-semibold small"
+                        >
+                          View more news{" "}
+                          <i className="fa-solid fa-chevron-right ms-1 small" />
                         </PressableLink>
                       </div>
-                    </article>
+                    </>
                   )}
+                </div>
 
-                  {gridNews.length > 0 && (
-                    <div>
-                      {/* Mobile */}
-                      <div className="d-block d-md-none mt-2">
-                        {visibleNews.map((item, index) => (
+                <div className="d-none d-lg-block">
+                  <h2 className="h4 fw-bold mb-3">
+                    <PressableLink
+                      href="/news"
+                      className="text-decoration-none text-body-emphasis title-link"
+                    >
+                      Latest News{" "}
+                      <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
+                    </PressableLink>
+                  </h2>
+                  {!loadedNewsCategories.has(activeNewsTab) ||
+                    loadingNewsCategory === activeNewsTab ? (
+                    <div
+                      className="text-secondary small py-5 text-center"
+                      role="status"
+                    >
+                      Loading latest news...
+                    </div>
+                  ) : activeNewsTab !== "all" && newsCategoryError ? (
+                    <div className="text-secondary small py-4 text-center">
+                      <p className="mb-2">{newsCategoryError}</p>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-secondary"
+                        onClick={() => setNewsRetryCount((count) => count + 1)}
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  ) : !desktopNews.length ? (
+                    <p className="text-secondary small py-4 mb-0">
+                      No news available right now.
+                    </p>
+                  ) : (
+                    <>
+                      <div className="row g-3">
+                        {desktopFeatureNews.map((item) => (
                           <article
                             key={item.id ?? item.slug}
-                            className={`row g-3 align-items-start py-3${
-                              index === visibleNews.length - 1
-                                ? ""
-                                : " border-bottom"
-                            }`}
-                          >
-                            <div className="col-4">
-                              <PressableLink
-                                href={newsHref(
-                                  item,
-                                  activeNewsTab === "all"
-                                    ? undefined
-                                    : activeNewsTab,
-                                )}
-                                className="d-block text-decoration-none"
-                                aria-label={item.title}
-                              >
-                                <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body">
-                                  {item.image ? (
-                                    <Image
-                                      src={item.image}
-                                      alt={item.title}
-                                      className="w-100 border h-100 rounded-2 object-fit-cover"
-                                      fill
-                                      sizes="33vw"
-                                    />
-                                  ) : (
-                                    <div className="w-100 h-100 bg-body-secondary d-flex align-items-center justify-content-center">
-                                      <i className="fa-regular fa-image text-secondary" />
-                                    </div>
-                                  )}
-                                </div>
-                              </PressableLink>
-                            </div>
-                            <div className="col">
-                              <PressableLink
-                                href={newsHref(
-                                  item,
-                                  activeNewsTab === "all"
-                                    ? undefined
-                                    : activeNewsTab,
-                                )}
-                                className="d-block text-decoration-none text-body"
-                              >
-                                <h3 className="fw-semibold fs-6 lh-sm mb-1 text-body">
-                                  {item.title}
-                                </h3>
-                              </PressableLink>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-
-                      {/* Desktop */}
-                      <div className="row g-4 d-none d-md-flex">
-                        {visibleNews.map((item) => (
-                          <article
-                            key={item.id ?? item.slug}
-                            className="col-12 col-sm-6 col-md-3"
+                            className="col-xl d-flex flex-column"
                           >
                             <PressableLink
                               href={newsHref(
@@ -2914,571 +2893,621 @@ export function HomeDashboard({
                                   ? undefined
                                   : activeNewsTab,
                               )}
-                              className="text-decoration-none text-body d-block h-100"
+                              className="d-block text-decoration-none text-body"
                             >
-                              <div className="position-relative mb-2">
+                              <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-secondary">
                                 {item.image ? (
-                                  <Image
+                                  <HeroPhoto
+                                    key={item.image}
                                     src={item.image}
                                     alt={item.title}
-                                    className="w-100 border rounded-2 object-fit-cover"
-                                    width={220}
-                                    height={105}
-                                    sizes="(max-width: 1199px) 25vw, 220px"
                                   />
-                                ) : (
-                                  <div
-                                    className="w-100 bg-body-secondary d-flex align-items-center justify-content-center"
-                                    style={{ height: "120px" }}
-                                  >
-                                    <i className="fa-regular fa-image fa-xl text-secondary" />
-                                  </div>
-                                )}
-                                {formatCategory(
-                                  item,
-                                  activeNewsTab === "all"
-                                    ? undefined
-                                    : activeNewsTab,
-                                ) && (
-                                  <span className="position-absolute bottom-0 start-0 ms-2 mb-2 badge bg-dark bg-opacity-75 text-white rounded-2 px-2 py-1 small text-nowrap">
-                                    {formatCategory(
-                                      item,
-                                      activeNewsTab === "all"
-                                        ? undefined
-                                        : activeNewsTab,
-                                    )}
-                                  </span>
-                                )}
+                                ) : null}
                               </div>
-                              <p
-                                className="fw-semibold mb-0 text-body-emphasis title-link"
-                                style={{ fontSize: "14px" }}
-                              >
-                                {item.title}
-                              </p>
+                              <div className="pt-2">
+                                <h3
+                                  className="fs-5 fw-bold mb-2 text-body-emphasis title-link"
+                                  style={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 2,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                  }}
+                                >
+                                  {item.title}
+                                </h3>
+                                {item.excerpt ? (
+                                  <p
+                                    className="small text-secondary mb-0"
+                                    style={{
+                                      display: "-webkit-box",
+                                      WebkitLineClamp: 3,
+                                      WebkitBoxOrient: "vertical",
+                                      overflow: "hidden",
+                                    }}
+                                  >
+                                    {item.excerpt}
+                                  </p>
+                                ) : null}
+                              </div>
                             </PressableLink>
+                            <div className="mt-auto pt-3">
+                              <NewsRelatedStocks
+                                post={item}
+                                stockCardClassName="bg-primary bg-opacity-10 primary-hover"
+                              />
+                            </div>
                           </article>
                         ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="mt-0 mt-md-4 mb-0 text-center">
-                    <PressableLink
-                      href={viewMoreNewsHref}
-                      className="text-primary text-decoration-none fw-semibold small"
-                    >
-                      View more news
-                      <i className="fa-solid fa-chevron-right ms-1 small" />
-                    </PressableLink>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div
-              className={
-                marketLive?.isMarketOpen === false ? "mt-4 mb-4" : "mb-4"
-              }
-              style={{ order: marketLive?.isMarketOpen === false ? -3 : -1 }}
-            >
-              <div className="overflow-hidden d-flex flex-column">
-                {/* One card: Market Breadth on top, Market Action table below */}
-                <div className="rounded-3 border bg-body overflow-hidden">
-                  {/* Body: gauge + counts on the left, sector tiles on the right */}
-                  <div className="row g-0 flex-grow-1 border-bottom bg-body overflow-hidden mx-0">
-                    {/* Market Breadth */}
-                    <div className="col-12 col-lg-6 d-flex flex-column border-end p-3">
-                      {/* Section title + exchange switch (the Market Breadth
-                        "View More" link sits below the sector tiles) */}
-                      <div className="d-flex align-items-center justify-content-between gap-2 flex-column flex-sm-row">
-                        <h2 className="fs-4 fw-semibold mb-0 text-nowrap align-self-start">
-                          <PressableLink
-                            href="/market-today"
-                            className="text-decoration-none text-body-emphasis title-link"
-                          >
-                            Market Today <i className="fa-solid fa-chevron-right fa-xs text-muted" />
-                          </PressableLink>
-                        </h2>
-                        <div
-                          className="d-flex align-items-center gap-1 align-self-stretch align-self-sm-auto overflow-x-auto hide-scrollbar"
-                          role="group"
-                          aria-label="Market breadth index"
-                        >
-                          {[
-                            { key: "NIFTY 50", label: "Nifty 50" },
-                            { key: "BANKNIFTY", label: "Bank Nifty" },
-                            { key: "SENSEX", label: "Sensex" },
-                          ].map(({ key, label }) => {
-                            const isActive = breadthIndex === key;
-
-                            return (
-                              <button
-                                key={key}
-                                type="button"
-                                aria-pressed={isActive}
-                                onClick={() => setBreadthIndex(key)}
-                                style={{
-                                  fontSize: "12px",
-                                  border: 0,
-                                  borderRadius: "7px",
-                                  padding: "6px 10px",
-                                  whiteSpace: "nowrap",
-                                }}
-                                className={`btn btn-sm ${isActive ? "btn-primary text-white" : "text-secondary"}`}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Gauge */}
-                      <div className="row g-0 align-items-center flex-grow-1 pt-1 pb-0">
-                        <div className="col-8 pe-2">
-                          <div className="d-flex flex-column align-items-center">
-                            <svg
-                              viewBox="0 0 240 145"
-                              className="w-100 d-block"
-                              style={{ maxWidth: 300 }}
-                              role="img"
-                              aria-label={`Breadth gauge: ${(gaugeShare * 100).toFixed(1)}% of stocks are advancing`}
+                        <aside className="col-xl-5 border-start ps-xl-3 d-flex flex-column">
+                          {desktopSideNews.map((item, index) => (
+                            <PressableLink
+                              key={item.id ?? item.slug}
+                              href={newsHref(
+                                item,
+                                activeNewsTab === "all"
+                                  ? undefined
+                                  : activeNewsTab,
+                              )}
+                              className={`d-flex align-items-start gap-3 py-2 flex-grow-1 text-decoration-none text-body${index === desktopSideNews.length - 1 ? "" : " border-bottom"}`}
                             >
-                              <path
-                                d={gaugeArc(0, 1)}
-                                fill="none"
-                                stroke="var(--bs-danger)"
-                                strokeWidth={16}
-                                strokeLinecap="round"
-                              />
-                              {/* Zone ticks at 40% and 60% */}
-                              {[0.4, 0.6].map((t) => {
-                                const [x1, y1] = gaugePoint(t, 86);
-                                const [x2, y2] = gaugePoint(t, 104);
-                                return (
-                                  <line
-                                    key={t}
-                                    x1={x1}
-                                    y1={y1}
-                                    x2={x2}
-                                    y2={y2}
-                                    stroke="var(--bs-body-bg)"
-                                    strokeWidth={3}
-                                  />
-                                );
-                              })}
-                              <path
-                                d={gaugeArc(0, Math.max(0.001, gaugeShare))}
-                                fill="none"
-                                stroke="var(--bs-success)"
-                                strokeWidth={16}
-                                strokeLinecap="round"
-                              />
-                              <circle
-                                cx={gaugeKnob[0].toFixed(1)}
-                                cy={gaugeKnob[1].toFixed(1)}
-                                r={10}
-                                fill="var(--bs-body-bg)"
-                                stroke="var(--bs-emphasis-color)"
-                                strokeWidth={4}
-                              />
-                              <text
-                                x="120"
-                                y="104"
-                                textAnchor="middle"
-                                fill="var(--bs-emphasis-color)"
-                                fontSize="30"
-                                fontWeight="600"
+                              <span
+                                className="position-relative flex-shrink-0 overflow-hidden rounded-2 bg-body-secondary"
+                                style={{ width: 80, height: 46 }}
                               >
-                                {(gaugeShare * 100).toFixed(1)}%
-                              </text>
-                              <text
-                                x="120"
-                                y="124"
-                                textAnchor="middle"
-                                fill="var(--bs-secondary-color)"
-                                fontSize="12"
+                                {item.image ? (
+                                  <NewsListPhoto src={item.image} />
+                                ) : null}
+                              </span>
+                              <span
+                                className="fw-semibold lh-sm title-link"
+                                style={{ minWidth: 0, flex: 1 }}
                               >
-                                advancing
-                              </text>
-                            </svg>
+                                <span
+                                  style={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 2,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                  }}
+                                >
+                                  {item.title}
+                                </span>
+                                <small className="d-block mt-1 text-secondary fw-normal">
+                                  {formatCategory(
+                                    item,
+                                    activeNewsTab === "all"
+                                      ? undefined
+                                      : activeNewsTab,
+                                  ) || "Latest"}
+                                </small>
+                              </span>
+                            </PressableLink>
+                          ))}
+                        </aside>
+                      </div>
+                      <div className="mt-3 text-center">
+                        <PressableLink
+                          href="/news"
+                          className="text-primary text-decoration-none fw-semibold small"
+                        >
+                          View more news{" "}
+                          <i className="fa-solid fa-chevron-right ms-1 small" />
+                        </PressableLink>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div
+                className="col-12 mt-4"
+                style={{ order: marketLive?.isMarketOpen === false ? -3 : -1 }}
+              >
+                <div className="overflow-hidden d-flex flex-column">
+                  {/* One card: Market Breadth on top, Market Action table below */}
+                  <div className="rounded-3 border bg-body overflow-hidden">
+                    {/* Body: gauge + counts on the left, sector tiles on the right */}
+                    <div className="row g-0 flex-grow-1 border-bottom bg-body overflow-hidden mx-0">
+                      {/* Market Breadth */}
+                      <div className="col-12 col-lg-6 d-flex flex-column border-end p-3">
+                        {/* Section title + exchange switch (the Market Breadth
+                        "View More" link sits below the sector tiles) */}
+                        <div className="d-flex align-items-center justify-content-between gap-2 flex-column flex-sm-row">
+                          <h2 className="fs-4 fw-semibold mb-0 text-nowrap align-self-start">
+                            <PressableLink
+                              href="/market-today"
+                              className="text-decoration-none text-body-emphasis title-link"
+                            >
+                              Market Today{" "}
+                              <i className="fa-solid fa-chevron-right fa-xs text-muted" />
+                            </PressableLink>
+                          </h2>
+                          <div
+                            className="d-flex align-items-center gap-1 align-self-stretch align-self-sm-auto overflow-x-auto hide-scrollbar"
+                            role="group"
+                            aria-label="Market breadth index"
+                          >
+                            {[
+                              { key: "NIFTY 50", label: "Nifty 50" },
+                              { key: "BANKNIFTY", label: "Bank Nifty" },
+                              { key: "SENSEX", label: "Sensex" },
+                            ].map(({ key, label }) => {
+                              const isActive = breadthIndex === key;
+
+                              return (
+                                <button
+                                  key={key}
+                                  type="button"
+                                  aria-pressed={isActive}
+                                  onClick={() => setBreadthIndex(key)}
+                                  style={{
+                                    fontSize: "12px",
+                                    border: 0,
+                                    borderRadius: "7px",
+                                    padding: "6px 10px",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                  className={`btn btn-sm ${isActive ? "btn-primary text-white" : "text-secondary"}`}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
-                        <div className="col-4 border-start ps-2">
-                          <div className="d-flex flex-column gap-3">
-                            <div>
-                              <div className="small fw-semibold mb-1">
-                                Breadth gauge
-                              </div>
-                              <div className="fs-6 fw-semibold text-success lh-sm">
-                                {(gaugeShare * 100).toFixed(1)}%{" "}
-                                <span className="small fw-normal text-body">
-                                  of stocks
-                                </span>
-                              </div>
-                              <div className="small text-body">
-                                are advancing
-                              </div>
-                            </div>
-                            <div className="border-top pt-3">
-                              <div className="d-flex align-items-center gap-2">
-                                <i
-                                  className="fa-solid fa-chart-simple fs-5 text-secondary"
-                                  aria-hidden="true"
+
+                        {/* Gauge */}
+                        <div className="row g-0 align-items-center flex-grow-1 pt-1 pb-0">
+                          <div className="col-8 pe-2">
+                            <div className="d-flex flex-column align-items-center">
+                              <svg
+                                viewBox="0 0 240 145"
+                                className="w-100 d-block"
+                                style={{ maxWidth: 300 }}
+                                role="img"
+                                aria-label={`Breadth gauge: ${(gaugeShare * 100).toFixed(1)}% of stocks are advancing`}
+                              >
+                                <path
+                                  d={gaugeArc(0, 1)}
+                                  fill="none"
+                                  stroke="var(--bs-danger)"
+                                  strokeWidth={16}
+                                  strokeLinecap="round"
                                 />
-                                <div>
-                                  <div className="small fw-semibold">
-                                    {breadthLoading && !selectedMarketBreadth
-                                      ? "..."
-                                      : formatBreadthCount(breadthTotal)}
-                                  </div>
-                                  <div className="small text-secondary">
-                                    Stocks traded
+                                {/* Zone ticks at 40% and 60% */}
+                                {[0.4, 0.6].map((t) => {
+                                  const [x1, y1] = gaugePoint(t, 86);
+                                  const [x2, y2] = gaugePoint(t, 104);
+                                  return (
+                                    <line
+                                      key={t}
+                                      x1={x1}
+                                      y1={y1}
+                                      x2={x2}
+                                      y2={y2}
+                                      stroke="var(--bs-body-bg)"
+                                      strokeWidth={3}
+                                    />
+                                  );
+                                })}
+                                <path
+                                  d={gaugeArc(0, Math.max(0.001, gaugeShare))}
+                                  fill="none"
+                                  stroke="var(--bs-success)"
+                                  strokeWidth={16}
+                                  strokeLinecap="round"
+                                />
+                                <circle
+                                  cx={gaugeKnob[0].toFixed(1)}
+                                  cy={gaugeKnob[1].toFixed(1)}
+                                  r={10}
+                                  fill="var(--bs-body-bg)"
+                                  stroke="var(--bs-emphasis-color)"
+                                  strokeWidth={4}
+                                />
+                                <text
+                                  x="120"
+                                  y="104"
+                                  textAnchor="middle"
+                                  fill="var(--bs-emphasis-color)"
+                                  fontSize="30"
+                                  fontWeight="600"
+                                >
+                                  {(gaugeShare * 100).toFixed(1)}%
+                                </text>
+                                <text
+                                  x="120"
+                                  y="124"
+                                  textAnchor="middle"
+                                  fill="var(--bs-secondary-color)"
+                                  fontSize="12"
+                                >
+                                  advancing
+                                </text>
+                              </svg>
+                            </div>
+                          </div>
+                          <div className="col-4 border-start ps-2">
+                            <div className="d-flex flex-column gap-3">
+                              <div>
+                                <div className="small fw-semibold mb-1">
+                                  Breadth gauge
+                                </div>
+                                <div className="fs-6 fw-semibold text-success lh-sm">
+                                  {(gaugeShare * 100).toFixed(1)}%{" "}
+                                  <span className="small fw-normal text-body">
+                                    of stocks
+                                  </span>
+                                </div>
+                                <div className="small text-body">
+                                  are advancing
+                                </div>
+                              </div>
+                              <div className="border-top pt-3">
+                                <div className="d-flex align-items-center gap-2">
+                                  <i
+                                    className="fa-solid fa-chart-simple fs-5 text-secondary"
+                                    aria-hidden="true"
+                                  />
+                                  <div>
+                                    <div className="small fw-semibold">
+                                      {breadthLoading && !selectedMarketBreadth
+                                        ? "..."
+                                        : formatBreadthCount(breadthTotal)}
+                                    </div>
+                                    <div className="small text-secondary">
+                                      Stocks traded
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Advancing / Declining / Flat */}
-                      <div className="row g-2 mt-auto pt-2">
-                        {breadth.map((b) => (
-                          <div key={b.label} className="col-4">
-                            <div
-                              className={`h-100 rounded-3 p-2 ${b.label === "Advancing" ? "bg-success bg-opacity-10" : b.label === "Declining" ? "bg-danger bg-opacity-10" : "bg-secondary bg-opacity-10"}`}
-                            >
-                              <div className="small text-secondary text-truncate">
-                                {b.label}
-                              </div>
-                              <div className="fw-semibold fs-5 text-body-emphasis mt-1">
-                                {breadthLoading && !selectedMarketBreadth
-                                  ? "..."
-                                  : formatBreadthCount(b.value)}
-                              </div>
+                        {/* Advancing / Declining / Flat */}
+                        <div className="row g-2 mt-auto pt-2">
+                          {breadth.map((b) => (
+                            <div key={b.label} className="col-4">
                               <div
-                                className={`fw-semibold ${
-                                  b.label === "Advancing"
+                                className={`h-100 rounded-3 p-2 ${b.label === "Advancing" ? "bg-success bg-opacity-10" : b.label === "Declining" ? "bg-danger bg-opacity-10" : "bg-secondary bg-opacity-10"}`}
+                              >
+                                <div className="small text-secondary text-truncate">
+                                  {b.label}
+                                </div>
+                                <div className="fw-semibold fs-5 text-body-emphasis mt-1">
+                                  {breadthLoading && !selectedMarketBreadth
+                                    ? "..."
+                                    : formatBreadthCount(b.value)}
+                                </div>
+                                <div
+                                  className={`fw-semibold ${b.label === "Advancing"
                                     ? "text-success"
                                     : b.label === "Declining"
                                       ? "text-danger"
                                       : "text-secondary"
-                                }`}
-                                style={{ fontSize: "12px" }}
-                              >
-                                {breadthPercent(b.value).toFixed(1)}%
+                                    }`}
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  {breadthPercent(b.value).toFixed(1)}%
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Sector advance and decline rows */}
-                    <div className="col-12 col-lg-6 d-flex flex-column p-3">
-                      <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 className="h6 fw-bold mb-0">
-                          Sectoral advance / decline
-                        </h2>
-                        <PressableLink
-                          href="/advance-decline-ratio"
-                          className="small fw-semibold text-primary text-decoration-none text-nowrap"
-                        >
-                          View more{" "}
-                          <i
-                            className="fa-solid fa-chevron-right ms-1"
-                            aria-hidden="true"
-                          />
-                        </PressableLink>
-                      </div>
-                      <div className="small d-flex flex-column flex-grow-1">
-                        {!advanceDeclineLoaded ? (
-                          <div
-                            className="placeholder-glow"
-                            aria-label="Loading sector breadth"
+                      {/* Sector advance and decline rows */}
+                      <div className="col-12 col-lg-6 d-flex flex-column p-3">
+                        <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                          <h2 className="h6 fw-bold mb-0">
+                            Sectoral advance / decline
+                          </h2>
+                          <PressableLink
+                            href="/advance-decline-ratio"
+                            className="small fw-semibold text-primary text-decoration-none text-nowrap"
                           >
-                            {Array.from({ length: 6 }, (_, index) => (
-                              <div key={index} className="py-2 border-bottom">
-                                <div className="d-flex justify-content-between align-items-center mb-2">
-                                  <span className="placeholder rounded col-3" />
-                                  <span className="placeholder rounded col-2" />
-                                </div>
-                                <span
-                                  className="placeholder rounded-pill w-100 d-block"
-                                  style={{ height: 7 }}
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        ) : !advanceDeclineData.length ? (
-                          <div className="small text-secondary py-4 text-center">
-                            Sector breadth is currently unavailable.
-                          </div>
-                        ) : (
-                          [
-                            { name: "Nifty IT", slug: "nifty-it" },
-                            { name: "Nifty Pharma", slug: "nifty-pharma" },
-                            { name: "Nifty Auto", slug: "nifty-auto" },
-                            { name: "Nifty FMCG", slug: "nifty-fmcg" },
-                            { name: "Nifty Realty", slug: "nifty-realty" },
-                            { name: "Nifty Metal", slug: "nifty-metal" },
-                          ]
-                            .map((sector) => {
-                              const data = advanceDeclineData.find(
-                                (item) => item?.name === sector.name,
-                              );
-                              const hasBreadth =
-                                Number.isFinite(data?.advances) &&
-                                Number.isFinite(data?.declines);
-                              const total = hasBreadth
-                                ? data.advances + data.declines
-                                : 0;
-                              const share = total
-                                ? (data.advances / total) * 100
-                                : null;
-
-                              return { ...sector, data, share };
-                            })
-                            .filter(({ data, share }) => data && share !== null)
-                            .sort((a, b) => (b.share ?? -1) - (a.share ?? -1))
-                            .map(({ name, slug, data, share }, index) => (
-                              <div
-                                key={name}
-                                className={`py-1 ${index < 5 ? "border-bottom" : ""}`}
-                              >
-                                <div
-                                  className="d-grid align-items-center gap-2 lh-sm"
-                                  style={{
-                                    gridTemplateColumns:
-                                      "minmax(100px, 1fr) minmax(0, 2fr) 76px",
-                                  }}
-                                >
-                                  <span aria-hidden="true" />
-                                  <div className="d-flex align-items-baseline justify-content-center gap-2">
-                                    <span
-                                      className="fw-bold text-success"
-                                      style={{ fontSize: 14 }}
-                                    >
-                                      {share === null
-                                        ? "—"
-                                        : `${Math.round(share)}%`}
-                                    </span>
-                                    <span className="small text-secondary">
-                                      Advancing
-                                    </span>
+                            View more{" "}
+                            <i
+                              className="fa-solid fa-chevron-right ms-1"
+                              aria-hidden="true"
+                            />
+                          </PressableLink>
+                        </div>
+                        <div className="small d-flex flex-column flex-grow-1">
+                          {!advanceDeclineLoaded ? (
+                            <div
+                              className="placeholder-glow"
+                              aria-label="Loading sector breadth"
+                            >
+                              {Array.from({ length: 6 }, (_, index) => (
+                                <div key={index} className="py-2 border-bottom">
+                                  <div className="d-flex justify-content-between align-items-center mb-2">
+                                    <span className="placeholder rounded col-3" />
+                                    <span className="placeholder rounded col-2" />
                                   </div>
-                                  <span aria-hidden="true" />
-                                </div>
-                                <div
-                                  className="d-grid align-items-center gap-2"
-                                  style={{
-                                    gridTemplateColumns:
-                                      "minmax(100px, 1fr) minmax(0, 2fr) 76px",
-                                  }}
-                                >
-                                  <PressableLink
-                                    href={`/indices/${slug}`}
-                                    className=" fw-semibold text-body text-decoration-none text-truncate primary-hover"
-                                  >
-                                    {name}
-                                  </PressableLink>
-                                  <div
-                                    className="d-flex gap-1"
+                                  <span
+                                    className="placeholder rounded-pill w-100 d-block"
                                     style={{ height: 7 }}
-                                    role="img"
-                                    aria-label={`${name}: ${formatBreadthCount(data?.advances)} advancing, ${formatBreadthCount(data?.declines)} declining`}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          ) : !advanceDeclineData.length ? (
+                            <div className="small text-secondary py-4 text-center">
+                              Sector breadth is currently unavailable.
+                            </div>
+                          ) : (
+                            [
+                              { name: "Nifty IT", slug: "nifty-it" },
+                              { name: "Nifty Pharma", slug: "nifty-pharma" },
+                              { name: "Nifty Auto", slug: "nifty-auto" },
+                              { name: "Nifty FMCG", slug: "nifty-fmcg" },
+                              { name: "Nifty Realty", slug: "nifty-realty" },
+                              { name: "Nifty Metal", slug: "nifty-metal" },
+                            ]
+                              .map((sector) => {
+                                const data = advanceDeclineData.find(
+                                  (item) => item?.name === sector.name,
+                                );
+                                const hasBreadth =
+                                  Number.isFinite(data?.advances) &&
+                                  Number.isFinite(data?.declines);
+                                const total = hasBreadth
+                                  ? data.advances + data.declines
+                                  : 0;
+                                const share = total
+                                  ? (data.advances / total) * 100
+                                  : null;
+
+                                return { ...sector, data, share };
+                              })
+                              .filter(({ data, share }) => data && share !== null)
+                              .sort((a, b) => (b.share ?? -1) - (a.share ?? -1))
+                              .map(({ name, slug, data, share }, index) => (
+                                <div
+                                  key={name}
+                                  className={`py-1 ${index < 5 ? "border-bottom" : ""}`}
+                                >
+                                  <div
+                                    className="d-grid align-items-center gap-2 lh-sm"
+                                    style={{
+                                      gridTemplateColumns:
+                                        "minmax(100px, 1fr) minmax(0, 2fr) 76px",
+                                    }}
                                   >
-                                    <span
-                                      className="bg-success rounded-pill"
-                                      style={{ width: `${share ?? 0}%` }}
-                                    />
-                                    <span className="bg-danger rounded-pill flex-grow-1" />
+                                    <span aria-hidden="true" />
+                                    <div className="d-flex align-items-baseline justify-content-center gap-2">
+                                      <span
+                                        className="fw-bold text-success"
+                                        style={{ fontSize: 14 }}
+                                      >
+                                        {share === null
+                                          ? "—"
+                                          : `${Math.round(share)}%`}
+                                      </span>
+                                      <span className="small text-secondary">
+                                        Advancing
+                                      </span>
+                                    </div>
+                                    <span aria-hidden="true" />
                                   </div>
-                                  <div className="d-flex align-items-center justify-content-end gap-2 small text-nowrap">
-                                    <span className="text-success">
-                                      &#9650;{" "}
-                                      {formatBreadthCount(data?.advances)}
-                                    </span>
-                                    <span className="text-danger">
-                                      &#9660;{" "}
-                                      {formatBreadthCount(data?.declines)}
-                                    </span>
+                                  <div
+                                    className="d-grid align-items-center gap-2"
+                                    style={{
+                                      gridTemplateColumns:
+                                        "minmax(100px, 1fr) minmax(0, 2fr) 76px",
+                                    }}
+                                  >
+                                    <PressableLink
+                                      href={`/indices/${slug}`}
+                                      className=" fw-semibold text-body text-decoration-none text-truncate primary-hover"
+                                    >
+                                      {name}
+                                    </PressableLink>
+                                    <div
+                                      className="d-flex gap-1"
+                                      style={{ height: 7 }}
+                                      role="img"
+                                      aria-label={`${name}: ${formatBreadthCount(data?.advances)} advancing, ${formatBreadthCount(data?.declines)} declining`}
+                                    >
+                                      <span
+                                        className="bg-success rounded-pill"
+                                        style={{ width: `${share ?? 0}%` }}
+                                      />
+                                      <span className="bg-danger rounded-pill flex-grow-1" />
+                                    </div>
+                                    <div className="d-flex align-items-center justify-content-end gap-2 small text-nowrap">
+                                      <span className="text-success">
+                                        &#9650;{" "}
+                                        {formatBreadthCount(data?.advances)}
+                                      </span>
+                                      <span className="text-danger">
+                                        &#9660;{" "}
+                                        {formatBreadthCount(data?.declines)}
+                                      </span>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            ))
-                        )}
+                              ))
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Market Action: one tabbed table for all sizes, like Market Today */}
-                  <section className="p-3 pb-0">
-                    <MarketActionTabbedTable
-                      group={marketActionMergedGroup}
-                      tabVariant="underline"
-                      showTitle={false}
-                      columns={moverColumnsScan}
-                      mobileColumns={moverMobileColumns}
-                      rowsByTab={allMoverRows}
-                      loadingTabs={marketActionLoading}
-                      onTabChange={loadMarketActionTab}
-                      tableStyle={{ width: "100%" }}
-                    />
-                  </section>
+                    {/* Market Action: one tabbed table for all sizes, like Market Today */}
+                    <section className="p-3 pb-0">
+                      <MarketActionTabbedTable
+                        group={marketActionMergedGroup}
+                        tabVariant="underline"
+                        showTitle={false}
+                        columns={moverColumnsScan}
+                        mobileColumns={moverMobileColumns}
+                        rowsByTab={allMoverRows}
+                        loadingTabs={marketActionLoading}
+                        onTabChange={loadMarketActionTab}
+                        tableStyle={{ width: "100%" }}
+                      />
+                    </section>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div
-              className="mt-0 mb-0"
-              style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
-            >
-              <HomeAdBanner format="wide" />
-            </div>
-
-            {/* Today's IPO, below Market Today */}
-            {hasVisibleIpos && (
               <div
-                className="overflow-hidden mb-4 rounded-3 bg-body p-0 pb-0"
+                className="col-12 mt-4 d-none"
                 style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
               >
-                {/* Title, then underline tabs like the Stock Insights table */}
-                <div className="d-flex flex-column align-items-start gap-2">
-                  <h2 className="fs-4 fw-semibold mb-1 mb-0 text-nowrap">
-                    <Link
-                      href="/ipo/open"
-                      prefetch={false}
-                      className="text-decoration-none text-body-emphasis title-link"
+                <HomeAdBanner format="wide" />
+              </div>
+
+              {/* Today's IPO, below Market Today */}
+              {hasVisibleIpos && (
+                <div
+                  className="col-12 mt-4 overflow-hidden rounded-3 bg-body p-0 pb-0"
+                  style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
+                >
+                  {/* Title, then underline tabs like the Stock Insights table */}
+                  <div className="d-flex flex-column align-items-start gap-2">
+                    <h2 className="fs-4 fw-semibold mb-1 mb-0 text-nowrap">
+                      <Link
+                        href="/ipo/open"
+                        prefetch={false}
+                        className="text-decoration-none text-body-emphasis title-link"
+                      >
+                        Today&apos;s IPO
+                        <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
+                      </Link>
+                    </h2>
+                    <nav
+                      className="nav d-flex flex-nowrap gap-3 gap-md-4 border-bottom w-100 overflow-x-auto"
+                      role="tablist"
+                      aria-label="IPO type"
+                      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                     >
-                      Today&apos;s IPO
-                      <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
-                    </Link>
-                  </h2>
-                  <nav
-                    className="nav d-flex flex-nowrap gap-3 gap-md-4 border-bottom w-100 overflow-x-auto"
-                    role="tablist"
-                    aria-label="IPO type"
-                    style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-                  >
-                    {ipoFilterOptions.map((option) => {
-                      const hasData =
-                        (ipoBoardData[option.key]?.length ?? 0) > 0;
-                      if (!hasData) return null;
-                      const isActive = ipoFilter === option.key;
-                      return (
-                        <button
-                          key={option.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => setIpoFilter(option.key)}
-                          style={{ fontSize: "15px" }}
-                          className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${
-                            isActive
+                      {ipoFilterOptions.map((option) => {
+                        const hasData =
+                          (ipoBoardData[option.key]?.length ?? 0) > 0;
+                        if (!hasData) return null;
+                        const isActive = ipoFilter === option.key;
+                        return (
+                          <button
+                            key={option.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setIpoFilter(option.key)}
+                            style={{ fontSize: "15px" }}
+                            className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 border-top-0 border-start-0 border-end-0 px-0 py-2 bg-transparent ${isActive
                               ? "active text-body-emphasis border-0 border-bottom border-secondary border-2 fw-semibold"
                               : "text-body-secondary fw-normal"
-                          }`}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
+                              }`}
+                          >
+                            {option.label}
+                          </button>
+                        );
+                      })}
+                    </nav>
+                  </div>
 
-                <div className="border-bottom">
-                  {marketSummaryLoaded && (
-                    <CommonTable
-                      columns={ipoColumns}
-                      compactMobile={false}
-                      data={filteredOpenIpos.slice(0, 5).map((ipo) => ({
-                        ...ipo,
-                        id: ipo.link,
-                      }))}
-                      caption={`${activeIpoFilterLabel} IPOs`}
-                      emptyTitle={`No ${activeIpoFilterLabel} IPOs available`}
-                      emptyMessage="Please check again later."
-                      tableClassName="small screener-stock-table mb-0"
-                      containerClassName="border-0 bg-white"
-                      scrollable={false}
-                      pagination={false}
-                    />
-                  )}
+                  <div className="border-bottom">
+                    {marketSummaryLoaded && (
+                      <CommonTable
+                        columns={ipoColumns}
+                        compactMobile={false}
+                        data={filteredOpenIpos.slice(0, 5).map((ipo) => ({
+                          ...ipo,
+                          id: ipo.link,
+                        }))}
+                        caption={`${activeIpoFilterLabel} IPOs`}
+                        emptyTitle={`No ${activeIpoFilterLabel} IPOs available`}
+                        emptyMessage="Please check again later."
+                        tableClassName="small screener-stock-table mb-0"
+                        containerClassName="border-0 bg-white"
+                        scrollable={false}
+                        pagination={false}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Top Rating Stocks + Near 52 Week High / Low */}
-            {/* One tabbed table for all sizes, like Market Today */}
-            <div
-              // className="rounded-3 bg-body p-3"
-              ref={marketScanSectionRef}
-              style={{ order: marketLive?.isMarketOpen === false ? -1 : 3 }}
-            >
-              <MarketActionTabbedTable
-                group={marketScanMergedGroup}
-                tabVariant="underline"
-                columns={moverColumnsScan}
-                columnsForTab={getMarketScanColumns}
-                mobileColumnsForTab={(tabKey) => {
-                  if (ratingPillarLabels[tabKey]) {
-                    return getMarketScanColumns(tabKey).map((column) =>
+              {/* Top Rating Stocks + Near 52 Week High / Low */}
+              {/* One tabbed table for all sizes, like Market Today */}
+              <div
+                className="col-12 mt-4"
+                ref={marketScanSectionRef}
+                style={{ order: marketLive?.isMarketOpen === false ? -1 : 3 }}
+              >
+                <MarketActionTabbedTable
+                  group={marketScanMergedGroup}
+                  tabVariant="underline"
+                  columns={moverColumnsScan}
+                  columnsForTab={getMarketScanColumns}
+                  mobileColumnsForTab={(tabKey) => {
+                    if (ratingPillarLabels[tabKey]) {
+                      return getMarketScanColumns(tabKey).map((column) =>
                         column.key.startsWith("ratingPillar")
                           ? { ...column, mobileWrap: true }
                           : column,
                       );
-                  }
+                    }
 
-                  if (tabKey === "near52-high" || tabKey === "near52-low") {
-                    const mobileCmp = {
-                      ...moverColumnsScan[1],
-                      mobileTitle: "CMP",
-                      headerClassName: moverColumnsScan[1].headerClassName.replace(
-                        "d-md-none",
-                        "",
-                      ),
-                    };
-                    return [
-                      moverCompanyColumn,
-                      mobileCmp,
-                      { ...moverColumnsScan[5], mobileWrap: true },
-                      { ...moverColumnsScan[6], mobileWrap: true },
-                    ];
-                  }
+                    if (tabKey === "near52-high" || tabKey === "near52-low") {
+                      const mobileCmp = {
+                        ...moverColumnsScan[1],
+                        mobileTitle: "CMP",
+                        headerClassName:
+                          moverColumnsScan[1].headerClassName.replace(
+                            "d-md-none",
+                            "",
+                          ),
+                      };
+                      return [
+                        moverCompanyColumn,
+                        mobileCmp,
+                        { ...moverColumnsScan[5], mobileWrap: true },
+                        { ...moverColumnsScan[6], mobileWrap: true },
+                      ];
+                    }
 
-                  return undefined;
-                }}
-                tableStyleForTab={() => ({
-                  width: "100%",
-                  minWidth: 0,
-                })}
-                scrollableForTab={() => false}
-                lockedColumns={moverColumnsScanLocked}
-                rowsByTab={marketScanRows}
-                loadingTabs={marketScanLoading}
-                onTabChange={loadMarketScanTab}
-                tableStyle={{ width: "100%" }}
-              />
+                    return undefined;
+                  }}
+                  tableStyleForTab={() => ({
+                    width: "100%",
+                    minWidth: 0,
+                  })}
+                  scrollableForTab={() => false}
+                  lockedColumns={moverColumnsScanLocked}
+                  rowsByTab={marketScanRows}
+                  loadingTabs={marketScanLoading}
+                  onTabChange={loadMarketScanTab}
+                  tableStyle={{ width: "100%" }}
+                />
+              </div>
             </div>
           </div>
           {/* Sidebar: FII/DII, Market Calendar, Tools & Screeners */}
-          <StickySidebar as="aside" className="col-12 col-xl-3">
+          <StickySidebar
+            as="aside"
+            className="col-12 col-xl-3 mt-xl-0 mt-4 d-flex flex-column gap-4"
+          >
             <Link
               href="/prediction"
-              className="d-block rounded-3 border bg-body px-3 py-3 mb-3 text-decoration-none"
+              className="d-block rounded-3 border bg-body px-3 py-3 text-decoration-none"
               aria-label="Market Prediction for next trading session"
             >
               <h2 className="fs-6 fw-bold text-body-emphasis mb-2">
-                Market Prediction <i className="fa-solid fa-chevron-right fa-xs text-muted" />
+                Market Prediction{" "}
+                <i className="fa-solid fa-chevron-right fa-xs text-muted" />
               </h2>
               <p className="small fw-semibold text-primary mb-0">
                 Market Prediction for next trading session
               </p>
             </Link>
-            <div className="mt-0">
+            <div>
               <DhanIndexActions />
             </div>
             {/* FII / DII */}
@@ -3486,12 +3515,11 @@ export function HomeDashboard({
             {fiiDiiLoading && !fiiDii && (
               <div
                 aria-hidden="true"
-                className="mt-3"
                 style={{ height: "24.375rem" }}
               />
             )}
             {(fiiDii || initialFiiDiiData) && (
-              <div className="mb-4 mt-4 mb-xl-3 mt-xl-3  ">
+              <div>
                 <div className="rounded-3 border p-3">
                   {fiiDii ? (
                     <>
@@ -3529,7 +3557,7 @@ export function HomeDashboard({
                           className="text-decoration-none text-body"
                         >
                           <h3 className="fs-6 fw-bold mb-0 text-body-emphasis title-link">
-                            Fii Dii (₹ Cr)
+                            FII DII (₹ Cr)
                             <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
                           </h3>
                         </PressableLink>
@@ -3651,7 +3679,7 @@ export function HomeDashboard({
             */}
 
             {/* Market Calendar */}
-            <div className="mt-3">
+            <div>
               <div className="rounded-3 p-3 border">
                 {/* Header: title (links to the full calendar) and month */}
 
@@ -3684,9 +3712,8 @@ export function HomeDashboard({
                       <button
                         key={key}
                         type="button"
-                        className={`btn flex-fill d-flex flex-column align-items-center rounded-3 px-0 py-2 lh-sm ${
-                          isSelected ? "btn-primary" : "border text-body"
-                        }`}
+                        className={`btn flex-fill d-flex flex-column align-items-center rounded-3 px-0 py-2 lh-sm ${isSelected ? "btn-primary" : "border text-body"
+                          }`}
                         aria-pressed={isSelected}
                         aria-label={label}
                         onClick={() => handleCalendarDaySelect(key)}
@@ -3757,16 +3784,16 @@ export function HomeDashboard({
               </div>
             </div>
 
-            <div className="mt-3">
+            <div className="mt-4 d-none">
               <HomeAdBanner format="rectangle" />
             </div>
 
-            <div className="mt-4 mt-xl-3">
+            <div>
               <HomePortfolioPromo initialIndex={1} />
             </div>
 
             {/* Tools & Screeners: in the sidebar, below Market Calendar */}
-            <section className="col-12 mt-3 mt-xl-3">
+            <section className="col-12">
               <div className="border p-3 rounded-3">
                 <div className="h-100 d-flex flex-column">
                   {/* HEADER */}
@@ -3800,11 +3827,10 @@ export function HomeDashboard({
                           style={{ minHeight: "85px" }}
                         >
                           <span
-                            className={`d-flex align-items-center justify-content-center mb-2 ${
-                              pill.color === "warning"
-                                ? "text-warning"
-                                : "text-primary"
-                            }`}
+                            className={`d-flex align-items-center justify-content-center mb-2 ${pill.color === "warning"
+                              ? "text-warning"
+                              : "text-primary"
+                              }`}
                             style={{
                               width: "24px",
                               height: "24px",
@@ -3838,11 +3864,10 @@ export function HomeDashboard({
                         style={{ minHeight: "36px" }}
                       >
                         <span
-                          className={`d-inline-flex align-items-center justify-content-center flex-shrink-0 ${
-                            pill.color === "warning"
-                              ? "text-warning"
-                              : "text-primary"
-                          }`}
+                          className={`d-inline-flex align-items-center justify-content-center flex-shrink-0 ${pill.color === "warning"
+                            ? "text-warning"
+                            : "text-primary"
+                            }`}
                           style={{
                             width: "22px",
                             height: "22px",
@@ -3868,85 +3893,115 @@ export function HomeDashboard({
         </div>
 
         {/* ========== CATEGORY NEWS ========== */}
-        <section
-          className="mb-4 mb-xl-2"
-          aria-labelledby="category-news-heading"
-        >
-          <div className="row g-3 g-xl-4">
-            {homeNewsCategories.map(({ name, slug }) => {
-              const items = (marketNewsByCategory[slug] ?? []).slice(0, 5);
-              const isLoading =
-                !loadedNewsCategories.has(slug) &&
-                loadingNewsCategory === "home-categories";
+        <div className="row mt-4">
+          <section className="col-12" aria-labelledby="category-news-heading">
+            <div className="row g-3 g-xl-4">
+              {homeNewsCategories.map(({ name, slug }) => {
+                const items = (marketNewsByCategory[slug] ?? []).slice(0, 5);
+                const isLoading =
+                  !loadedNewsCategories.has(slug) &&
+                  loadingNewsCategory === "home-categories";
 
-              return (
-                <section
-                  key={slug}
-                  className="col-12 col-xl-3"
-                  aria-labelledby={`home-news-${slug}`}
-                >
-                  <div className="h-100">
-                    <h3
-                      id={`home-news-${slug}`}
-                      className="fs-5 fw-semibold mb-2 pb-2 border-bottom"
-                    >
-                      <PressableLink
-                        href={`/news/${slug}`}
-                        className="text-decoration-none text-body-emphasis title-link"
+                return (
+                  <section
+                    key={slug}
+                    className="col-12 col-xl-3"
+                    aria-labelledby={`home-news-${slug}`}
+                  >
+                    <div className="h-100">
+                      <h3
+                        id={`home-news-${slug}`}
+                        className="fs-5 fw-semibold mb-2 pb-2 border-bottom"
                       >
-                        {name}
-                        <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
-                      </PressableLink>
-                    </h3>
-                    {isLoading ? (
-                      <div
-                        className="text-secondary small py-4 text-center"
-                        role="status"
-                      >
-                        <span
-                          className="spinner-border spinner-border-sm text-primary me-2"
-                          aria-hidden="true"
-                        />
-                        Loading news…
-                      </div>
-                    ) : newsCategoryErrors[slug] ? (
-                      <div className="text-secondary small py-3 text-center">
-                        <p className="mb-2">{newsCategoryErrors[slug]}</p>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-outline-secondary"
-                          onClick={() =>
-                            setNewsRetryCount((count) => count + 1)
-                          }
+                        <PressableLink
+                          href={`/news/${slug}`}
+                          className="text-decoration-none text-body-emphasis title-link"
                         >
-                          Retry
-                        </button>
-                      </div>
-                    ) : items.length === 0 ? (
-                      <p className="text-secondary small py-3 mb-0 text-center">
-                        No news available right now.
-                      </p>
-                    ) : (
-                      <div className="d-flex flex-column">
-                        {items.map((item, index) => (
-                          <article
-                            key={item.id ?? item.slug ?? `${slug}-${index}`}
-                            className={`py-3 py-md-2${index < items.length - 1 ? " border-bottom" : ""}`}
+                          {name}
+                          <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
+                        </PressableLink>
+                      </h3>
+                      {isLoading ? (
+                        <div
+                          className="text-secondary small py-4 text-center"
+                          role="status"
+                        >
+                          <span
+                            className="spinner-border spinner-border-sm text-primary me-2"
+                            aria-hidden="true"
+                          />
+                          Loading news…
+                        </div>
+                      ) : newsCategoryErrors[slug] ? (
+                        <div className="text-secondary small py-3 text-center">
+                          <p className="mb-2">{newsCategoryErrors[slug]}</p>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            onClick={() =>
+                              setNewsRetryCount((count) => count + 1)
+                            }
                           >
-                            <div className="d-md-none">
-                              <PressableLink
-                                href={newsHref(item, slug)}
-                                className="row g-3 align-items-start text-decoration-none text-body"
-                              >
-                                <div className="col-4">
-                                  <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-secondary">
+                            Retry
+                          </button>
+                        </div>
+                      ) : items.length === 0 ? (
+                        <p className="text-secondary small py-3 mb-0 text-center">
+                          No news available right now.
+                        </p>
+                      ) : (
+                        <div className="d-flex flex-column">
+                          {items.map((item, index) => (
+                            <article
+                              key={item.id ?? item.slug ?? `${slug}-${index}`}
+                              className={`py-3 py-md-2${index < items.length - 1 ? " border-bottom" : ""}`}
+                            >
+                              <div className="d-md-none">
+                                <PressableLink
+                                  href={newsHref(item, slug)}
+                                  className="row g-3 align-items-start text-decoration-none text-body"
+                                >
+                                  <div className="col-4">
+                                    <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-secondary">
+                                      {item.image ? (
+                                        <Image
+                                          src={item.image}
+                                          alt={item.title}
+                                          fill
+                                          className="w-100 h-100 object-fit-cover"
+                                          sizes="33vw"
+                                        />
+                                      ) : (
+                                        <div className="w-100 h-100 d-flex align-items-center justify-content-center">
+                                          <i className="fa-regular fa-image text-secondary" />
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="col">
+                                    <h3 className="fw-semibold fs-6 lh-sm mb-1 title-link">
+                                      {item.title}
+                                    </h3>
+                                  </div>
+                                </PressableLink>
+                              </div>
+                              <div className="d-none d-md-block">
+                                <PressableLink
+                                  href={newsHref(item, slug)}
+                                  className="d-flex align-items-center gap-2 text-decoration-none text-body"
+                                >
+                                  <div
+                                    className="flex-shrink-0 overflow-hidden rounded-1 bg-body-secondary"
+                                    style={{ width: "64px", height: "48px" }}
+                                  >
                                     {item.image ? (
                                       <Image
                                         src={item.image}
                                         alt={item.title}
-                                        fill
+                                        width={64}
+                                        height={48}
                                         className="w-100 h-100 object-fit-cover"
-                                        sizes="33vw"
+                                        sizes="64px"
                                       />
                                     ) : (
                                       <div className="w-100 h-100 d-flex align-items-center justify-content-center">
@@ -3954,222 +4009,107 @@ export function HomeDashboard({
                                       </div>
                                     )}
                                   </div>
-                                </div>
-                                <div className="col">
-                                  <h3 className="fw-semibold fs-6 lh-sm mb-1 title-link">
+                                  <span className="small fw-semibold lh-sm title-link">
                                     {item.title}
-                                  </h3>
-                                </div>
-                              </PressableLink>
-                            </div>
-                            <div className="d-none d-md-block">
-                              <PressableLink
-                                href={newsHref(item, slug)}
-                                className="d-flex align-items-center gap-2 text-decoration-none text-body"
-                              >
-                                <div
-                                  className="flex-shrink-0 overflow-hidden rounded-1 bg-body-secondary"
-                                  style={{ width: "64px", height: "48px" }}
-                                >
-                                  {item.image ? (
-                                    <Image
-                                      src={item.image}
-                                      alt={item.title}
-                                      width={64}
-                                      height={48}
-                                      className="w-100 h-100 object-fit-cover"
-                                      sizes="64px"
-                                    />
-                                  ) : (
-                                    <div className="w-100 h-100 d-flex align-items-center justify-content-center">
-                                      <i className="fa-regular fa-image text-secondary" />
-                                    </div>
-                                  )}
-                                </div>
-                                <span className="small fw-semibold lh-sm title-link">
-                                  {item.title}
-                                </span>
-                              </PressableLink>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    )}
-                    {!isLoading && !newsCategoryErrors[slug] && items.length > 0 && (
-                      <div className="mt-2 pt-1 text-center">
-                        <PressableLink
-                          href={`/news/${slug}`}
-                          className="text-primary text-decoration-none fw-semibold small"
-                        >
-                          View more
-                          <i className="fa-solid fa-chevron-right ms-1 small" />
-                        </PressableLink>
-                      </div>
-                    )}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ========== WEEKLY OUTLOOK ========== */}
-        <div className="mb-3">
-          <HomeAdBanner format="leaderboard" />
-        </div>
-        <section className="mb-4" ref={weeklyOutlookRef}>
-          <div className="mt-0 mb-0 rounded-3">
-            <div className="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
-              <PressableLink
-                href="/weekly-outlook"
-                className="text-decoration-none text-body-emphasis"
-              >
-                <h2 className="fs-4 fw-semibold mb-0 d-inline title-link">
-                  Weekly Outlook{" "}
-                  <i className="fa-solid fa-chevron-right fa-xs text-muted" />
-                </h2>
-              </PressableLink>
-
-              {allSectorOutlooks.length > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-outline-primary btn-sm rounded-3 d-md-none ms-auto d-inline-flex align-items-center justify-content-center"
-                  onClick={() => {
-                    loadAllWeeklySectors();
-                    setMobileFiltersOpen(true);
-                  }}
-                  aria-label="Open sector filters"
-                  aria-haspopup="dialog"
-                  aria-expanded={mobileFiltersOpen}
-                >
-                  <i className="fa-solid fa-sliders" />
-                </button>
-              )}
-            </div>
-
-            {allSectorOutlooks.length === 0 ? (
-              <div
-                className="text-secondary text-center py-4"
-                style={{ minHeight: 360 }}
-              >
-                {weeklySectorsFailed ? (
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary btn-sm"
-                    onClick={loadAllWeeklySectors}
-                  >
-                    Retry loading sectors
-                  </button>
-                ) : (
-                  <span role="status">Loading sectors…</span>
-                )}
-              </div>
-            ) : (
-              <div className="row g-4">
-                {/* Desktop Sector Filter */}
-                <div className="d-none d-md-block col-md-3">
-                  {/* The card is pinned to this box, so it matches the height
-                    of the outlook columns instead of setting it */}
-                  <div
-                    className="position-relative h-100"
-                    style={{ minHeight: 360 }}
-                  >
-                    <div
-                      className={`border rounded-3 overflow-hidden d-flex flex-column ${
-                        sectorsPanelOpen
-                          ? "position-absolute top-0 start-0 w-100 h-100"
-                          : ""
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        className="w-100 d-flex align-items-center justify-content-between bg-transparent px-3 py-2 border-0 fw-semibold"
-                        onClick={() => {
-                          if (!sectorsPanelOpen) loadAllWeeklySectors();
-                          setSectorsPanelOpen((prev) => !prev);
-                        }}
-                      >
-                        <span>Sectors</span>
-
-                        <i
-                          className={`fa-solid fa-chevron-${
-                            sectorsPanelOpen ? "up" : "down"
-                          } text-secondary small`}
-                        />
-                      </button>
-
-                      {sectorsPanelOpen && (
-                        <div
-                          className="border-top d-flex flex-column flex-grow-1"
-                          style={{ minHeight: 0 }}
-                        >
-                          {sectorsFilterBody()}
+                                  </span>
+                                </PressableLink>
+                              </div>
+                            </article>
+                          ))}
                         </div>
                       )}
+                      {!isLoading &&
+                        !newsCategoryErrors[slug] &&
+                        items.length > 0 && (
+                          <div className="mt-2 pt-1 text-center">
+                            <PressableLink
+                              href={`/news/${slug}`}
+                              className="text-primary text-decoration-none fw-semibold small"
+                            >
+                              View more
+                              <i className="fa-solid fa-chevron-right ms-1 small" />
+                            </PressableLink>
+                          </div>
+                        )}
                     </div>
-                  </div>
-                </div>
+                  </section>
+                );
+              })}
+            </div>
+          </section>
+        </div>
 
-                {/* Mobile Filter Offcanvas */}
-                {/* Mobile Filter Offcanvas */}
-                {mobileFiltersOpen && (
-                  <div
-                    className="position-fixed top-0 start-0 w-100 h-100 d-md-none"
-                    style={{
-                      zIndex: 1050,
-                      backgroundColor: "rgba(0, 0, 0, 0.45)",
+        {/* ========== WEEKLY OUTLOOK ========== */}
+        <div className="mt-4 d-none">
+          <HomeAdBanner format="leaderboard" />
+        </div>
+        <div className="row mt-4">
+          <section className="col-12" ref={weeklyOutlookRef}>
+            <div className="rounded-3">
+              <div className="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1">
+                <PressableLink
+                  href="/weekly-outlook"
+                  className="text-decoration-none text-body-emphasis"
+                >
+                  <h2 className="fs-4 fw-semibold mb-0 d-inline title-link">
+                    Weekly Outlook{" "}
+                    <i className="fa-solid fa-chevron-right fa-xs text-muted" />
+                  </h2>
+                </PressableLink>
+
+                {allSectorOutlooks.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm rounded-3 d-md-none ms-auto d-inline-flex align-items-center justify-content-center"
+                    onClick={() => {
+                      loadAllWeeklySectors();
+                      setMobileFiltersOpen(true);
                     }}
-                    role="presentation"
-                    onClick={() => setMobileFiltersOpen(false)}
+                    aria-label="Open sector filters"
+                    aria-haspopup="dialog"
+                    aria-expanded={mobileFiltersOpen}
                   >
-                    <div
-                      className="position-absolute top-0 end-0 h-100 overflow-y-auto border-start"
-                      style={{
-                        width: "min(380px, 92vw)",
-                        backgroundColor: "var(--bs-body-bg)",
-                        color: "var(--bs-body-color)",
-                        boxShadow: "-8px 0 30px rgba(0, 0, 0, 0.12)",
-                      }}
-                      role="dialog"
-                      aria-modal="true"
-                      aria-label="Sector filters"
-                      onClick={(event) => event.stopPropagation()}
+                    <i className="fa-solid fa-sliders" />
+                  </button>
+                )}
+              </div>
+
+              {allSectorOutlooks.length === 0 ? (
+                <div
+                  className="text-secondary text-center py-4"
+                  style={{ minHeight: 360 }}
+                >
+                  {weeklySectorsFailed ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary btn-sm"
+                      onClick={loadAllWeeklySectors}
                     >
-                      {/* Header */}
-                      <div className="d-flex align-items-center justify-content-between border-bottom p-3">
-                        <span className="fw-bold text-uppercase small text-body-emphasis">
-                          Filters
-                        </span>
-
-                        <div className="d-flex align-items-center gap-3">
-                          <button
-                            type="button"
-                            className="btn btn-link btn-sm p-0 text-primary text-decoration-none text-uppercase fw-semibold small"
-                            onClick={handleClearSectorFilters}
-                          >
-                            Clear All
-                          </button>
-
-                          <button
-                            type="button"
-                            className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
-                            style={{ width: 36, height: 36 }}
-                            aria-label="Close filters"
-                            onClick={() => setMobileFiltersOpen(false)}
-                          >
-                            <i
-                              className="fa-solid fa-xmark"
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Sectors */}
-                      <div className="border-bottom">
+                      Retry loading sectors
+                    </button>
+                  ) : (
+                    <span role="status">Loading sectors…</span>
+                  )}
+                </div>
+              ) : (
+                <div className="row g-4">
+                  {/* Desktop Sector Filter */}
+                  <div className="d-none d-md-block col-md-3">
+                    {/* The card is pinned to this box, so it matches the height
+                    of the outlook columns instead of setting it */}
+                    <div
+                      className="position-relative h-100"
+                      style={{ minHeight: 360 }}
+                    >
+                      <div
+                        className={`border rounded-3 overflow-hidden d-flex flex-column ${sectorsPanelOpen
+                          ? "position-absolute top-0 start-0 w-100 h-100"
+                          : ""
+                          }`}
+                      >
                         <button
                           type="button"
-                          className="w-100 d-flex align-items-center justify-content-between px-3 py-2 border-0 bg-body text-body fw-semibold"
+                          className="w-100 d-flex align-items-center justify-content-between bg-transparent px-3 py-2 border-0 fw-semibold"
                           onClick={() => {
                             if (!sectorsPanelOpen) loadAllWeeklySectors();
                             setSectorsPanelOpen((prev) => !prev);
@@ -4178,186 +4118,278 @@ export function HomeDashboard({
                           <span>Sectors</span>
 
                           <i
-                            className={`fa-solid fa-chevron-${
-                              sectorsPanelOpen ? "up" : "down"
-                            } text-secondary small`}
+                            className={`fa-solid fa-chevron-${sectorsPanelOpen ? "up" : "down"
+                              } text-secondary small`}
                           />
                         </button>
 
                         {sectorsPanelOpen && (
-                          <div className="bg-body">
-                            {sectorsFilterBody(true)}
+                          <div
+                            className="border-top d-flex flex-column flex-grow-1"
+                            style={{ minHeight: 0 }}
+                          >
+                            {sectorsFilterBody()}
                           </div>
                         )}
                       </div>
                     </div>
                   </div>
-                )}
 
-                {/* Weekly Outlook Content */}
-                <div className="col-12 col-md-9">
-                  {sectorOutlooks.length === 0 ? (
-                    <div className="text-secondary small py-4 text-center border rounded-3">
-                      Select at least 1 sector to view Weekly Outlook.
-                    </div>
-                  ) : (
-                    <div className="row g-4 flex-nowrap flex-md-wrap overflow-x-auto hide-scrollbar pb-2">
-                      {sectorOutlooks.map((group) => (
-                        <div
-                          className="col-9 col-md-4 flex-shrink-0"
-                          key={group.sector}
-                        >
-                          <h3
-                            className="fw-semibold text-uppercase text-body-secondary small mb-3 pb-2 border-bottom"
-                            style={{ borderColor: "var(--bs-emphasis-color)" }}
-                          >
-                            <small>{group.sector}</small>
-                          </h3>
+                  {/* Mobile Filter Offcanvas */}
+                  {/* Mobile Filter Offcanvas */}
+                  {mobileFiltersOpen && (
+                    <div
+                      className="position-fixed top-0 start-0 w-100 h-100 d-md-none"
+                      style={{
+                        zIndex: 1050,
+                        backgroundColor: "rgba(0, 0, 0, 0.45)",
+                      }}
+                      role="presentation"
+                      onClick={() => setMobileFiltersOpen(false)}
+                    >
+                      <div
+                        className="position-absolute top-0 end-0 h-100 overflow-y-auto border-start"
+                        style={{
+                          width: "min(380px, 92vw)",
+                          backgroundColor: "var(--bs-body-bg)",
+                          color: "var(--bs-body-color)",
+                          boxShadow: "-8px 0 30px rgba(0, 0, 0, 0.12)",
+                        }}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Sector filters"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        {/* Header */}
+                        <div className="d-flex align-items-center justify-content-between border-bottom p-3">
+                          <span className="fw-bold text-uppercase small text-body-emphasis">
+                            Filters
+                          </span>
 
-                          <ul className="list-unstyled mb-0">
-                            {weeklySectorLoading[group.sectorCode] ? (
-                              <li className="small text-secondary">
-                                Loading...
-                              </li>
-                            ) : (
-                              group.links.map((link) => (
-                                <li
-                                  key={link.href}
-                                  className="py-3 border-bottom"
-                                >
-                                  <PressableAnchor
-                                    href={link.href}
-                                    className="d-block text-decoration-none primary-hover"
-                                    aria-label={link.label}
-                                  >
-                                    {/* Symbol */}
-                                    <span className="d-block fw-bold text-body-emphasis mb-1">
-                                      {link.symbol}
-                                    </span>
-                                    {/* Title */}
-                                    <span className="d-block small text-body-secondary mb-1">
-                                      {link.symbol} Outlook for the Week
-                                    </span>
-                                    {/* Week range */}
-                                    <span className="d-block text-body-secondary small">
-                                      <small>{WEEK_RANGE}</small>
-                                    </span>
-                                  </PressableAnchor>
-                                </li>
-                              ))
-                            )}
-                          </ul>
+                          <div className="d-flex align-items-center gap-3">
+                            <button
+                              type="button"
+                              className="btn btn-link btn-sm p-0 text-primary text-decoration-none text-uppercase fw-semibold small"
+                              onClick={handleClearSectorFilters}
+                            >
+                              Clear All
+                            </button>
+
+                            <button
+                              type="button"
+                              className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
+                              style={{ width: 36, height: 36 }}
+                              aria-label="Close filters"
+                              onClick={() => setMobileFiltersOpen(false)}
+                            >
+                              <i
+                                className="fa-solid fa-xmark"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
                         </div>
-                      ))}
+
+                        {/* Sectors */}
+                        <div className="border-bottom">
+                          <button
+                            type="button"
+                            className="w-100 d-flex align-items-center justify-content-between px-3 py-2 border-0 bg-body text-body fw-semibold"
+                            onClick={() => {
+                              if (!sectorsPanelOpen) loadAllWeeklySectors();
+                              setSectorsPanelOpen((prev) => !prev);
+                            }}
+                          >
+                            <span>Sectors</span>
+
+                            <i
+                              className={`fa-solid fa-chevron-${sectorsPanelOpen ? "up" : "down"
+                                } text-secondary small`}
+                            />
+                          </button>
+
+                          {sectorsPanelOpen && (
+                            <div className="bg-body">
+                              {sectorsFilterBody(true)}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   )}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
 
-        {/* MUST READS (outside the page shell; same side padding as it) */}
-        <section ref={readsRef} className="mb-4">
-          <div 
-          // className="bg-body p-3 rounded-3"
-          >
-            <div className="d-flex align-items-center justify-content-between mb-2 pb-1">
-              <PressableLink
-                href="/news"
-                className="text-decoration-none d-inline-flex align-items-center"
-              >
-                <h2 className="fs-4 fw-semibold mb-0 text-body-emphasis title-link">
-                  Must Reads
-                  <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
-                </h2>
-              </PressableLink>
-            </div>
-
-            {readsItems.length === 0 && mustReadsLoaded ? (
-              <div className="text-secondary small py-4 text-center border border-secondary">
-                No must-read stories available right now.
-              </div>
-            ) : (
-              <div className="overflow-hidden w-100">
-                <div className="d-md-none">
-                  {readsItems.slice(0, 4).map((item) => (
-                    <MustReadMobileStory
-                      key={`mobile-${item.id ?? item.slug}`}
-                      item={item}
-                      nearby={showReadImages}
-                    />
-                  ))}
-                </div>
-
-                <div
-                  className="row g-3 flex-nowrap flex-lg-wrap overflow-x-auto d-none d-md-flex"
-                  style={{
-                    scrollbarWidth: "none",
-                    msOverflowStyle: "none",
-                  }}
-                >
-                  {readsItems.slice(0, 4).map((item) => (
-                    <div
-                      key={item.id ?? item.slug}
-                      className="col-11 col-md-6 col-lg-3 flex-shrink-0"
-                    >
-                      <PressableLink
-                        href={newsHref(item, MUST_READS_CATEGORY)}
-                        className="text-decoration-none d-block h-100"
-                      >
-                        <article className="h-100 overflow-hidden rounded-3">
+                  {/* Weekly Outlook Content */}
+                  <div className="col-12 col-md-9">
+                    {sectorOutlooks.length === 0 ? (
+                      <div className="text-secondary small py-4 text-center border rounded-3">
+                        Select at least 1 sector to view Weekly Outlook.
+                      </div>
+                    ) : (
+                      <div className="row g-4 flex-nowrap flex-md-wrap overflow-x-auto hide-scrollbar pb-2">
+                        {sectorOutlooks.map((group) => (
                           <div
-                            className="position-relative overflow-hidden rounded-3"
-                            style={{ height: 190 }}
+                            className="col-9 col-md-4 flex-shrink-0"
+                            key={group.sector}
                           >
-                            {item.image ? (
-                              <HomeSectionImage
-                                nearby={showReadImages}
-                                src={item.image}
-                                alt={item.title}
-                                className="w-100 h-100 rounded-3 object-fit-cover"
-                                fill
-                                sizes="(max-width: 991px) 50vw, 25vw"
-                              />
-                            ) : (
-                              <div className="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">
-                                <i className="fa-regular fa-image fa-2x text-white-50" />
-                              </div>
-                            )}
-
-                            <div
-                              className="position-absolute bottom-0 start-0 end-0"
-                              style={{
-                                height: "80px",
-                                background:
-                                  "linear-gradient(transparent, rgba(0,0,0,0.9))",
-                              }}
-                            />
-                          </div>
-
-                          <div className="pt-3 d-flex flex-column">
-                            <h3 className="fw-semibold text-body-emphasis lh-sm fs-6 title-link">
-                              {item.title}
+                            <h3
+                              className="fw-semibold text-uppercase text-body-secondary small mb-3 pb-2 border-bottom"
+                              style={{ borderColor: "var(--bs-emphasis-color)" }}
+                            >
+                              <small>{group.sector}</small>
                             </h3>
 
-                            <div className="mt-auto d-flex align-items-center justify-content-between">
-                              <span></span>
-                            </div>
+                            <ul className="list-unstyled mb-0">
+                              {weeklySectorLoading[group.sectorCode] ? (
+                                <li className="small text-secondary">
+                                  Loading...
+                                </li>
+                              ) : (
+                                group.links.map((link) => (
+                                  <li
+                                    key={link.href}
+                                    className="py-3 border-bottom"
+                                  >
+                                    <PressableAnchor
+                                      href={link.href}
+                                      className="d-block text-decoration-none primary-hover"
+                                      aria-label={link.label}
+                                    >
+                                      {/* Symbol */}
+                                      <span className="d-block fw-bold text-body-emphasis mb-1">
+                                        {link.symbol}
+                                      </span>
+                                      {/* Title */}
+                                      <span className="d-block small text-body-secondary mb-1">
+                                        {link.symbol} Outlook for the Week
+                                      </span>
+                                      {/* Week range */}
+                                      <span className="d-block text-body-secondary small">
+                                        <small>{WEEK_RANGE}</small>
+                                      </span>
+                                    </PressableAnchor>
+                                  </li>
+                                ))
+                              )}
+                            </ul>
                           </div>
-                        </article>
-                      </PressableLink>
-                    </div>
-                  ))}
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* MUST READS (outside the page shell; same side padding as it) */}
+        <div className="row mt-4">
+          <section ref={readsRef} className="col-12">
+            <div
+            // className="bg-body p-3 rounded-3"
+            >
+              <div className="d-flex align-items-center justify-content-between mb-2 pb-1">
+                <PressableLink
+                  href="/news"
+                  className="text-decoration-none d-inline-flex align-items-center"
+                >
+                  <h2 className="fs-4 fw-semibold mb-0 text-body-emphasis title-link">
+                    Must Reads
+                    <i className="fa-solid fa-chevron-right ms-2 fa-xs text-muted" />
+                  </h2>
+                </PressableLink>
               </div>
-            )}
-          </div>
-        </section>
+
+              {readsItems.length === 0 && mustReadsLoaded ? (
+                <div className="text-secondary small py-4 text-center border border-secondary">
+                  No must-read stories available right now.
+                </div>
+              ) : (
+                <div className="overflow-hidden w-100">
+                  <div className="d-md-none">
+                    {readsItems.slice(0, 4).map((item) => (
+                      <MustReadMobileStory
+                        key={`mobile-${item.id ?? item.slug}`}
+                        item={item}
+                        nearby={showReadImages}
+                      />
+                    ))}
+                  </div>
+
+                  <div
+                    className="row g-3 flex-nowrap flex-lg-wrap overflow-x-auto d-none d-md-flex"
+                    style={{
+                      scrollbarWidth: "none",
+                      msOverflowStyle: "none",
+                    }}
+                  >
+                    {readsItems.slice(0, 4).map((item) => (
+                      <div
+                        key={item.id ?? item.slug}
+                        className="col-11 col-md-6 col-lg-3 flex-shrink-0"
+                      >
+                        <PressableLink
+                          href={newsHref(item, MUST_READS_CATEGORY)}
+                          className="text-decoration-none d-block h-100"
+                        >
+                          <article className="h-100 overflow-hidden rounded-3">
+                            <div
+                              className="position-relative overflow-hidden rounded-3"
+                              style={{ height: 190 }}
+                            >
+                              {item.image ? (
+                                <HomeSectionImage
+                                  nearby={showReadImages}
+                                  src={item.image}
+                                  alt={item.title}
+                                  className="w-100 h-100 rounded-3 object-fit-cover"
+                                  fill
+                                  sizes="(max-width: 991px) 50vw, 25vw"
+                                />
+                              ) : (
+                                <div className="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">
+                                  <i className="fa-regular fa-image fa-2x text-white-50" />
+                                </div>
+                              )}
+
+                              <div
+                                className="position-absolute bottom-0 start-0 end-0"
+                                style={{
+                                  height: "80px",
+                                  background:
+                                    "linear-gradient(transparent, rgba(0,0,0,0.9))",
+                                }}
+                              />
+                            </div>
+
+                            <div className="pt-3 d-flex flex-column">
+                              <h3 className="fw-semibold text-body-emphasis lh-sm fs-6 title-link">
+                                {item.title}
+                              </h3>
+
+                              <div className="mt-auto d-flex align-items-center justify-content-between">
+                                <span></span>
+                              </div>
+                            </div>
+                          </article>
+                        </PressableLink>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
 
         {/* Full-width band, outside the page shell */}
-        <StockMarketJournal />
+        <div className="row mt-4">
+          <div className="col-12">
+            <StockMarketJournal />
+          </div>
+        </div>
       </BootstrapPageShell>
     </main>
   );
 }
+

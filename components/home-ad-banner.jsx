@@ -2,7 +2,7 @@ export function HomeAdBanner({ format }) {
   return (
     <a
       href="https://idt.equitypandit.in/login-idt"
-      className={`home-ad-banner home-ad-banner--${format} d-block min-w-0 overflow-hidden text-center mb-3`}
+      className={`home-ad-banner home-ad-banner--${format} d-block min-w-0 overflow-hidden text-center mb-3 ${format === "wide" ? "mt-3" : ""}`}
       aria-label="Happy New Year 2027. Grab the offer for 50% off an IDT subscription."
     >
       <span

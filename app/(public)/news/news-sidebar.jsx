@@ -31,7 +31,7 @@ export default function NewsSidebar({
 }
 
 // Stocks named in the article title or description.
-export function NewsRelatedStocks({ post }) {
+export function NewsRelatedStocks({ post, stockCardClassName = "" }) {
   const cacheRef = useRef(new Map()); // post id -> { source, stocks }
   const [result, setResult] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -93,15 +93,15 @@ export function NewsRelatedStocks({ post }) {
           key={stock.coCode || stock.symbol}
           href={stock.href}
           prefetch={false}
-          className="d-inline-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 small text-body text-decoration-none"
+          className={`d-inline-flex align-items-center justify-content-between gap-3 rounded-3 border px-3 py-2 small text-body text-decoration-none ${stockCardClassName}`}
           style={{ minWidth: 250 }}
         >
-          <span className="d-flex flex-column">
+          <span className="d-flex flex-column" style={{ minWidth: 0 }}>
             <span className="fw-medium text-uppercase">
               {stock.symbol || stock.name}
             </span>
             {stock.symbol ? (
-              <span className="text-muted">{stock.name}</span>
+              <span className="d-block text-muted text-truncate" style={{ maxWidth: 150 }}>{stock.name}</span>
             ) : null}
           </span>
           <span className="d-flex flex-column align-items-end text-nowrap">

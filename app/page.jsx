@@ -165,7 +165,7 @@ function preloadHomeHero(src) {
 // These feeds use fixed public queries and no visitor-specific data.
 const loadLatestNews = createHomeNewsLoader((onHeroImage) =>
   getLatestNews({
-    perPage: 5,
+    perPage: 7,
     timeoutMs: HOME_DATA_TIMEOUT_MS,
     homeCards: true,
     onHeroImage,
@@ -235,11 +235,11 @@ async function getHomeAdvanceDeclineDataSequential(requestOptions) {
       (row) =>
         normalizedName(
           row?.sectorName ??
-            row?.SectorName ??
-            row?.indexName ??
-            row?.IndexName ??
-            row?.name ??
-            row?.Name,
+          row?.SectorName ??
+          row?.indexName ??
+          row?.IndexName ??
+          row?.name ??
+          row?.Name,
         ) === normalizedName(name),
     );
     const index = indices.find(
@@ -710,10 +710,10 @@ async function DashboardContent({ sections }) {
         const pillars = Array.isArray(section?.breakdown?.pillars)
           ? section.breakdown.pillars
           : Object.entries(section?.scores || {}).map(([label, score]) => ({
-              label,
-              score: typeof score === "object" ? score.score : score,
-              max: typeof score === "object" ? score.max : null,
-            }));
+            label,
+            score: typeof score === "object" ? score.score : score,
+            max: typeof score === "object" ? score.max : null,
+          }));
 
         return {
           ...row,
