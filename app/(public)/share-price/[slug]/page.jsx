@@ -8,6 +8,7 @@ import DhanActions from "../../../../components/DhanActions";
 import StockReturnCalculator from "./stock-return-calculator";
 import StockAnalysisClient from "./stock-analysis-client";
 import { asDisplayText } from "./technical-summary";
+import { getSectorRanking } from "./sector-ranking.mjs";
 import HistoricalDataViewToggle from "./historical-data-view-toggle";
 import RatingBreakdownTabs from "./rating-breakdown-tabs";
 import StockSectionNav from "./stock-section-nav";
@@ -48,7 +49,6 @@ export const revalidate = 0;
 // The watchlist occupies its own column beside the stock section nav, so it
 // only needs to stick below the site header.
 const WATCHLIST_OFFSET_SELECTORS = [".site-header"];
-const MAX_SECTOR_STOCKS = 10;
 
 // Per-request dedupe only (not a data cache): generateMetadata and the page
 // both need the company, so the CompanySearch call runs once per request.
@@ -163,7 +163,7 @@ function shortenForSeo(value, maxLength) {
 }
 
 export async function generateMetadata({ params }) {
-  const { slug } = await params;
+  const slug = (await params).slug.replaceAll("%26", "&");
   const company = await getCompany(slug);
   const routeMetadata = createRouteMetadata(`/share-price/${slug}`);
 
@@ -217,7 +217,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function SharePriceDetailPage({ params }) {
-  const { slug } = await params;
+  const slug = (await params).slug.replaceAll("%26", "&");
   const company = await getCompany(slug);
 
   if (!company) {
@@ -249,17 +249,13 @@ export default async function SharePriceDetailPage({ params }) {
     ) || asDisplayText(getValue(company, [
       "BSECode", "bseCode", "Sc_Code", "sc_code", "SC_CODE",
     ]));
+  const ratings = normalizeRatings(coreData.ratings);
+  const { sectorRank, stocks } = getSectorRanking(ratings.sameSectorRanking);
   const sector =
-    asDisplayText(getValue(quote, ["sect_name", "Sector", "sector"])) ||
-    asDisplayText(getValue(company, ["sect_name", "Sector", "sector"]));
-  const relatedStocksData = await getRelatedStocks({
-    sector,
-    coCode,
-    symbol,
-    companyName,
-    ratings: coreData.ratings,
-    price: getNumber(quote, ["Price", "price"]),
-  });
+    ratings.sameSectorRanking?.sectorName ||
+    ratings.sectorName ||
+    getValue(quote, ["sectorName", "sect_name", "Sector", "sector"]) ||
+    getValue(company, ["sectorName", "sect_name", "Sector", "sector"]);
   const isin = asDisplayText(
     getValue(company, ["ISIN", "Isin", "isin", "ISIN_Code"]),
   );
@@ -273,7 +269,6 @@ export default async function SharePriceDetailPage({ params }) {
   );
   const breadcrumbs = buildSharePriceBreadcrumbs(slug, symbol);
   const companyUrl = `${siteUrl}/share-price/${slug}`;
-  const ratings = normalizeRatings(coreData.ratings);
   const showBanners = slug === "adaniports";
   const structuredData = [
     {
@@ -403,8 +398,8 @@ export default async function SharePriceDetailPage({ params }) {
               previousClose={getNumber(quote, ["Oldprice", "OldPrice"])}
               price={price}
               priceDiff={priceDiff}
-              sector={ratings.sectorName || sector}
-              sectorRank={relatedStocksData.sectorRank}
+              sector={sector}
+              sectorRank={sectorRank}
               slug={slug}
               symbol={ratings.symbol || symbol}
               volume={getNumber(quote, ["Volume", "volume"])}
@@ -471,7 +466,15 @@ export default async function SharePriceDetailPage({ params }) {
             symbol={symbol}
           />
 
-          <RelatedStocksSection stocks={relatedStocksData.stocks} sector={sector} />
+          <Suspense fallback={null}>
+            <RelatedStocksSection
+              stocks={stocks}
+              sector={sector}
+              sectorCode={company.sectorCode}
+              coCode={coCode}
+              price={price}
+            />
+          </Suspense>
 
           <Suspense fallback={<div id="faqs" aria-busy="true" />}>
             <StockFaq faqPromise={faqPromise} />
@@ -517,103 +520,34 @@ async function StockFaq({ faqPromise }) {
   );
 }
 
-async function getRelatedStocks({ sector, coCode, symbol, companyName, ratings: currentRatingsPayload, price }) {
-  if (!sector) return { stocks: [], sectorRank: null };
-  const sectors = await settle(
-    getMarketScanSectors({ perPage: 1000, currentPage: 1 }),
-    [],
-  );
-  const normalize = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-  const matchingSector = sectors.find((item) =>
-    normalize(item?.sectorName ?? item?.SectorName ?? item?.name ?? item?.Name) === normalize(sector),
-  );
-  const sectorCode = matchingSector?.sectorCode ?? matchingSector?.SectorCode ?? matchingSector?.code ?? matchingSector?.Code ?? matchingSector?.id;
-  if (sectorCode == null || sectorCode === "") {
-    return { stocks: [], sectorRank: null };
+// The ratings API supplies the ranked peers. Market scans only fill missing prices.
+async function getSectorPrices(sector, sectorCode) {
+  if (!sectorCode && sector) {
+    const sectors = await getMarketScanSectors({ perPage: 1000 });
+    const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const match = sectors.find((item) =>
+      normalize(item?.sectorName ?? item?.SectorName ?? item?.name ?? item?.Name) === normalize(sector),
+    );
+    sectorCode = match?.sectorCode ?? match?.SectorCode ?? match?.code ?? match?.Code ?? match?.id;
   }
+  if (!sectorCode) return new Map();
 
-  const { data: peers } = await settle(
-    getMarketStocks({ sectorCode, perPage: 1000, currentPage: 1 }),
-    { data: [], meta: {} },
-  );
-  const currentCode = String(coCode);
-  const currentSymbol = String(symbol || "").trim().toLowerCase();
-  const visiblePeers = (peers || []).slice(0, MAX_SECTOR_STOCKS);
-  const candidates = visiblePeers
-    .filter((item) => String(item?.coCode ?? item?.Co_Code ?? item?.co_code ?? "") !== currentCode)
-    .filter((item) => String(item?.symbol ?? item?.Symbol ?? "").trim().toLowerCase() !== currentSymbol)
-    .filter((item) => item?.symbol ?? item?.Symbol)
-    .slice(0, MAX_SECTOR_STOCKS - 1);
-
-  const stocks = await Promise.all(candidates.map(async (item) => {
-    const peerCode = item?.coCode ?? item?.Co_Code ?? item?.co_code;
-    const payload = peerCode ? await settle(getStockRatings(peerCode), null) : null;
-    const rating = getRatingsSource(payload);
-    const stockSymbol = asDisplayText(getValue(item, ["symbol", "Symbol"]));
-    const name = asDisplayText(getValue(item, ["coName", "companyName", "name", "CompanyName"])) || stockSymbol;
-    return {
-      symbol: stockSymbol,
-      name,
-      href: `/share-price/${stockSymbol.toLowerCase()}`,
-      technicalRating: getNumber(rating?.technical, ["rating", "rawRating"])
-        ?? getNumber(rating, ["technicalRating", "TechnicalRating", "technical_rating"]),
-      fundamentalRating: getNumber(rating?.fundamental, ["rating", "rawRating"])
-        ?? getNumber(rating, ["fundamentalRating", "FundamentalRating", "fundamental_rating"]),
-      finalRating: getNumber(rating?.final, ["rating", "rawRating"])
-        ?? getNumber(rating, ["finalRating", "FinalRating", "final_rating"]),
-      marketCap: getValue(item, ["mCap", "mcap", "marketCap", "MarketCap", "market_cap"]),
-      marketCapType: getValue(item, ["mCapType", "mcapType", "marketCapType", "MarketCapType", "market_cap_type"]),
-      price: getNumber(item, ["price", "Price", "currentPrice", "current_price", "ltp", "LTP", "close"]),
-    };
-  }));
-
-  const currentRatings = normalizeRatings(currentRatingsPayload);
-  const currentStock = {
-    symbol: asDisplayText(symbol),
-    name: asDisplayText(companyName) || asDisplayText(symbol),
-    href: `/share-price/${String(symbol || "").toLowerCase()}`,
-    technicalRating: currentRatings.technicalRating,
-    fundamentalRating: currentRatings.fundamentalRating,
-    finalRating: currentRatings.finalRating,
-    marketCap: null,
-    marketCapType: null,
-    price,
-  };
-  if (!stocks.some((stock) => stock.symbol.trim().toLowerCase() === currentSymbol)) {
-    stocks.push(currentStock);
-  } else {
-    const peerCurrentIndex = stocks.findIndex((stock) => stock.symbol.trim().toLowerCase() === currentSymbol);
-    stocks[peerCurrentIndex] = { ...stocks[peerCurrentIndex], ...currentStock };
-  }
-  stocks.sort((a, b) => {
-    const ratingA = Number(a.finalRating);
-    const ratingB = Number(b.finalRating);
-    const validA = Number.isFinite(ratingA);
-    const validB = Number.isFinite(ratingB);
-    if (validA !== validB) return validA ? -1 : 1;
-    if (validA && ratingA !== ratingB) return ratingB - ratingA;
-    return a.symbol.localeCompare(b.symbol);
-  });
-  const sortedCurrentIndex = stocks.findIndex((stock) => stock.symbol.trim().toLowerCase() === currentSymbol);
-  const toRankLink = (stock, index) => stock?.symbol
-    ? { rank: index + 1, href: stock.href }
-    : null;
-  const sectorRank = sortedCurrentIndex >= 0
-    ? {
-        current: sortedCurrentIndex + 1,
-        total: stocks.length,
-        previous: sortedCurrentIndex > 0 ? toRankLink(stocks[sortedCurrentIndex - 1], sortedCurrentIndex - 1) : null,
-        next: sortedCurrentIndex < stocks.length - 1 ? toRankLink(stocks[sortedCurrentIndex + 1], sortedCurrentIndex + 1) : null,
-      }
-    : null;
-  return { stocks, sectorRank };
+  const { data } = await getMarketStocks({ sectorCode, perPage: 1000 });
+  return new Map(data.map((item) => [String(item.coCode), item.price]));
 }
 
-function RelatedStocksSection({ stocks, sector }) {
+async function RelatedStocksSection({ stocks, sector, sectorCode, coCode, price }) {
   if (!stocks.length) return null;
+  const prices = stocks.some((stock) => stock.coCode !== coCode && stock.price == null)
+    ? await settle(getSectorPrices(sector, sectorCode), new Map())
+    : new Map();
+  const pricedStocks = stocks.map((stock) => ({
+    ...stock,
+    price: (stock.coCode === coCode ? price : stock.price) ?? prices.get(String(stock.coCode)) ?? null,
+  }));
   return (
     <section className="mt-4" aria-labelledby="related-stocks-heading">
-      <RelatedStocksTable stocks={stocks} sector={sector} />
+      <RelatedStocksTable stocks={pricedStocks} sector={sector} />
     </section>
   );
 }
@@ -1699,6 +1633,7 @@ function normalizeRatings(payload) {
   return {
     companyName: asDisplayText(getValue(source, ["companyName"])),
     sectorName: asDisplayText(getValue(source, ["sectorName"])),
+    sameSectorRanking: source?.sameSectorRanking,
     symbol: asDisplayText(getValue(source, ["symbol"])),
     finalRating: getNumber(source?.final, ["rating", "rawRating"]),
     fundamentalRating: getNumber(source?.fundamental, ["rating", "rawRating"]),

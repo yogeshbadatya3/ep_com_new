@@ -53,7 +53,7 @@ export default async function TechnicalChartPage({ params }) {
   const stock = await getStock(slug);
   const quotes = await getHistoricalData(stock.coCode);
   const stockSlug = encodeURIComponent(stock.symbol.toLowerCase());
-  const shareUrl = `/share-price/${stockSlug}`;
+  const shareUrl = `/share-price/${stockSlug.replaceAll("%26", "&")}`;
   const bseCode = quotes.bse?.Sc_code || stock.bseCode;
   const pageUrl = `${siteUrl}/technical-chart/${encodeURIComponent(stock.symbol)}`;
   const pageTitle = `${stock.name} (${stock.symbol}) Technical Chart`;
