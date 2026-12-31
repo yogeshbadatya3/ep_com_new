@@ -489,6 +489,12 @@ export default function StockSectionNav({
                   </a>
                 );
               })}
+              <a
+                className="nav-link stock-section-tab position-relative d-inline-flex align-items-center justify-content-center align-self-stretch flex-shrink-0 text-center text-nowrap px-2 py-1 fw-semibold text-body"
+                href="/ask-the-analyst"
+              >
+                Ask the Analyst
+              </a>
             </nav>
           </div>
 
@@ -539,6 +545,12 @@ export default function StockSectionNav({
                 </a>
               );
             })}
+            <a
+              className="nav-link stock-section-tab position-relative text-nowrap text-center flex-shrink-0 px-2 py-1 text-secondary"
+              href="/ask-the-analyst"
+            >
+              Ask the Analyst
+            </a>
           </nav>
 
         </div>

@@ -36,7 +36,7 @@ export default function GiftNiftyPageClient({
               target="_blank"
               rel="noopener sponsored"
               className="d-block mx-auto mb-3"
-              style={{ maxWidth: "min(970px, 117svh)" }}
+              style={{ maxWidth: "970px", width: "100%" }}
             >
               <img
                 src="/images/markets/gift-nifty/geojit-970x460.jpg"

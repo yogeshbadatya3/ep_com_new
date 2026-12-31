@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { MarketPulseCard } from "../../../../components/common/market-pulse-card";
 import { categoryImageProps, categoryPageSize } from "../../../../lib/page-data/news-list.mjs";
-import { newsCategories, resolveRoute, siteUrl } from "../../../../lib/routes";
+import { resolveRoute, siteUrl } from "../../../../lib/routes";
 import { EP_ORIGIN } from "../../../../lib/server-api-config";
 import { fetchEpJson } from "../../../../lib/services/clients/ep-origin-client";
-import { getLatestNews, getWordPressPosts, WORDPRESS_EMBED_FIELDS, WORDPRESS_POST_LIST_FIELDS } from "../../../../lib/services/news";
+import { getLatestNews, getWordPressCategoryId, getWordPressPosts, WORDPRESS_EMBED_FIELDS, WORDPRESS_POST_LIST_FIELDS } from "../../../../lib/services/news";
 import { createRouteMetadata } from "../../../route-metadata";
 import { NewsLanding } from "../news-landing";
 import { preloadNewsPhoto } from "../preload-news-photo";
@@ -37,7 +37,10 @@ export async function generateMetadata({ params }) {
 export default async function NewsCategoryPage({ params }) {
   const { category } = await params;
   const route = resolveRoute(["news", category]);
-  if (!route?.params?.category || !newsCategories.includes(route.params.category)) {
+  const categoryId = route?.params?.category
+    ? await getWordPressCategoryId(route.params.category, { revalidate })
+    : null;
+  if (!categoryId) {
     const post = await findNewsPost(category);
     if (post?.categorySlug) permanentRedirect(`/news/${post.categorySlug}/${post.slug}`);
     notFound();

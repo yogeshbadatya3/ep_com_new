@@ -44,6 +44,7 @@ const NEWS_CATEGORIES = [
   { name: "Economy", slug: "economy" },
   { name: "Technology", slug: "technology" },
   { name: "Startup", slug: "startups" },
+  { name: "Markets", slug: "markets" },
 ];
 
 function Link({ className = "", ...props }) {
