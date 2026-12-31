@@ -3,6 +3,16 @@ const currentBranch =
   process.env.GIT_BRANCH ||
   process.env.BRANCH_NAME ||
   "";
+const explicitSearchIndexing =
+  process.env.SEARCH_INDEXING_ENABLED ||
+  process.env.NEXT_PUBLIC_SEARCH_INDEXING_ENABLED ||
+  "";
+const shouldIndexSite = explicitSearchIndexing
+  ? ["1", "true", "yes", "index"].includes(
+      explicitSearchIndexing.trim().toLowerCase(),
+    )
+  : process.env.NODE_ENV === "production" &&
+    currentBranch.trim().toLowerCase() === "production";
 
 const nextConfig = {
   turbopack: {
@@ -89,6 +99,10 @@ allowedDevOrigins: ["*"],
           {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "X-Robots-Tag",
+            value: shouldIndexSite ? "index, follow" : "noindex, nofollow",
           },
         ],
       },
