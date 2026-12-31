@@ -201,7 +201,7 @@ function SectorBreadth({ rows }) {
       <h2 className="h5 fw-bold mb-1 mb-0 text-nowrap">
         <Link
           prefetch={false}
-          href="/news"
+          href="/advance-decline-ratio"
           className="text-decoration-none text-body-emphasis title-link"
         >
           Advance decline ratio
