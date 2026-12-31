@@ -4288,7 +4288,7 @@ export function HomeDashboard({
             >
               <div className="d-flex align-items-center justify-content-between mb-2 pb-1">
                 <PressableLink
-                  href="/news"
+                  href="/news/must-reads"
                   className="text-decoration-none d-inline-flex align-items-center"
                 >
                   <h2 className="fs-4 fw-semibold mb-0 text-body-emphasis title-link">
@@ -4374,6 +4374,17 @@ export function HomeDashboard({
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+              {readsItems.length > 0 && (
+                <div className="mt-3 text-center">
+                  <PressableLink
+                    href="/news/must-reads"
+                    className="text-primary text-decoration-none fw-semibold small"
+                  >
+                    View more{" "}
+                    <i className="fa-solid fa-chevron-right ms-1 small" />
+                  </PressableLink>
                 </div>
               )}
             </div>

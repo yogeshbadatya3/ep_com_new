@@ -172,14 +172,13 @@ export default function AdvertiseWithUsPage() {
               audience actively seeking financial solutions, investment
               opportunities, and market intelligence.{" "}
             </p>
-            <h2
+            {/* <h2
               id="inventory-title"
               className="fs-4 fw-bold mb-2 text-body-emphasis"
             >
-              {/* Advertising inventory */}
               Our Ad Offerings
             </h2>
-            <AdvertisingRateTable rows={adOfferings} />
+            <AdvertisingRateTable rows={adOfferings} /> */}
             <h2
               id="other-options-title"
               className="fs-4 fw-bold mt-4 mb-3 text-body-emphasis"
