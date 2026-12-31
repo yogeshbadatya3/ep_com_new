@@ -26,10 +26,26 @@ export default function GiftNiftyPageClient({
 }) {
   return (
     <main className={`gift-nifty-page ${styles.page}`}>
-      <BootstrapPageShell header={<HomeAdBanner format="billboard" />}>
+      <BootstrapPageShell>
         <div className="row g-4 align-items-start seo-layout fii-dii-page">
           <div className="col-xl-9">
             <Breadcrumbs breadcrumbs={breadcrumbs} />
+
+            <a
+              href="https://fliplink.geojit.com/d/zq3od0doOB"
+              target="_blank"
+              rel="noopener sponsored"
+              className="d-block mx-auto mb-3"
+              style={{ maxWidth: "min(970px, 117svh)" }}
+            >
+              <img
+                src="/images/markets/gift-nifty/geojit-970x460.jpg"
+                alt="Open a Geojit account for unlimited F&O trades at ₹1,500 for one month. Terms apply."
+                width="970"
+                height="460"
+                className="d-block w-100 h-auto border"
+              />
+            </a>
 
             <div className={`${styles.content} mb-3`}>
               <NiftyQuotes

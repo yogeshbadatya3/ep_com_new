@@ -2652,17 +2652,13 @@ body .rounded-circle {
   outline-offset: 3px;
 }
 
-.home-ad-banner--wide,
-.home-ad-banner--billboard {
-  min-height: 250px;
-}
-
 .home-ad-banner--wide {
+  min-height: 250px;
   aspect-ratio: 1029 / 250;
 }
 
 .home-ad-banner--billboard {
-  aspect-ratio: 1373 / 250;
+  height: 150px;
 }
 
 .home-ad-banner--rectangle {
