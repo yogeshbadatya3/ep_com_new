@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { MarketMoversPage } from "../../../../../../components/market-movers-page";
-import { getMetaDescription, marketMoverPages } from "../../../../../../lib/market-movers";
+import {
+  getMarketMoverPageDescription,
+  getMarketMoverPageTitle,
+  marketMoverPages,
+} from "../../../../../../lib/market-movers";
 import { siteUrl } from "../../../../../../lib/routes";
 import { getRobots } from "../../../../../../lib/seo-env";
 
@@ -16,9 +20,8 @@ export async function generateMetadata({ params }) {
     notFound();
   }
 
-  // The live site's title and description, with the page number
-  const title = `${config.metaTitle} - Page ${page}`;
-  const description = `${getMetaDescription(config)} Page ${page}.`;
+  const title = getMarketMoverPageTitle(config, page);
+  const description = getMarketMoverPageDescription(config, page);
   const path = `/screener/${routeParams.slug}/page/${page}`;
 
   return {

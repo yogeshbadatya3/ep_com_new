@@ -231,7 +231,7 @@ function FeaturedStory({ story }) {
           <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-tertiary">
             <NewsPhoto
               src={image}
-              alt=""
+              alt={title}
               {...newsHeroImageProps}
               loading="eager"
               fetchPriority="high"
@@ -306,7 +306,7 @@ function LatestNewsStrip({ stories, hasMore, isLoadingMore, onLoadMore }) {
                 <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-tertiary">
                   <NewsPhoto
                     src={image}
-                    alt=""
+                    alt={title}
                     width={320}
                     height={180}
                     sizes="33vw"

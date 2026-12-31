@@ -62,23 +62,25 @@ async function getScan(config, duration) {
 export function marketScanMetadata(slug) {
   const config = marketScanPages[slug];
   const path = `/screener/${slug}`;
+  const title = config.metaTitle || config.title;
+  const description = config.metaDescription || config.description;
   return {
-    title: config.title,
-    description: config.description,
+    title: { absolute: title },
+    description,
     keywords: config.keywords,
     robots: getRobots(),
     alternates: { canonical: path },
     openGraph: {
-      title: `${config.title} | EquityPandit`,
-      description: config.description,
+      title,
+      description,
       url: `${siteUrl}${path}`,
       siteName: "EquityPandit",
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${config.title} | EquityPandit`,
-      description: config.description,
+      title,
+      description,
     },
   };
 }

@@ -5,7 +5,7 @@ import { ScreenerLandingPage } from "./screener-landing-page";
 const routeMetadata = createRouteMetadata("/screener");
 const pageTitle = "Stock Screener: NSE & BSE Stock Filters | EquityPandit";
 const pageDescription =
-  "Screen NSE and BSE stocks by price, gainers, volume, circuits and technical signals. Explore market movers and stock lists on EquityPandit.";
+  "Filter NSE and BSE stocks by price, trends, volume and technical signals. Browse market movers and stock lists on EquityPandit.";
 
 export const metadata = {
   ...routeMetadata,
