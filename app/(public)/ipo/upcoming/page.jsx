@@ -17,7 +17,7 @@ const description =
   "Track upcoming IPOs in India with expected issue dates, price bands, lot sizes, listing details and new public issue updates.";
 const pageUrl = `${siteUrl}/ipo/upcoming`;
 const pageTitle = "Upcoming IPOs in India: Calendar, Dates & Prices";
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const publisherName = "EquityPandit Media";
 const pageKeywords = [
   "upcoming IPOs",
@@ -53,7 +53,7 @@ const baseMetadata = {
     siteName: "EquityPandit",
     type: "website",
     locale: "en_IN",
-    images: [{ url: pageImage, width: 192, height: 192, alt: pageTitle }],
+    images: [{ url: pageImage, width: 1200, height: 630, alt: pageTitle }],
   },
   twitter: {
     ...routeMetadata.twitter,

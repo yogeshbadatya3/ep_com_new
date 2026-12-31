@@ -177,7 +177,7 @@ export default async function WeeklyOutlookStockPage({ params }) {
       description: pageDescription,
       image: {
         "@type": "ImageObject",
-        url: `${siteUrl}/images/brand/og-image.webp`,
+        url: `${siteUrl}/images/brand/favicon-192x192.png`,
         caption: `${stockLabel} weekly stock outlook from EquityPandit`,
       },
       url: canonicalUrl,

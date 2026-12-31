@@ -37,16 +37,18 @@ export async function generateMetadata({ params }) {
       post.excerpt ||
       `Read the latest ${titleFromSlug(canonicalCategory)} news on EquityPandit.`,
   );
+  const articleImages = resolveArticleImageUrls(post);
   const openGraphImages = post.seo?.openGraph?.images?.length
     ? post.seo.openGraph.images
-    : post.image
-      ? [{ url: post.image }]
-      : [{ url: defaultNewsImage }];
+        .map((image) => {
+          const url = absoluteImageUrl(typeof image === "string" ? image : image.url);
+          return url ? { ...image, url } : null;
+        })
+        .filter(Boolean)
+    : articleImages.map((url) => ({ url }));
   const twitterImages = post.seo?.twitter?.images?.length
-    ? post.seo.twitter.images
-    : post.image
-      ? [post.image]
-      : [defaultNewsImage];
+    ? post.seo.twitter.images.map(absoluteImageUrl).filter(Boolean)
+    : articleImages;
   // Yoast's "Written by" and "Est. reading time" labels, as on the live
   // article (twitter:label1 / twitter:data1 and so on)
   const twitterLabels = Object.entries(post.seo?.twitter?.misc ?? {}).flatMap(
@@ -100,13 +102,7 @@ export default async function NewsArticlePage({ params }) {
       post.excerpt ||
       `Read the latest ${categoryLabel} news on EquityPandit.`,
   );
-  const articleImages = post.seo?.openGraph?.images?.length
-    ? post.seo.openGraph.images
-        .map((image) => absoluteImageUrl(image.url))
-        .filter(Boolean)
-    : post.image
-      ? [absoluteImageUrl(post.image)].filter(Boolean)
-      : [defaultNewsImage];
+  const articleImages = resolveArticleImageUrls(post);
   const imageAlt = post.imageAlt || post.imageCaption || post.title;
   // Same URL as the canonical in generateMetadata
   const canonical = `${siteUrl}/news/${canonicalCategory}/${post.slug}`;
@@ -248,6 +244,15 @@ function absoluteImageUrl(value) {
   } catch {
     return undefined;
   }
+}
+
+function resolveArticleImageUrls(post) {
+  const seoImages = post.seo?.openGraph?.images ?? [];
+  const imageValues = seoImages.length
+    ? seoImages.map((image) => typeof image === "string" ? image : image.url)
+    : [post.image || defaultNewsImage];
+
+  return imageValues.map(absoluteImageUrl).filter(Boolean);
 }
 
 function normalizePost(post, includeContent = false) {

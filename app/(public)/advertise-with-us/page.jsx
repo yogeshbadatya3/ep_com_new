@@ -10,7 +10,7 @@ import { AdvertisingRateTable } from "./advertising-rate-table";
 export const revalidate = 0;
 
 const pageUrl = `${siteUrl}/advertise-with-us`;
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const publisherName = "EquityPandit Media";
 // Same description as the live www.equitypandit.com/advertise/ page
 const pageDescription =
@@ -88,7 +88,7 @@ export const metadata = {
     description: pageDescription,
     url: pageUrl,
     locale: "en_IN",
-    images: [{ url: pageImage, width: 192, height: 192, alt: "EquityPandit" }],
+    images: [{ url: pageImage, width: 1200, height: 630, alt: "EquityPandit" }],
   },
   twitter: {
     ...routeMetadata.twitter,

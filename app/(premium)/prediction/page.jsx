@@ -10,7 +10,7 @@ export const revalidate = 0;
 const PAGE_URL = `${siteUrl}/prediction`;
 const HOME_URL = `${siteUrl}/`;
 const PAGE_TITLE = "Indian Market Prediction Today | Nifty, Sensex & More";
-const PRIMARY_IMAGE_URL = `${siteUrl}/images/brand/favicon-192x192.png`;
+const PRIMARY_IMAGE_URL = `${siteUrl}/images/brand/og-image.webp`;
 const LOGO_URL = `${siteUrl}${logoPath}`;
 
 const pageDescription =
@@ -43,8 +43,8 @@ export const metadata = {
     images: [
       {
         url: PRIMARY_IMAGE_URL,
-        width: 300,
-        height: 177,
+        width: 1200,
+        height: 630,
         alt: "Market Prediction - EquityPandit",
       },
     ],

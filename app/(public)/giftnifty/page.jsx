@@ -28,9 +28,9 @@ const description =
 const path = "/giftnifty";
 const canonical = `${siteUrl}${path}`;
 const shareImage = {
-  url: "/images/markets/gift-nifty/gift-nifty-og.png",
-  width: 1200,
-  height: 630,
+  url: "/images/markets/gift-nifty/gift-nifty.webp",
+  width: 300,
+  height: 251,
   alt: "GIFT Nifty Live Price - EquityPandit",
 };
 // Same ids as the Organization and WebSite in the root layout's JSON-LD
@@ -242,20 +242,6 @@ function getStructuredData(modifiedTime) {
             name: "GIFT Nifty Live",
             item: canonical,
           },
-        ],
-      },
-      {
-        // Merged with the layout's Organization (same @id); adds its social
-        // profiles.
-        "@type": "Organization",
-        "@id": organizationId,
-        name: "EquityPandit Media",
-        url: siteUrl,
-        image: `${siteUrl}/images/brand/favicon-192x192.png`,
-        sameAs: [
-          "https://www.facebook.com/equitypandit",
-          "https://twitter.com/equitypandit",
-          "https://www.linkedin.com/company/equitypandit",
         ],
       },
     ],

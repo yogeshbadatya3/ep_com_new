@@ -17,7 +17,7 @@ const description =
   "Explore open IPOs in India with issue dates, price bands, lot sizes, subscription status and listing details.";
 const pageUrl = `${siteUrl}/ipo/open`;
 const pageTitle = "Open IPOs in India: Dates, Price Bands & Details";
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const publisherName = "EquityPandit Media";
 const pageKeywords = [
   "open IPOs",
@@ -53,7 +53,7 @@ const baseMetadata = {
     siteName: "EquityPandit",
     type: "website",
     locale: "en_IN",
-    images: [{ url: pageImage, width: 192, height: 192, alt: pageTitle }],
+    images: [{ url: pageImage, width: 1200, height: 630, alt: pageTitle }],
   },
   twitter: {
     ...routeMetadata.twitter,

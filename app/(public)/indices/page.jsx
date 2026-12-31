@@ -15,7 +15,7 @@ export const revalidate = 0;
 const description =
   "Track live NSE and BSE benchmark, sector and thematic indices with current values, market changes, highs, lows and previous closes.";
 const pageUrl = `${siteUrl}/indices`;
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/indices");
 
@@ -88,7 +88,7 @@ export const metadata = {
     url: pageUrl,
     locale: "en_IN",
     images: [
-      { url: pageImage, width: 192, height: 192, alt: routeMetadata.title },
+      { url: pageImage, width: 1200, height: 630, alt: routeMetadata.title },
     ],
   },
   twitter: {

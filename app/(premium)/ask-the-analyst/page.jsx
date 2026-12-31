@@ -8,7 +8,7 @@ const pageUrl = `${siteUrl}/ask-the-analyst`;
 const pageTitle = "Ask The Analyst - EquityPandit";
 const pageDescription =
   "Ask about any stock and get instant expert answers with EquityPandit. Get real-time stock analysis, market insights, and equity research to make smarter investment decisions.";
-const pageImage = `${siteUrl}/images/ask-the-analyst/ask1.webp`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const routeMetadata = createRouteMetadata("/ask-the-analyst");
 
 export const metadata = {

@@ -128,6 +128,11 @@ const siteStructuredData = {
       logo: `${siteUrl}/images/brand/favicon-192x192.png`,
       email: "info@equitypandit.com",
       telephone: "+91-8000816688",
+      sameAs: [
+        "https://www.facebook.com/equitypandit",
+        "https://twitter.com/equitypandit",
+        "https://www.linkedin.com/company/equitypandit",
+      ],
       address: {
         "@type": "PostalAddress",
         streetAddress: "A-488, Vidhyut Nagar, Ajmer Road",
@@ -203,12 +208,19 @@ export const metadata = {
     title: "EquityPandit - Stock Market Research, News and Screeners",
     description:
       "Market data, predictions, IPOs, screeners, scans, news and user tools.",
+    images: [{
+      url: "/images/brand/og-image.webp",
+      width: 1200,
+      height: 630,
+      alt: "EquityPandit - Stock Market Updates",
+    }],
   },
   twitter: {
     card: "summary_large_image",
     title: "EquityPandit - Stock Market Research, News and Screeners",
     description:
       "Market data, predictions, IPOs, screeners, scans, news and user tools.",
+    images: ["/images/brand/og-image.webp"],
   },
 };
 
