@@ -448,7 +448,7 @@ export function RatingHero({
                 />
               </strong>
 
-              <span className="d-block small">     01
+              <span className="d-block small">    
                 SEBI Registration No.: INA000006688
               </span>
             </div>

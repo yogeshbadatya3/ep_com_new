@@ -575,10 +575,6 @@ export default async function RootLayout({ children }) {
                   as a result of using this data.
                 </p>
               </BootstrapPageShell>
-              <div className="footer-copy">
-                @2026 - <Link href="/">Equitypandit Media Corp.</Link> All Right
-                Reserved.
-              </div>
             </MarketMoversFooterVisibility>
           </div>
         </Providers>
