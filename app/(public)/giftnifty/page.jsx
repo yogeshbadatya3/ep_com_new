@@ -28,9 +28,9 @@ const description =
 const path = "/giftnifty";
 const canonical = `${siteUrl}${path}`;
 const shareImage = {
-  url: "/images/brand/favicon-192x192.png",
-  width: 192,
-  height: 192,
+  url: "/images/markets/gift-nifty/gift-nifty.webp",
+  width: 300,
+  height: 251,
   alt: "GIFT Nifty Live Price - EquityPandit",
 };
 // Same ids as the Organization and WebSite in the root layout's JSON-LD

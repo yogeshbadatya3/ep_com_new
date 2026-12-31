@@ -17,7 +17,7 @@ const description =
   "Review recently closed IPOs in India with issue dates, price bands, subscription details and listing information for investors.";
 const pageUrl = `${siteUrl}/ipo/closed`;
 const pageTitle = "Closed IPOs in India: Recent Listings & Details";
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const publisherName = "EquityPandit Media";
 const pageKeywords = [
   "closed IPOs",
@@ -52,7 +52,7 @@ const baseMetadata = {
     siteName: "EquityPandit",
     type: "website",
     locale: "en_IN",
-    images: [{ url: pageImage, width: 192, height: 192, alt: pageTitle }],
+    images: [{ url: pageImage, width: 1200, height: 630, alt: pageTitle }],
   },
   twitter: {
     ...routeMetadata.twitter,

@@ -209,9 +209,9 @@ export const metadata = {
     description:
       "Market data, predictions, IPOs, screeners, scans, news and user tools.",
     images: [{
-      url: "/images/brand/favicon-192x192.png",
-      width: 192,
-      height: 192,
+      url: "/images/brand/og-image.webp",
+      width: 1200,
+      height: 630,
       alt: "EquityPandit - Stock Market Updates",
     }],
   },
@@ -220,7 +220,7 @@ export const metadata = {
     title: "EquityPandit - Stock Market Research, News and Screeners",
     description:
       "Market data, predictions, IPOs, screeners, scans, news and user tools.",
-    images: ["/images/brand/favicon-192x192.png"],
+    images: ["/images/brand/og-image.webp"],
   },
 };
 

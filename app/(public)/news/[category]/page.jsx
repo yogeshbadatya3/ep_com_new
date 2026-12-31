@@ -13,7 +13,7 @@ import { preloadNewsPhoto } from "../preload-news-photo";
 export const revalidate = 0;
 
 const newsShareImage = {
-  url: `${siteUrl}/images/brand/favicon-192x192.png`,
+  url: `${siteUrl}/images/brand/og-image.webp`,
   alt: "EquityPandit news and market updates",
 };
 

@@ -16,7 +16,7 @@ export const revalidate = 0;
 const description =
   "Check share price and analysis of top companies. Get real-time updates, historical data, and expert insights to make informed investment decisions.";
 const pageUrl = `${siteUrl}/share-price`;
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/share-price");
 
@@ -37,7 +37,7 @@ export const metadata = {
     description,
     url: pageUrl,
     locale: "en_IN",
-    images: [{ url: pageImage, width: 192, height: 192, alt: routeMetadata.openGraph.title }],
+    images: [{ url: pageImage, width: 1200, height: 630, alt: routeMetadata.openGraph.title }],
   },
   twitter: {
     ...routeMetadata.twitter,

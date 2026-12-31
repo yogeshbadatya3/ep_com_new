@@ -406,7 +406,7 @@ function getIpoOrganizationImage(ipo) {
     ])
     .find(hasIpoValue);
 
-  if (!candidate) return `${siteUrl}/images/brand/favicon-192x192.png`;
+  if (!candidate) return `${siteUrl}/images/brand/og-image.webp`;
 
   const value = String(candidate).trim();
   if (/^https?:\/\//i.test(value)) return value;

@@ -40,9 +40,9 @@ export function createRouteMetadata(path) {
       siteName: "EquityPandit",
       type: "website",
       images: [{
-        url: `${siteUrl}/images/brand/favicon-192x192.png`,
-        width: 192,
-        height: 192,
+        url: `${siteUrl}/images/brand/og-image.webp`,
+        width: 1200,
+        height: 630,
         alt: "EquityPandit - Stock Market Updates",
       }],
     },
@@ -50,7 +50,7 @@ export function createRouteMetadata(path) {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [`${siteUrl}/images/brand/favicon-192x192.png`],
+      images: [`${siteUrl}/images/brand/og-image.webp`],
     },
     robots: getRobots({
       noIndex: !isIndexableRoute(route)

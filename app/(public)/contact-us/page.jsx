@@ -8,7 +8,7 @@ export const revalidate = 0;
 const pageDescription =
   "Contact EquityPandit for stock market research, customer support, partnerships, and general enquiries by phone or email.";
 const pageUrl = `${siteUrl}/contact-us`;
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const publisherName = "EquityPandit Media";
 const routeMetadata = createRouteMetadata("/contact-us");
 
@@ -29,7 +29,7 @@ export const metadata = {
     description: pageDescription,
     url: pageUrl,
     locale: "en_IN",
-    images: [{ url: pageImage, width: 192, height: 192, alt: routeMetadata.openGraph.title }],
+    images: [{ url: pageImage, width: 1200, height: 630, alt: routeMetadata.openGraph.title }],
   },
   twitter: {
     ...routeMetadata.twitter,

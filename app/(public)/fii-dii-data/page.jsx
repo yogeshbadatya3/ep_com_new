@@ -18,7 +18,7 @@ const pageTitle = "FII DII Data: Live FII & DII Trading Activity on NSE & BSE";
 const pageDescription =
   "See FII and DII cash, F&O and net flows to track institutional buying and selling and assess Indian market sentiment.";
 const publisherName = "EquityPandit Media";
-const pageImage = `${siteUrl}/images/brand/favicon-192x192.png`;
+const pageImage = `${siteUrl}/images/brand/og-image.webp`;
 const websiteId = `${siteUrl}/#website`;
 const organizationId = `${siteUrl}/#organization`;
 const pageKeywords = [
@@ -69,7 +69,7 @@ export const metadata = {
     siteName: "EquityPandit",
     type: "website",
     locale: "en_US",
-    images: [{ url: pageImage, width: 192, height: 192, alt: pageTitle }],
+    images: [{ url: pageImage, width: 1200, height: 630, alt: pageTitle }],
   },
   twitter: {
     ...routeMetadata.twitter,
@@ -251,8 +251,8 @@ function getStructuredData(period = getDefaultPeriod()) {
         "@id": `${pageUrl}#primaryimage`,
         url: pageImage,
         contentUrl: pageImage,
-        width: 192,
-        height: 192,
+        width: 1200,
+        height: 630,
       },
       {
         "@type": "BreadcrumbList",

@@ -29,7 +29,7 @@ const structuredData = {
     headline: metadata.openGraph.title,
     description: metadata.description,
     url: pageUrl,
-    image: `${siteUrl}/images/brand/favicon-192x192.png`,
+    image: `${siteUrl}/images/brand/og-image.webp`,
     inLanguage: "en-IN",
     mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
     author: { "@id": `${siteUrl}/#organization` },

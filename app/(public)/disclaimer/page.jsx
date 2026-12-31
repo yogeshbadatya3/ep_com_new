@@ -32,13 +32,13 @@ export const metadata = {
     url: pageUrl,
     siteName: "EquityPandit",
     type: "website",
-    images: [`${siteUrl}/images/brand/favicon-192x192.png`],
+    images: [`${siteUrl}/images/brand/og-image.webp`],
   },
   twitter: {
     card: "summary_large_image",
     title: `${pageTitle} - EquityPandit`,
     description: pageDescription,
-    images: [`${siteUrl}/images/brand/favicon-192x192.png`],
+    images: [`${siteUrl}/images/brand/og-image.webp`],
   },
 };
 

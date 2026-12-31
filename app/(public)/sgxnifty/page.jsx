@@ -27,9 +27,9 @@ const description =
 const path = "/sgxnifty";
 const canonical = `${siteUrl}${path}`;
 const shareImage = {
-  url: "/images/brand/favicon-192x192.png",
-  width: 192,
-  height: 192,
+  url: "/images/markets/sgx-nifty/sgx-nifty.jpg",
+  width: 542,
+  height: 320,
   alt: "SGX Nifty Live - Now GIFT Nifty - EquityPandit",
 };
 const keywords = [
