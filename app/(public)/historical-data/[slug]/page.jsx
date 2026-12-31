@@ -263,7 +263,7 @@ export default async function HistoricalDataPage({ params, searchParams }) {
 
             {BANNER_SLUGS.has(slug) && (
               <div className="mt-3">
-                <HomeAdBanner format="leaderboard" />
+                <HomeAdBanner format="leaderboard" placement="header" />
               </div>
             )}
 
@@ -505,7 +505,7 @@ async function HistoryRecords({ prices, company, slug, exchange, query }) {
       </div>
       {BANNER_SLUGS.has(slug) && totalRecords > 0 && (
         <div className="mt-4">
-          <HomeAdBanner format="billboard" />
+          <HomeAdBanner format="billboard" placement="footer" />
         </div>
       )}
     </>

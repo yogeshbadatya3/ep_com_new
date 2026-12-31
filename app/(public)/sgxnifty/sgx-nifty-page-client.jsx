@@ -26,7 +26,7 @@ export default function SgxNiftyPageClient({
 }) {
   return (
     <main className={`sgx-page ${styles.page}`}>
-      <BootstrapPageShell header={<HomeAdBanner format="billboard" />}>
+      <BootstrapPageShell header={<HomeAdBanner format="billboard" placement="header" />}>
         <div className="row g-4 align-items-start seo-layout fii-dii-page">
           <div className="col-xl-9">
             <Breadcrumbs breadcrumbs={breadcrumbs} />

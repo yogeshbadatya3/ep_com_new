@@ -2,6 +2,7 @@
 
 import Chart from "chart.js/auto";
 import { useEffect, useRef, useState } from "react";
+import { IdtLink } from "../idt-link";
 
 const MARKET_PULSE_COLORS = [
   "#f63759",
@@ -226,8 +227,6 @@ function getMarketRows({
   ].filter(({ detail, label }) => detail || label);
 }
 
-const IDT_URL = "https://idt.equitypandit.in/";
-
 const tradeLinks = [
   {
     title: "Live Options Trades",
@@ -332,9 +331,8 @@ export function MarketPulseCard({ data, loading = false }) {
             </details>
             <nav className="d-grid gap-2 mt-2" aria-label="Trade categories">
               {tradeLinks.map(({ title, icon, color }) => (
-                <a
+                <IdtLink
                   key={title}
-                  href={IDT_URL}
                   target="_blank"
                   rel="noopener"
                   className="d-flex align-items-center gap-2 rounded-3 border bg-body-tertiary p-2 text-body text-decoration-none"
@@ -347,7 +345,7 @@ export function MarketPulseCard({ data, loading = false }) {
                     <i className={`fa-solid ${icon}`} />
                   </span>
                   <span className="small fw-semibold">{title}</span>
-                </a>
+                </IdtLink>
               ))}
             </nav>
             <a

@@ -284,7 +284,7 @@ export default async function CompaniesPage({ searchParams }) {
               </span>
             </h1>
 
-            <HomeAdBanner format="leaderboard" />
+            <HomeAdBanner format="leaderboard" placement="header" />
 
             <nav
               className="d-flex flex-wrap align-items-center gap-2 mb-3"
@@ -392,7 +392,7 @@ export default async function CompaniesPage({ searchParams }) {
 
             {visibleCompanies.length > 0 && (
               <div className="mt-4">
-                <HomeAdBanner format="billboard" />
+                <HomeAdBanner format="billboard" placement="footer" />
               </div>
             )}
           </div>

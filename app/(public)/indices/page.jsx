@@ -203,7 +203,7 @@ export default async function IndicesPage() {
             }
           />
           <div className="mt-4">
-            <HomeAdBanner format="billboard" />
+            <HomeAdBanner format="billboard" placement="footer" />
           </div>
         </div>
       </BootstrapPageShell>

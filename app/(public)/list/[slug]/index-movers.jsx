@@ -398,15 +398,15 @@ export default function IndexMovers({ quotes, path, stocks }) {
   return (
     <div className={styles.movers}>
       <PageActions index={index} />
+      <HomeAdBanner format="leaderboard" placement="header" />
       <IndexLinks quotes={quotes} path={path} />
-      <HomeAdBanner format="leaderboard" />
       {!stocks.length ? (
         <p role="status" className="my-4">Company data is unavailable. Please refresh to try again.</p>
       ) : (
         <>
           <IndexBreakdown index={index} data={data} total={stocks.length} />
           <div className="mt-4">
-            <HomeAdBanner format="billboard" />
+            <HomeAdBanner format="billboard" placement="footer" />
           </div>
         </>
       )}

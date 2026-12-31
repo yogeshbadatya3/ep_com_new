@@ -305,7 +305,7 @@ export default async function CompaniesByLetterPage({ params, searchParams }) {
               </span>
             </h1>
 
-            {showBanners && <HomeAdBanner format="leaderboard" />}
+            {showBanners && <HomeAdBanner format="leaderboard" placement="header" />}
 
             <nav
               className="d-flex flex-wrap align-items-center gap-2 mb-3"
@@ -418,7 +418,7 @@ export default async function CompaniesByLetterPage({ params, searchParams }) {
 
             {showBanners && visibleCompanies.length > 0 && (
               <div className="mt-4">
-                <HomeAdBanner format="billboard" />
+                <HomeAdBanner format="billboard" placement="footer" />
               </div>
             )}
           </div>

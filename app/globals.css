@@ -2405,50 +2405,6 @@ body .rounded-circle {
   background: #0b1628;
 }
 
-.header-search-slot {
-  container-type: inline-size;
-}
-
-.header-algo-ad {
-  display: none;
-  min-height: 34px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: linear-gradient(155deg, #eafab7, #a5d92c);
-  gap: 7px;
-  color: #101800;
-  font: 600 min(11px, 2.6cqw)/1.2 var(--font-inter), sans-serif;
-  text-decoration: none;
-}
-
-.header-algo-ad:hover {
-  background: linear-gradient(155deg, #f2ffcb, #b8ed3e);
-  color: #101800;
-}
-
-.header-algo-ad:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
-}
-
-.header-algo-logo {
-  width: min(49px, 11.5cqw);
-  height: auto;
-  flex-shrink: 0;
-}
-
-/* Keep room for the company search when the menu or account takes more space. */
-@container (min-width: 370px) {
-  .header-algo-ad {
-    display: flex;
-    flex: 0 0 min(168px, 40cqw);
-  }
-
-  .header-algo-ad:has(+ .header-search-backdrop) {
-    display: none;
-  }
-}
-
 .site-header .brand-search-bar .header-search-wrap .input-group {
   height: 34px;
   border: 1px solid #22344f !important;

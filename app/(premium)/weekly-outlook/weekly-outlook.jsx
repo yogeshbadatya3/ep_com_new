@@ -318,7 +318,7 @@ export function WeeklyOutlook({
               </div>
             </div>
             <div className="col-12 col-xl-9">
-              <HomeAdBanner format="leaderboard" />
+              <HomeAdBanner format="leaderboard" placement="header" />
             </div>
           </div>
 
@@ -404,7 +404,7 @@ export function WeeklyOutlook({
             </div>
           </section>
           <div className="mt-4">
-            <HomeAdBanner format="leaderboard" />
+            <HomeAdBanner format="leaderboard" placement="footer" />
           </div>
         </div>
       </div>

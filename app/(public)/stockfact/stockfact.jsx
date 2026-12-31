@@ -91,7 +91,7 @@ export function StockFact({ popularStocks = [] }) {
               className="position-relative overflow-hidden d-flex align-items-center"
               style={{
                 // background: "#0b1220",
-                minHeight: "480px",
+                minHeight: "360px",
               }}
             >
               {/* Left candlesticks */}
@@ -239,10 +239,6 @@ export function StockFact({ popularStocks = [] }) {
               );
             })}
           </div>
-        </div>
-
-        <div className="col-12 mt-4">
-          <HomeAdBanner format="billboard" />
         </div>
       </div>
     </BootstrapPageShell>
