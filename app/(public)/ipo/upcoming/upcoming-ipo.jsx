@@ -93,7 +93,7 @@ export function UpcomingIpos({
         </StickySidebar>
       </div>
       <div className="mt-4">
-        <HomeAdBanner format="leaderboard" />
+        <HomeAdBanner format="leaderboard" placement="footer" />
       </div>
     </BootstrapPageShell>
   );

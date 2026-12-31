@@ -2730,9 +2730,7 @@ export function HomeDashboard({
         </div>
       </section>
 
-      <div className="d-none">
         <HomeAdBanner format="billboard" />
-      </div>
 
       <BootstrapPageShell>
         {/* ============================================================
@@ -3357,7 +3355,7 @@ export function HomeDashboard({
               </div>
 
               <div
-                className="col-12 mt-4 d-none"
+                className="col-12 mt-4 "
                 style={{ order: marketLive?.isMarketOpen === false ? -2 : 2 }}
               >
                 <HomeAdBanner format="wide" />
@@ -3784,7 +3782,7 @@ export function HomeDashboard({
               </div>
             </div>
 
-            <div className="mt-4 d-none">
+            <div className="mt-4 ">
               <HomeAdBanner format="rectangle" />
             </div>
 
@@ -4040,7 +4038,7 @@ export function HomeDashboard({
         </div>
 
         {/* ========== WEEKLY OUTLOOK ========== */}
-        <div className="mt-4 d-none">
+        <div className="mt-4 ">
           <HomeAdBanner format="leaderboard" />
         </div>
         <div className="row mt-4">

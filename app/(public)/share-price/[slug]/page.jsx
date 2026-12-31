@@ -1,6 +1,6 @@
 import { cache, Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { StockExchangeProvider, SharePriceChart } from "./stock-exchange-context";
 import { hasUsableQuote } from "../../../../lib/stock-exchange";
@@ -28,7 +28,6 @@ import { CommonTable } from "../../../../components/CommonTable";
 import { getBreadcrumbs } from "../../../../lib/page-data";
 import { siteUrl } from "../../../../lib/routes";
 import { createRouteMetadata } from "../../../route-metadata";
-import { getSeoKeywords } from "../../../../lib/seo-keywords";
 import {
   getCompanyBySlug,
   getHistoricalDataCompanyName,
@@ -52,7 +51,14 @@ const WATCHLIST_OFFSET_SELECTORS = [".site-header"];
 
 // Per-request dedupe only (not a data cache): generateMetadata and the page
 // both need the company, so the CompanySearch call runs once per request.
-const getCompany = cache((slug) => getCompanyBySlug(slug));
+const getCompany = cache(async (slug) => {
+  const company = await getCompanyBySlug(slug);
+  const coCode = Number(getValue(company, ["Co_Code", "co_code", "coCode"]));
+  if (!company || !Number.isFinite(coCode) || coCode <= 0) {
+    redirect("/share-price");
+  }
+  return { company, coCode };
+});
 
 async function getStockCoreData(coCode) {
   const quotesPromise = settle(getStockQuote(coCode, "nse"), null).then(
@@ -164,20 +170,8 @@ function shortenForSeo(value, maxLength) {
 
 export async function generateMetadata({ params }) {
   const slug = (await params).slug.replaceAll("%26", "&");
-  const company = await getCompany(slug);
+  const { company } = await getCompany(slug);
   const routeMetadata = createRouteMetadata(`/share-price/${slug}`);
-
-  if (!company) {
-    return {
-      ...routeMetadata,
-      title: "Share Price Not Found",
-      description: "The requested share price page could not be found.",
-      keywords: getSeoKeywords(["share price not found"]),
-      // The page still answers 200, so keep this "not found" page out of
-      // search
-      robots: getRobots(),
-    };
-  }
   const companyName = getHistoricalDataCompanyName(company);
   const symbol = getValue(company, ["Symbol", "symbol"]);
   const title = getSeoTitle(slug, companyName, symbol);
@@ -218,17 +212,7 @@ export async function generateMetadata({ params }) {
 
 export default async function SharePriceDetailPage({ params }) {
   const slug = (await params).slug.replaceAll("%26", "&");
-  const company = await getCompany(slug);
-
-  if (!company) {
-    notFound();
-  }
-
-  const coCode = Number(getValue(company, ["Co_Code", "co_code", "coCode"]));
-
-  if (!Number.isFinite(coCode)) {
-    notFound();
-  }
+  const { company, coCode } = await getCompany(slug);
 
   const coreData = await getStockCoreData(coCode);
   const primaryExchange = getPrimaryExchange(coreData.quote, coreData.bseQuote);

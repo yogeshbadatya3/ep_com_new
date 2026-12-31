@@ -35,6 +35,7 @@ import {
 import { MarketMoversFooterVisibility } from "../components/market-movers-footer-visibility";
 import { RouteProgressBar } from "../components/route-progress-bar";
 import { FixedCallbackButton } from "../components/fixed-callback-button";
+import { SHOW_IDT_OFFER } from "../components/home-ad-banner";
 
 // export const dynamic = "force-dynamic";
 // export const revalidate = 0;
@@ -299,24 +300,7 @@ export default async function RootLayout({ children }) {
                     {/* Phones: hidden until the bottom-nav search button opens
                         it (see .header-search-slot and MobileBottomNav). */}
                     <div className="header-search-slot col-12 col-lg order-3 order-lg-3">
-                      <div className="d-flex align-items-center gap-2">
-                        <a
-                          className="header-algo-ad align-items-center justify-content-center text-nowrap"
-                          href="https://aliceblueonline.com/product/1lyalgos?utm_source=pr_iconicwebtech_equitypandit&utm_medium=cta_homepage&utm_campaign=iconicwebtech_equitypandit_cta_1lyalgo_pr_nov2026&utm_content=1lyalgo_aliceblue"
-                          target="_blank"
-                          rel="sponsored noopener noreferrer"
-                        >
-                          <img
-                            className="header-algo-logo"
-                            src="/images/partners/aliceblue.svg"
-                            alt="Alice Blue"
-                            width={49}
-                            height={21}
-                          />
-                          Free Algo Trading
-                        </a>
-                        <HeaderSearch placeholder="Search a company" />
-                      </div>
+                      <HeaderSearch placeholder="Search a company" />
                     </div>
                     <div className="d-flex align-items-center order-2 order-lg-4 ms-auto">
                       {/* <AccessibilityHeaderButton /> */}
@@ -458,7 +442,7 @@ export default async function RootLayout({ children }) {
             <div id="main-content" tabIndex={-1}>
               {children}
             </div>
-            <FixedCallbackButton />
+            {SHOW_IDT_OFFER && <FixedCallbackButton />}
             <MarketMoversFooterVisibility mobileNav={<MobileBottomNav />}>
               <BootstrapPageShell>
                 <div className="footer-grid">

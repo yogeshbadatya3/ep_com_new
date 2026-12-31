@@ -1,4 +1,4 @@
-import { LayoutLink as Link } from "../layout-link";
+import { IdtLink } from "../idt-link";
 
 export function IntradayTradersCard() {
   return (
@@ -29,12 +29,12 @@ export function IntradayTradersCard() {
           </span>
         ))}
       </div>
-      <Link
-        href="https://idt.equitypandit.in"
+      <IdtLink
+        type="btn"
         className="btn btn-light w-100 fw-bold text-primary"
       >
         Explore the app
-      </Link>
+      </IdtLink>
     </section>
   );
 }

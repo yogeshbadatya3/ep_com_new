@@ -150,7 +150,7 @@ export default async function IndexDetailPage({ params, searchParams }) {
                   </p>
                 </div>
                 <div className="col-12 col-xl min-w-0">
-                  <HomeAdBanner format="leaderboard" />
+                  <HomeAdBanner format="leaderboard" placement="header" />
                 </div>
               </div>
               <div className="border p-2 rounded-0">
@@ -178,7 +178,7 @@ export default async function IndexDetailPage({ params, searchParams }) {
                 />
               </Suspense>
             ) : null}
-            <HomeAdBanner format="billboard" />
+            <HomeAdBanner format="billboard" placement="footer" />
           </div>
         </div>
       </BootstrapPageShell>

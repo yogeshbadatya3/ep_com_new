@@ -236,7 +236,7 @@ export default function MarketPrediction({ predictions }) {
         </StickySidebar>
       </div>
       <div className="mt-4">
-        <HomeAdBanner format="leaderboard" />
+        <HomeAdBanner format="leaderboard" placement="footer" />
       </div>
     </BootstrapPageShell>
   );

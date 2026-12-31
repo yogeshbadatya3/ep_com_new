@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { IdtLink } from "./idt-link";
 
 const OFFER_MESSAGES = [
   ["New Year!", "Special Offer"],
@@ -38,9 +39,9 @@ export function FixedCallbackButton() {
 
 function CallbackLink({ message, width, height }) {
   return (
-    <a
+    <IdtLink
       className="btn position-relative rounded-start-2 rounded-end-0 d-flex flex-row align-items-center justify-content-center p-1 shadow text-center"
-      href="https://idt.equitypandit.in/login-idt"
+      type="btn"
       target="_blank"
       rel="noopener noreferrer"
       style={{
@@ -74,6 +75,6 @@ function CallbackLink({ message, width, height }) {
           <span className="small fw-semibold text-white">{message[1]} {message[2]}</span>
         )}
       </span>
-    </a>
+    </IdtLink>
   );
 }

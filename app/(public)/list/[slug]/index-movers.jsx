@@ -398,7 +398,7 @@ export default function IndexMovers({ quotes, path, stocks }) {
   return (
     <div className={styles.movers}>
       <PageActions index={index} />
-      <HomeAdBanner format="leaderboard" />
+      <HomeAdBanner format="leaderboard" placement="header" />
       <IndexLinks quotes={quotes} path={path} />
       {!stocks.length ? (
         <p role="status" className="my-4">Company data is unavailable. Please refresh to try again.</p>
@@ -406,7 +406,7 @@ export default function IndexMovers({ quotes, path, stocks }) {
         <>
           <IndexBreakdown index={index} data={data} total={stocks.length} />
           <div className="mt-4">
-            <HomeAdBanner format="billboard" />
+            <HomeAdBanner format="billboard" placement="footer" />
           </div>
         </>
       )}
