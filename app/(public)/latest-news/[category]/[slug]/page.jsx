@@ -108,7 +108,7 @@ export default async function NewsArticlePage({ params }) {
   const canonical = `${siteUrl}/latest-news/${canonicalCategory}/${post.slug}`;
   const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: "News", href: "/latest-news" },
+    { label: "Latest News", href: "/latest-news" },
     { label: categoryLabel, href: `/latest-news/${canonicalCategory}` },
     { label: post.title, href: `/latest-news/${canonicalCategory}/${post.slug}` },
   ];

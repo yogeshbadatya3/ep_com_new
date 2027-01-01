@@ -166,7 +166,7 @@ export function NewsArticleStream({
 
   const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: "News", href: "/latest-news" },
+    { label: "Latest News", href: "/latest-news" },
     { label: categoryLabel, href: `/latest-news/${category}` },
     {
       label: formatSlugLabel(activePost.slug),

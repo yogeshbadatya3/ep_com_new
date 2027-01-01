@@ -821,16 +821,16 @@ export function NewsLanding({
     ? titleFromSlug(selected)
     : "Indian Stock Market News";
 
-  // Breadcrumbs: Home > News > India (on category pages), Home > Latest News (on homepage)
+  // Breadcrumbs: Home > Latest News > category on category pages.
   const breadcrumbs = selected
     ? [
         { label: "Home", href: "/" },
-        { label: "News", href: "/latest-news" },
+        { label: "Latest News", href: "/latest-news" },
         { label: categoryTitle, href: route.canonicalPath },
       ]
     : [
         { label: "Home", href: "/" },
-        { label: "News", href: route.canonicalPath },
+        { label: "Latest News", href: route.canonicalPath },
       ];
 
   if (!selected) {
