@@ -19,7 +19,7 @@ import { HomeSectionImage, useHomeSectionImages } from "./home-section-images";
 import { StickySidebar } from "./common/sticky-sidebar";
 import { PortfolioPromoCarousel } from "./common/common-sidebar";
 import { HomeAdBanner } from "./home-ad-banner";
-import { NewsRelatedStocks } from "../app/(public)/latest-news/latest-news-sidebar";
+import { NewsRelatedStocks } from "../app/(public)/latest-news/news-sidebar";
 import {
   homeHeroImageProps,
   isHomeHeroPhoto,
