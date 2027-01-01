@@ -225,13 +225,14 @@ function TabbedStockTable({
   loading,
   id,
 }) {
-  const [activeTab, setActiveTab] = useState(null);
+  const [activeTab, setActiveTab] = useState(tabs[0]?.key ?? null);
   const [metricIndex, setMetricIndex] = useState(0);
   const activeSection = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
   const selectTab = (tab) => setActiveTab(tab.key);
   // Use the initial batch only until the first selection.
   const tabRows = useMarketTab(activeTab);
-  const pending = activeTab ? tabRows === undefined : loading;
+  const isInitialTab = activeTab === tabs[0]?.key;
+  const pending = isInitialTab ? loading : tabRows === undefined;
 
   // A tab with a matching `anchor` opens when the page loads at #anchor
   useEffect(() => {
@@ -265,7 +266,10 @@ function TabbedStockTable({
           : `d-none d-md-table-cell ${column.cellClassName || ""}`,
     })),
   ];
-  const rows = ((activeTab ? tabRows : rowsBySection[activeSection.key]) ?? []).map((row, index) => {
+  const sourceRows = isInitialTab
+    ? rowsBySection[activeSection.key]
+    : tabRows;
+  const rows = (sourceRows ?? []).map((row, index) => {
     const stock = normalizeMarketRow(row, activeSection.key);
 
     return {
@@ -615,8 +619,8 @@ export function MarketTodayMoversTable({ children }) {
             tabs={[
               { ...sections[6], label: "Top Technical" },
               { ...sections[5], label: "Top Fundamental" },
-              { ...sections[2], label: "52W High" },
-              { ...sections[3], label: "52W Low" },
+              // { ...sections[2], label: "52W High" },
+              // { ...sections[3], label: "52W Low" },
             ]}
             tabVariant="underline"
             columns={[...columns, ...detailColumns, watchlistColumn]}
