@@ -85,7 +85,7 @@ export function NiftyQuotes({
         </div>
       </div>
 
-      {showMarketPrediction && (
+      {(showMarketPrediction || market === "SGX") && (
         <p
           className={`${styles.outlook} fs-5 fw-bold mt-3 mb-2 text-body-emphasis`}
         >
@@ -99,6 +99,7 @@ export function NiftyQuotes({
           >
             <PredictionMessage
               market={market}
+              quotePromise={quotePromise}
               predictionPromise={predictionPromise}
             />
           </Suspense>
@@ -193,7 +194,45 @@ function QuotePerformance({ quotePromise }) {
   );
 }
 
-function PredictionMessage({ market, predictionPromise }) {
+function PredictionMessage({ market, quotePromise, predictionPromise }) {
+  if (market === "GIFT") {
+    const quote = quotePromise ? use(quotePromise) : null;
+
+    return (
+      <i>
+        GIFT NIFTY is currently trading at {formatPrice(quote?.Price)}.
+        <br />
+        <a
+          href="https://launch.equitypandit.in/platform.php?sr=giftnifty"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link-primary text-decoration-underline"
+        >
+          Click here to get index options recommendations daily.
+        </a>
+      </i>
+    );
+  }
+
+  if (market === "SGX") {
+    const quote = quotePromise ? use(quotePromise) : null;
+
+    return (
+      <i>
+        SGXNIFTY is currently trading at {formatPrice(quote?.Price)}.
+        <br />
+        <a
+          href="https://equitypandit.in/services/multibagger?sr=sgxnifty"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link-primary text-decoration-underline"
+        >
+          Click here to get multibagger stocks recommendations
+        </a>
+      </i>
+    );
+  }
+
   const prediction = use(predictionPromise);
   if (!prediction) return null;
 
@@ -204,6 +243,7 @@ function PredictionMessage({ market, predictionPromise }) {
         <strong className={prediction.className}>{prediction.value}</strong>
       ) : null}
       {prediction.suffix}{" "}
+      <br />
       <a
         href={`https://launch.equitypandit.in/platform.php?sr=${market.toLowerCase()}nifty`}
         target="_blank"

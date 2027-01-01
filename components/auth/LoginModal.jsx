@@ -136,9 +136,9 @@ function getDisplayName(profile = {}, email = "") {
     profile.full_name ||
     [
       profile.firstName ||
-        profile.first_name ||
-        profile.given_name ||
-        profile.givenName,
+      profile.first_name ||
+      profile.given_name ||
+      profile.givenName,
       profile.middle_name || profile.middleName,
       profile.last_name || profile.lastName || profile.family_name,
     ]
@@ -178,7 +178,9 @@ export async function signInWithGoogleCredential(credential) {
   await signInWithCredential(firebaseAuth, firebaseCredential);
   // Exchange the Google ID token for an EquityPandit session on the server.
   // The server action stores the session in the httpOnly auth cookie.
-  const session = await socialLogin("google", credential, { source: "google" });
+  const session = await socialLogin("google", credential, {
+    source: "EPCOM_google",
+  });
 
   return {
     ...session.user,
