@@ -253,7 +253,9 @@ const GENERIC_WORDS = new Set(
  * @returns {Promise<{ source: "title" | "description", stocks: object[] }>}
  */
 async function getNewsRelatedStocks({ title = "", description = "" } = {}) {
-  const index = await getCompanyIndex();
+  if (!title.trim() && !description.trim()) return { source: "description", stocks: [] };
+  const rows = await getCompanyMaster().catch(() => []);
+  const index = buildCompanyIndex(rows, title + " " + description);
 
   let companies = findCompaniesInText(title, index);
   let source = "title";
@@ -308,12 +310,9 @@ function findCompaniesInText(text, index) {
     .map(({ company }) => company);
 }
 
-async function getCompanyIndex() {
-  const rows = await getCompanyMaster().catch(() => []);
-  return buildCompanyIndex(rows);
-}
-
-function buildCompanyIndex(rows = []) {
+function buildCompanyIndex(rows, text) {
+  // Avoid compiling thousands of regexes for companies absent from this article.
+  const words = new Set(text.toLowerCase().match(/[a-z0-9]+/g));
   const companies = rows
     .filter((row) => row?.companyname && row?.nsesymbol && row?.categoryname !== "Fund")
     .map((row) => ({
@@ -365,6 +364,10 @@ function buildCompanyIndex(rows = []) {
   });
 
   return [...aliasOwners.values()]
+    .filter(({ alias }) => {
+      const word = alias.match(/[a-z0-9]+/i)?.[0];
+      return !word || words.has(word.toLowerCase());
+    })
     .map(({ alias, company, caseSensitive }) => ({
       alias,
       company,
