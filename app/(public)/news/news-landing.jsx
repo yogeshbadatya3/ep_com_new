@@ -23,6 +23,7 @@ const SECTION_PER_PAGE = 4; // 1 featured/list item + 4 grid items per section
 const STRIP_PER_PAGE = 4;
 const NEWS_FETCH_TIMEOUT_MS = 8000;
 const CATEGORY_BANNERS_AFTER = { 3: "leaderboard", 7: "wide" };
+const NEWS_IMAGE_FALLBACK = "/images/home/services/EP.jpg";
 
 // Order + layout used for the homepage category sections, matching the design.
 // layout: "grid"    -> N equal image cards in a row
@@ -103,7 +104,7 @@ function mapPost(post) {
     post.categorySlug ?? post.categories?.[0]?.slug ?? "news",
     post.title,
     newsDate.format(new Date(post.date)),
-    post.image || "/images/home/services/service-1.webp",
+    post.image || "/images/home/services/EP.jpg",
     post.slug ?? "",
     post.date,
     post.excerpt ?? "",
@@ -203,15 +204,20 @@ function SectionHeader({ title, href }) {
 // if the optimizer cannot serve a WordPress photo.
 function NewsPhoto({ src, alt, className = "", ...props }) {
   const [failedSrc, setFailedSrc] = useState(null);
+  const [useFallback, setUseFallback] = useState(false);
   const [fit, setFit] = useState("contain");
-  const optimize = failedSrc !== src && isNewsPhotoOptimizable(src);
+  useEffect(() => {
+    setFailedSrc(null);
+    setUseFallback(false);
+  }, [src]);
+  const optimize = !useFallback && failedSrc !== src && isNewsPhotoOptimizable(src);
   const fitClassName = className.match(/\bobject-fit-(?:cover|contain)\b/)
     ? className.replace(/\bobject-fit-(?:cover|contain)\b/, `object-fit-${fit}`)
     : `${className} object-fit-${fit}`;
   return (
     <Image
       {...props}
-      src={src}
+      src={useFallback ? NEWS_IMAGE_FALLBACK : src}
       alt={alt}
       className={fitClassName}
       unoptimized={!optimize}
@@ -219,7 +225,10 @@ function NewsPhoto({ src, alt, className = "", ...props }) {
         const image = event.currentTarget;
         setFit(image.naturalWidth / image.naturalHeight <= 1.3 ? "contain" : "cover");
       }}
-      onError={optimize ? () => setFailedSrc(src) : undefined}
+      onError={() => {
+        if (optimize) setFailedSrc(src);
+        else if (!useFallback) setUseFallback(true);
+      }}
     />
   );
 }
@@ -511,6 +520,10 @@ function SidebarStory({ story }) {
         width={64}
         height={48}
         className="flex-shrink-0 object-fit-cover border rounded-3"
+        onError={(event) => {
+          event.currentTarget.onerror = null;
+          event.currentTarget.src = NEWS_IMAGE_FALLBACK;
+        }}
       />
       <div className="flex-grow-1">
         <h3 className="fs-6 fw-semibold mb-1 lh-sm">{title}</h3>

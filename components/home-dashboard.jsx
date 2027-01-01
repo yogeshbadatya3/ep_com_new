@@ -104,11 +104,12 @@ function formatBreadthCount(value) {
 
 function HeroPhoto({ src, alt }) {
   const [failed, setFailed] = useState(false);
+  const [useFallback, setUseFallback] = useState(false);
   const [fit, setFit] = useState("contain");
-  const optimize = !failed && isHomeHeroPhoto(src);
+  const optimize = !failed && !useFallback && isHomeHeroPhoto(src);
   return (
     <Image
-      src={src}
+      src={useFallback ? "/images/home/services/EP.jpg" : src}
       alt={alt}
       className={`w-100 h-100 d-block border rounded-2 object-fit-${fit}`}
       {...homeHeroImageProps}
@@ -121,17 +122,22 @@ function HeroPhoto({ src, alt }) {
           image.naturalWidth / image.naturalHeight <= 1.3 ? "contain" : "cover",
         );
       }}
-      onError={optimize ? () => setFailed(true) : undefined}
+      onError={() => {
+        if (optimize) setFailed(true);
+        else if (!useFallback) setUseFallback(true);
+      }}
     />
   );
 }
 
 function NewsListPhoto({ src, alt = "", sizes = "80px" }) {
   const [fit, setFit] = useState("contain");
+  const [useFallback, setUseFallback] = useState(false);
+  useEffect(() => setUseFallback(false), [src]);
 
   return (
     <Image
-      src={src}
+      src={useFallback ? "/images/home/services/EP.jpg" : src}
       alt={alt}
       fill
       sizes={sizes}
@@ -141,6 +147,9 @@ function NewsListPhoto({ src, alt = "", sizes = "80px" }) {
         setFit(
           image.naturalWidth / image.naturalHeight <= 1.3 ? "contain" : "cover",
         );
+      }}
+      onError={() => {
+        if (!useFallback) setUseFallback(true);
       }}
     />
   );
@@ -1206,6 +1215,10 @@ function NewsListItem({ item, sectionCategory }) {
           width={72}
           height={52}
           sizes="72px"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = "/images/home/services/EP.jpg";
+          }}
         />
       ) : (
         <div
@@ -1243,6 +1256,10 @@ function MustReadMobileStory({ item, nearby }) {
                 className="w-100 h-100 object-fit-cover"
                 fill
                 sizes="33vw"
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = "/images/home/services/EP.jpg";
+                }}
               />
             ) : (
               <div className="w-100 h-100 bg-body-secondary d-flex align-items-center justify-content-center">
@@ -3883,6 +3900,10 @@ export function HomeDashboard({
                                           fill
                                           className="w-100 h-100 object-fit-cover"
                                           sizes="33vw"
+                                          onError={(event) => {
+                                            event.currentTarget.onerror = null;
+                                            event.currentTarget.src = "/images/home/services/EP.jpg";
+                                          }}
                                         />
                                       ) : (
                                         <div className="w-100 h-100 d-flex align-items-center justify-content-center">
@@ -3915,6 +3936,10 @@ export function HomeDashboard({
                                         height={48}
                                         className="w-100 h-100 object-fit-cover"
                                         sizes="64px"
+                                        onError={(event) => {
+                                          event.currentTarget.onerror = null;
+                                          event.currentTarget.src = "/images/home/services/EP.jpg";
+                                        }}
                                       />
                                     ) : (
                                       <div className="w-100 h-100 d-flex align-items-center justify-content-center">
@@ -4258,6 +4283,10 @@ export function HomeDashboard({
                                   className="w-100 h-100 rounded-3 object-fit-cover"
                                   fill
                                   sizes="(max-width: 991px) 50vw, 25vw"
+                                  onError={(event) => {
+                                    event.currentTarget.onerror = null;
+                                    event.currentTarget.src = "/images/home/services/EP.jpg";
+                                  }}
                                 />
                               ) : (
                                 <div className="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">

@@ -71,6 +71,10 @@ export function LatestIpoNews({ initialNews, loadNews }) {
                       className="img-fluid w-100"
                       loading="lazy"
                       decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = "/images/home/services/EP.jpg";
+                      }}
                     />
                   ) : null}
                 </div>

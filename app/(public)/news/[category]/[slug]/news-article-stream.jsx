@@ -314,6 +314,10 @@ export function NewsArticleStream({
                         loading={index ? "lazy" : "eager"}
                         decoding="async"
                         fetchPriority={index ? "auto" : "high"}
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = "/images/home/services/EP.jpg";
+                        }}
                       />
                       {post.imageCredit ? (
                         <div
