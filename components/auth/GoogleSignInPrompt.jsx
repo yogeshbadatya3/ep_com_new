@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GoogleLogin, useGoogleOneTapLogin } from "@react-oauth/google";
-import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { completeLogin, selectIsLoginDone } from "../../lib/store/auth-slice";
 import {
@@ -44,7 +43,6 @@ function writeDismissed(isDismissed) {
 // shown instead; once closed, the card stays hidden until the next sign-in.
 export function GoogleSignInPrompt() {
   const dispatch = useDispatch();
-  const router = useRouter();
   // null while the session is still being restored, so signed-in users never
   // see a prompt flash on page load.
   const isLoginDone = useSelector(selectIsLoginDone);
@@ -87,13 +85,12 @@ export function GoogleSignInPrompt() {
             await signInWithGoogleCredential(credentialResponse?.credential),
           ),
         );
-        router.refresh();
       } catch (caughtError) {
         setError(caughtError.message || "Google sign-in was not completed.");
         setShowFallback(true);
       }
     },
-    [dispatch, router],
+    [dispatch],
   );
 
   useGoogleOneTapLogin({

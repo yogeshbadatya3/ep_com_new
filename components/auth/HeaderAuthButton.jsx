@@ -250,11 +250,7 @@ export function HeaderAuthButton() {
     // straight away, before the sign-out request finishes. Any other page
     // stays where it is.
     await dispatch(completeLogout());
-    if (pathname?.startsWith("/user/")) {
-      window.location.assign("/");
-      return;
-    }
-    window.location.reload();
+    if (pathname?.startsWith("/user/")) router.replace("/");
   }
 
   return (
