@@ -8,7 +8,7 @@ import DhanActions from "../../../../components/DhanActions";
 import StockReturnCalculator from "./stock-return-calculator";
 import StockAnalysisClient from "./stock-analysis-client";
 import { asDisplayText } from "./technical-summary";
-import { getSectorRanking } from "./sector-ranking.mjs";
+import { loadSectorRanking } from "./sector-ranking.js";
 import HistoricalDataViewToggle from "./historical-data-view-toggle";
 import RatingBreakdownTabs from "./rating-breakdown-tabs";
 import StockSectionNav from "./stock-section-nav";
@@ -232,12 +232,16 @@ export default async function SharePriceDetailPage({ params }) {
       "BSECode", "bseCode", "Sc_Code", "sc_code", "SC_CODE",
     ]));
   const ratings = normalizeRatings(coreData.ratings);
-  const { sectorRank, stocks } = getSectorRanking(ratings.sameSectorRanking);
   const sector =
     ratings.sameSectorRanking?.sectorName ||
     ratings.sectorName ||
     getValue(quote, ["sectorName", "sect_name", "Sector", "sector"]) ||
     getValue(company, ["sectorName", "sect_name", "Sector", "sector"]);
+  const { sectorRank, stocks } = await loadSectorRanking(
+    ratings.sameSectorRanking,
+    coCode,
+    () => settle(getSectorStocks(sector, company.sectorCode), new Map()),
+  );
   const isin = asDisplayText(
     getValue(company, ["ISIN", "Isin", "isin", "ISIN_Code"]),
   );
@@ -452,7 +456,6 @@ export default async function SharePriceDetailPage({ params }) {
             <RelatedStocksSection
               stocks={stocks}
               sector={sector}
-              sectorCode={company.sectorCode}
               coCode={coCode}
               price={price}
             />
@@ -502,8 +505,7 @@ async function StockFaq({ faqPromise }) {
   );
 }
 
-// The ratings API supplies the ranked peers. Market scans only fill missing prices.
-async function getSectorPrices(sector, sectorCode) {
+async function getSectorStocks(sector, sectorCode) {
   if (!sectorCode && sector) {
     const sectors = await getMarketScanSectors({ perPage: 1000 });
     const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -515,17 +517,15 @@ async function getSectorPrices(sector, sectorCode) {
   if (!sectorCode) return new Map();
 
   const { data } = await getMarketStocks({ sectorCode, perPage: 1000 });
-  return new Map(data.map((item) => [String(item.coCode), item.price]));
+  return new Map(data.map((item) => [Number(item.coCode), item]));
 }
 
-async function RelatedStocksSection({ stocks, sector, sectorCode, coCode, price }) {
+async function RelatedStocksSection({ stocks: stockRows, sector, coCode, price }) {
+  const stocks = await stockRows;
   if (!stocks.length) return null;
-  const prices = stocks.some((stock) => stock.coCode !== coCode && stock.price == null)
-    ? await settle(getSectorPrices(sector, sectorCode), new Map())
-    : new Map();
   const pricedStocks = stocks.map((stock) => ({
     ...stock,
-    price: (stock.coCode === coCode ? price : stock.price) ?? prices.get(String(stock.coCode)) ?? null,
+    price: (stock.coCode === coCode ? price : null) ?? stock.price ?? null,
   }));
   return (
     <section className="mt-4" aria-labelledby="related-stocks-heading">

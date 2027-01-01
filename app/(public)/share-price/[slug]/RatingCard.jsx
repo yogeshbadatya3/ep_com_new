@@ -251,9 +251,6 @@ export function RatingHero({
 
           {/* Price */}
           <div className="p-3 pt-2">
-            {loading ? (
-              <small className="d-block mb-2" role="status">Loading exchange data…</small>
-            ) : null}
             {error ? (
               <small className="d-block mb-2 text-warning" role="status">{error}</small>
             ) : null}
