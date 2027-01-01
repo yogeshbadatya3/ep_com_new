@@ -680,7 +680,7 @@ async function DashboardContent({ sections }) {
     }
   }
 
-  async function getHomeMarketScanAction({ scan, hLType } = {}) {
+  async function getHomeMarketScanAction({ scan, hLType, indexId } = {}) {
     "use server";
 
     if (!["fundamental", "technical", "near52"].includes(scan)) return [];
@@ -688,7 +688,7 @@ async function DashboardContent({ sections }) {
       scan,
       scan === "near52"
         ? { perPage: 5, currentPage: 1, hLType }
-        : { perPage: 5, currentPage: 1 },
+        : { perPage: 5, currentPage: 1, indexId },
     );
     const normalized = rows
       .map(normalizeMarketScan)
