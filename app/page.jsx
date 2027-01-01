@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { preload } from "react-dom";
 import { getImageProps } from "next/image";
 import {
@@ -6,8 +5,6 @@ import {
   isHomeHeroPhoto,
 } from "../lib/page-data/home-hero.mjs";
 import { HomeDashboard } from "../components/home-dashboard";
-import { MarketIndexStrip } from "../components/market-index-strip";
-import { BootstrapPageShell } from "../components/bootstrap-page-shell";
 import { loadHomeSections, summarizeMarketBreadth } from "../lib/page-data/home-sections.js";
 import { createRouteMetadata } from "./route-metadata";
 import { siteUrl } from "../lib/routes";
@@ -217,15 +214,12 @@ function normalizedName(value) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-async function getHomeAdvanceDeclineDataSequential(requestOptions) {
-  const [indices, sectorAnalysis] = await Promise.all([
-    getIndianIndices(requestOptions),
-    getSectorAnalysis({
-      perPage: 100,
-      currentPage: 1,
-      timeoutMs: 8000,
-    }),
-  ]);
+async function getHomeAdvanceDeclineData(requestOptions) {
+  const sectorAnalysis = await getSectorAnalysis({
+    ...requestOptions,
+    perPage: 100,
+    currentPage: 1,
+  });
   const sectorRows = Array.isArray(sectorAnalysis?.data)
     ? sectorAnalysis.data
     : [];
@@ -242,20 +236,8 @@ async function getHomeAdvanceDeclineDataSequential(requestOptions) {
           row?.Name,
         ) === normalizedName(name),
     );
-    const index = indices.find(
-      (row) => normalizedName(row?.name) === normalizedName(name),
-    );
-
     return {
       name,
-      last:
-        index?.last ?? readMetric(summary, ["price", "last", "Last", "close"]),
-      change:
-        index?.change ??
-        readMetric(summary, ["chgPoint", "PriceDiff", "priceDiff", "change"]),
-      percent:
-        index?.percent ??
-        readMetric(summary, ["chgPer", "Change", "perchg", "percent"]),
       advances: readMetric(summary, [
         "positiveCount",
         "positive_count",
@@ -436,9 +418,6 @@ async function getHomeMarketBreadthAction(index) {
   return summarizeMarketBreadth(result?.rows);
 }
 
-// Loads one homepage section. The browser asks for each section through
-// getHomeDashboardSectionAction; the page also calls it to put the main
-// market data in the HTML.
 async function getHomeDashboardSection(section) {
   const requestOptions = { timeoutMs: HOME_DATA_TIMEOUT_MS };
 
@@ -473,7 +452,7 @@ async function getHomeDashboardSection(section) {
       const chartEntries = await Promise.all(
         HOME_MARKET_INDICES.map(async (index) => [
           index.coCode,
-          await safelyLoadHomeData(
+          (await safelyLoadHomeData(
             `${index.label} intraday chart`,
             getIndexChartData({
               coCode: index.coCode,
@@ -483,7 +462,7 @@ async function getHomeDashboardSection(section) {
               timeoutMs: HOME_DATA_TIMEOUT_MS,
             }),
             [],
-          ),
+          )).map(({ date, price }) => ({ date, price })),
         ]),
       );
       return Object.fromEntries(chartEntries);
@@ -496,20 +475,13 @@ async function getHomeDashboardSection(section) {
         limit: 5,
         timeoutMs: HOME_DATA_TIMEOUT_MS,
       };
-      const [gainers, high52, active] = await Promise.all([
-        safelyLoadHomeData(
-          "top-gainers",
-          getTopGainers({ ...options, period: "today" }),
-          [],
-        ),
-        safelyLoadHomeData("52-week-high", get52WeekHigh(options), []),
-        safelyLoadHomeData("most-active-stocks", getMostActive(options), []),
-      ]);
-      return {
-        "top-gainers": gainers,
-        "52-week-high": high52,
-        "most-active-stocks": active,
-      };
+      // Other tabs already load on selection.
+      const gainers = await safelyLoadHomeData(
+        "top-gainers",
+        getTopGainers({ ...options, period: "today" }),
+        [],
+      );
+      return { "top-gainers": gainers };
     }
     case "ipo":
       return safelyLoadHomeData(
@@ -520,7 +492,7 @@ async function getHomeDashboardSection(section) {
     case "advance-decline":
       return safelyLoadHomeData(
         "advance/decline data",
-        getHomeAdvanceDeclineDataSequential(requestOptions),
+        getHomeAdvanceDeclineData(requestOptions),
         [],
       );
     default:
@@ -548,112 +520,7 @@ const homeIndexCodes = new Set(
 );
 
 export default function HomePage() {
-  // Show quotes during a slow news response, reusing the same requests for
-  // the finished dashboard and its chart interactions.
-  const indices = getHomeDashboardSection("market-indices");
-  const gift = getHomeDashboardSection("gift-nifty");
-  const sections = loadHomeSections((section) => {
-    if (section === "market-indices") return indices;
-    if (section === "gift-nifty") return gift;
-    return getHomeDashboardSection(section);
-  });
-  return (
-    <Suspense
-      fallback={
-        <main
-          className="dashboard-main min-vh-100 d-flex align-items-center justify-content-center pt-5"
-          aria-busy="true"
-        >
-          <span
-            className="spinner-border"
-            role="status"
-            aria-label="Loading"
-            style={{ color: "#00a2ff", width: 30, height: 30, borderWidth: 3 }}
-          />
-        </main>
-      }
-    >
-      <DashboardContent sections={sections} />
-    </Suspense>
-  );
-}
-
-async function LoadingIndexStrip({ indices, gift }) {
-  const [quotes, giftNifty] = await Promise.all([indices, gift]);
-  return (
-    <MarketIndexStrip
-      indexes={HOME_MARKET_INDICES}
-      quotes={quotes ?? []}
-      giftNifty={giftNifty}
-    />
-  );
-}
-
-function HomeLoading({ indices, gift }) {
-  return (
-    <main className="dashboard-main min-vh-100" aria-busy="true">
-      <section className="home-index-band">
-        <div className="container-fluid px-2 px-xl-4 py-2">
-          <Suspense
-            fallback={<MarketIndexStrip indexes={HOME_MARKET_INDICES} />}
-          >
-            <LoadingIndexStrip indices={indices} gift={gift} />
-          </Suspense>
-        </div>
-      </section>
-      <BootstrapPageShell>
-        <div className="row g-4 mb-4 align-items-start" aria-hidden="true">
-          <div className="col-12 col-xl-9">
-            <h2 className="fs-4 fw-semibold mb-3 pb-1">Market Today</h2>
-            <div className="border rounded-3 p-3">
-              <div className="placeholder col-4 rounded mb-3" />
-              <div className="row g-3">
-                <div className="col-12 col-md-6">
-                  <div
-                    className="placeholder w-100 rounded"
-                    style={{ height: 180 }}
-                  />
-                </div>
-                <div className="col-12 col-md-6">
-                  <div
-                    className="placeholder w-100 rounded mb-3"
-                    style={{ height: 28 }}
-                  />
-                  <div
-                    className="placeholder w-100 rounded mb-2"
-                    style={{ height: 16 }}
-                  />
-                  <div
-                    className="placeholder w-75 rounded"
-                    style={{ height: 16 }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <h2 className="fs-4 fw-semibold mb-2 pb-1">Latest News</h2>
-        <div className="col-12 col-xl-9" aria-hidden="true">
-          <div className="py-2 border-bottom mb-4">
-            <span className="placeholder col-6 rounded" />
-          </div>
-          <div className="row g-0">
-            <div className="col-12 col-md-5 pe-md-4">
-              <div className="ratio ratio-16x9 bg-body-secondary rounded-2" />
-            </div>
-            <div className="col-12 col-md-7 pt-3 pt-md-0">
-              <div className="placeholder col-11 fs-3 rounded mb-3" />
-              <div className="placeholder col-10 rounded" />
-              <div className="placeholder col-8 rounded" />
-            </div>
-          </div>
-        </div>
-      </BootstrapPageShell>
-    </main>
-  );
-}
-
-async function DashboardContent({ sections }) {
+  const pending = loadHomeSections(getHomeDashboardSection);
   const marketCalendarDate = calendarFormatter.format(new Date());
   const marketCalendarLatest = safelyLoadHomeData(
     "market calendar latest events",
@@ -661,7 +528,6 @@ async function DashboardContent({ sections }) {
     { data: [], error: true },
   );
 
-  const { posts, ready, pending } = await sections;
   const giftNiftyDateParts = asOfFormatter.formatToParts(new Date());
   const giftNiftyPart = (type) =>
     giftNiftyDateParts.find((part) => part.type === type)?.value ?? "";
@@ -786,35 +652,6 @@ async function DashboardContent({ sections }) {
     });
   }
 
-  async function getHomeDashboardSectionsAction(sections) {
-    "use server";
-    const allowed = new Set([
-      "market-indices",
-      "index-charts",
-      "gift-nifty",
-      "market-news",
-      "market-live",
-      "ipo",
-      "advance-decline",
-      "market-action-tabs",
-      "must-reads",
-    ]);
-    const requested = Array.isArray(sections)
-      ? [...new Set(sections.filter((s) => allowed.has(s)))]
-      : [];
-    return Object.fromEntries(
-      await Promise.all(
-        requested.map(async (section) => {
-          try {
-            return [section, await getHomeDashboardSection(section)];
-          } catch {
-            return [section, null];
-          }
-        }),
-      ),
-    );
-  }
-
   async function getHomeDashboardSectionAction(section) {
     "use server";
 
@@ -859,30 +696,16 @@ async function DashboardContent({ sections }) {
         heading={pageTitle}
         marketCalendarDate={marketCalendarDate}
         pendingSections={pending}
-        marketIndexQuotes={ready["market-indices"] ?? []}
-        marketIndexCharts={{}}
         marketIndexDefinitions={HOME_MARKET_INDICES}
-        giftNiftyQuote={ready["gift-nifty"] ?? null}
         giftNiftyAsOf={giftNiftyAsOf}
-        marketNews={posts}
-        marketLive={ready["market-live"] ?? null}
-        mustReadsNews={ready["must-reads"] ?? []}
-        fiiDiiData={null}
-        marketBreadthData={pending["market-breadth"] ?? ready["market-breadth"] ?? null}
-        openIpoRows={ready.ipo ?? []}
-        marketActionTabData={{
-          nse: ready["market-action-tabs"] ?? {},
-          bse: {},
-        }}
+        marketBreadthData={pending["market-breadth"]}
         getMarketActionDataAction={getHomeMarketActionAction}
         getMarketScanDataAction={getHomeMarketScanAction}
         getWeeklyOutlookSectorAction={getHomeWeeklyOutlookSectorAction}
         getWeeklyOutlookSectorsAction={getHomeWeeklyOutlookSectorsAction}
         getHomeDashboardSectionAction={getHomeDashboardSectionAction}
         getHomeMarketBreadthAction={getHomeMarketBreadthAction}
-        getHomeDashboardSectionsAction={getHomeDashboardSectionsAction}
         weeklyOutlookSectors={[]}
-        advanceDeclineData={[]}
         marketCalendarLatest={marketCalendarLatest}
         getMarketCalendarLatestAction={getHomeMarketCalendarLatestAction}
       />
