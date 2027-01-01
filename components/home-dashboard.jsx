@@ -2741,7 +2741,7 @@ export function HomeDashboard({
           <div className="col-12 col-xl-9">
             <div className="row gx-4 align-items-start">
               <div
-                className="col-12"
+                className={`col-12${marketLive?.isMarketOpen === false ? "" : " mt-4"}`}
                 style={{ order: marketLive?.isMarketOpen === false ? -4 : 1 }}
               >
                 <div className="d-lg-none">
@@ -3001,7 +3001,7 @@ export function HomeDashboard({
               </div>
 
               <div
-                className="col-12 mt-4"
+                className={`col-12${marketLive?.isMarketOpen === false ? " mt-4" : ""}`}
                 style={{ order: marketLive?.isMarketOpen === false ? -3 : -1 }}
               >
                 <div className="overflow-hidden d-flex flex-column">
@@ -3435,7 +3435,7 @@ export function HomeDashboard({
               {/* Top Rating Stocks + Near 52 Week High / Low */}
               {/* One tabbed table for all sizes, like Market Today */}
               <div
-                className="col-12 mt-4"
+                className="col-12"
                 ref={marketScanSectionRef}
                 style={{ order: marketLive?.isMarketOpen === false ? -1 : 3 }}
               >
@@ -3782,9 +3782,7 @@ export function HomeDashboard({
               </div>
             </div>
 
-            <div className="mt-4 ">
-              <HomeAdBanner format="rectangle" />
-            </div>
+            <HomeAdBanner format="rectangle" />
 
             <div>
               <HomePortfolioPromo initialIndex={1} />
