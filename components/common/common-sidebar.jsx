@@ -28,12 +28,12 @@ export const defaultSidebarGroups = [
   {
     title: "News",
     links: [
-      ["India", "/news/india"],
-      ["World", "/news/world"],
-      ["Business", "/news/business"],
-      ["Economy", "/news/economy"],
-      ["Tech", "/news/technology"],
-      ["Startup", "/news/startups"],
+      ["India", "/latest-news/india"],
+      ["World", "/latest-news/world"],
+      ["Business", "/latest-news/business"],
+      ["Economy", "/latest-news/economy"],
+      ["Tech", "/latest-news/technology"],
+      ["Startup", "/latest-news/startups"],
     ],
   },
 

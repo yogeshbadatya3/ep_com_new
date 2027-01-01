@@ -1,3 +1,5 @@
+const newsCategoryRedirects = require("./lib/news-categories.json");
+
 const currentBranch =
   process.env.VERCEL_GIT_COMMIT_REF ||
   process.env.GIT_BRANCH ||
@@ -9,10 +11,10 @@ const explicitSearchIndexing =
   "";
 const shouldIndexSite = explicitSearchIndexing
   ? ["1", "true", "yes", "index"].includes(
-      explicitSearchIndexing.trim().toLowerCase(),
-    )
+    explicitSearchIndexing.trim().toLowerCase(),
+  )
   : process.env.NODE_ENV === "production" &&
-    currentBranch.trim().toLowerCase() === "production";
+  currentBranch.trim().toLowerCase() === "production";
 
 const nextConfig = {
   turbopack: {
@@ -23,7 +25,7 @@ const nextConfig = {
   distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   trailingSlash: false,
   devIndicators: false,
-allowedDevOrigins: ["*"],
+  allowedDevOrigins: ["*"],
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -77,6 +79,43 @@ allowedDevOrigins: ["*"],
         destination: `/indices/${newSlug}`,
         statusCode: 301,
       })),
+      {
+        source: "/news",
+        destination: "/latest-news",
+        statusCode: 301,
+      },
+      {
+        source: "/news/:path*",
+        destination: "/latest-news/:path*",
+        statusCode: 301,
+      },
+      ...newsCategoryRedirects.flatMap(({ oldSlug, slug }) => [
+        {
+          source: `/${oldSlug}`,
+          destination: `/latest-news/${slug}`,
+          statusCode: 301,
+        },
+        {
+          source: `/${oldSlug}/:articleSlug`,
+          destination: `/latest-news/${slug}/:articleSlug`,
+          statusCode: 301,
+        },
+        {
+          source: `/category/${oldSlug}`,
+          destination: `/latest-news/${slug}`,
+          statusCode: 301,
+        },
+        {
+          source: `/category/${oldSlug}/:articleSlug`,
+          destination: `/latest-news/${slug}/:articleSlug`,
+          statusCode: 301,
+        },
+      ]),
+      {
+        source: "/category/latest-news",
+        destination: "/latest-news",
+        statusCode: 301,
+      },
       ...[
         "penny-stocks-list-in-india",
         "stocks-under-10-rs",
@@ -147,16 +186,16 @@ allowedDevOrigins: ["*"],
 
       ...(process.env.NODE_ENV === "production"
         ? [
-            {
-              source: "/:path*",
-              headers: [
-                {
-                  key: "Strict-Transport-Security",
-                  value: "max-age=31536000",
-                },
-              ],
-            },
-          ]
+          {
+            source: "/:path*",
+            headers: [
+              {
+                key: "Strict-Transport-Security",
+                value: "max-age=31536000",
+              },
+            ],
+          },
+        ]
         : []),
     ];
   },

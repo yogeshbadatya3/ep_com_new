@@ -11,7 +11,7 @@ const SEARCH_OPEN_ATTR = "data-mobile-search";
 
 // The search button sits between the first two and last two items.
 const NAV_ITEMS = [
-  { href: "/news", icon: "fa-regular fa-newspaper", label: "News" },
+  { href: "/latest-news", icon: "fa-regular fa-newspaper", label: "News" },
   { href: "/prediction", icon: "fa-solid fa-chart-line", label: "Prediction" },
   {
     href: "/fii-dii-data",

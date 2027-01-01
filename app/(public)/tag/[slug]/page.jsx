@@ -87,7 +87,7 @@ export default async function TagArchivePage({ params }) {
   const pageUrl = `${siteUrl}/tag/${tag.slug}`;
   const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: "Tag", href: "/news" },
+    { label: "Tag", href: "/latest-news" },
     { label, href: `/tag/${tag.slug}` }
   ];
   const structuredData = {
@@ -209,7 +209,7 @@ function normalizePost(post) {
     excerpt: stripHtml(post?.excerpt?.rendered),
     date: post.date,
     categorySlug,
-    href: `/news/${categorySlug}/${slug}`
+    href: `/latest-news/${categorySlug}/${slug}`
   };
 }
 

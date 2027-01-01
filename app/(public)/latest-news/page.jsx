@@ -6,7 +6,7 @@ import { fetchHomeNewsPosts } from "../../../lib/services/clients/wordpress-clie
 import { preloadNewsPhoto } from "./preload-news-photo";
 import { createHomeNewsLoader } from "../../../lib/page-data/home-news.mjs";
 
-const routeMetadata = createRouteMetadata("/news");
+const routeMetadata = createRouteMetadata("/latest-news");
 const newsShareImage = {
   url: `${siteUrl}/images/brand/og-image.webp`,
   alt: "EquityPandit Indian stock market news",
@@ -31,7 +31,7 @@ const PER_PAGE = 5;
 const loadNews = createHomeNewsLoader(getInitialNewsPosts);
 
 export default function NewsPage() {
-  const route = resolveRoute(routeToSlug("/news"));
+  const route = resolveRoute(routeToSlug("/latest-news"));
 
   if (!route) {
     notFound();

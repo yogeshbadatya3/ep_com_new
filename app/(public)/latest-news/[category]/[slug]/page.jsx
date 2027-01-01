@@ -30,7 +30,7 @@ export async function generateMetadata({ params }) {
   // WordPress URL (www.equitypandit.com/<slug>/), which would tell search
   // engines to index that page instead of this one. Title, description and
   // images still come from Yoast, the same as the live article.
-  const canonical = `${siteUrl}/news/${canonicalCategory}/${post.slug}`;
+  const canonical = `${siteUrl}/latest-news/${canonicalCategory}/${post.slug}`;
   const title = post.seo?.title || `${post.title} - EquityPandit`;
   const resolvedDescription = normalizeMetaDescription(
     post.seo?.description ||
@@ -105,12 +105,12 @@ export default async function NewsArticlePage({ params }) {
   const articleImages = resolveArticleImageUrls(post);
   const imageAlt = post.imageAlt || post.imageCaption || post.title;
   // Same URL as the canonical in generateMetadata
-  const canonical = `${siteUrl}/news/${canonicalCategory}/${post.slug}`;
+  const canonical = `${siteUrl}/latest-news/${canonicalCategory}/${post.slug}`;
   const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: "News", href: "/news" },
-    { label: categoryLabel, href: `/news/${canonicalCategory}` },
-    { label: post.title, href: `/news/${canonicalCategory}/${post.slug}` },
+    { label: "News", href: "/latest-news" },
+    { label: categoryLabel, href: `/latest-news/${canonicalCategory}` },
+    { label: post.title, href: `/latest-news/${canonicalCategory}/${post.slug}` },
   ];
   // Our own NewsArticle, not Yoast's schema: Yoast's ids and URLs all point
   // to the WordPress site

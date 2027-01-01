@@ -151,7 +151,7 @@ export default function MarketTodayPage() {
                     <Link
                       prefetch={false}
                       className="btn btn-sm btn-outline-primary"
-                      href="/news/markets"
+                      href="/latest-news/markets"
                     >
                       Market News
                     </Link>

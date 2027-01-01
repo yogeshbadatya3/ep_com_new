@@ -1,0 +1,10 @@
+[
+  { "oldSlug": "india", "slug": "india" },
+  { "oldSlug": "world", "slug": "world" },
+  { "oldSlug": "business", "slug": "business" },
+  { "oldSlug": "economy", "slug": "economy" },
+  { "oldSlug": "technology", "slug": "technology" },
+  { "oldSlug": "startup", "slug": "startups" },
+  { "oldSlug": "startups", "slug": "startups" },
+  { "oldSlug": "markets", "slug": "markets" }
+]

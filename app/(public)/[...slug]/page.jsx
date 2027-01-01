@@ -11,7 +11,7 @@ export function generateStaticParams() {
   return getAllKnownPaths()
     .filter((path) => path !== "/")
     .filter((path) => !path.startsWith("/weekly-outlook/"))
-    .filter((path) => !path.startsWith("/news/"))
+    .filter((path) => !path.startsWith("/latest-news/"))
     .filter((path) => resolveRoute(routeToSlug(path))?.dynamic)
     .filter((path) => !path.startsWith("/screener/"))
     .map((path) => ({
@@ -39,7 +39,7 @@ export default async function DynamicRoutePage({ params }) {
   if (!route) {
     if (Array.isArray(slug) && (slug.length === 1 || (slug.length === 2 && newsCategories.includes(slug[0])))) {
       const post = await findNewsPost(slug.at(-1));
-      if (post?.categorySlug) permanentRedirect(`/news/${post.categorySlug}/${post.slug}`);
+      if (post?.categorySlug) permanentRedirect(`/latest-news/${post.categorySlug}/${post.slug}`);
     }
     notFound();
   }

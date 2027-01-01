@@ -76,7 +76,7 @@ function NewsCategoryTabs({ activeTab }) {
         return (
           <Link
             key={category.slug}
-            href={`/news/${category.slug}`}
+            href={`/latest-news/${category.slug}`}
             prefetch={false}
             className={`nav-link flex-shrink-0 text-center text-nowrap rounded-0 px-0 py-2 bg-transparent fs-6 ${
               isActive
@@ -238,7 +238,7 @@ function FeaturedStory({ story }) {
   if (!story) return null;
   const [category, title, date, image, slug, rawDate, excerpt] = story;
 
-  const storyHref = `/news/${category}/${slug}`;
+  const storyHref = `/latest-news/${category}/${slug}`;
 
   return (
     <div className="mb-0 mb-md-4">
@@ -316,7 +316,7 @@ function LatestNewsStrip({ stories, hasMore, isLoadingMore, onLoadMore }) {
           return (
             <Link
               key={`${slug}-${idx}-mobile`}
-              href={`/news/${category}/${slug}`}
+              href={`/latest-news/${category}/${slug}`}
               className={`row g-2 align-items-center py-2 text-reset text-decoration-none${
                 idx === stories.length - 1 ? "" : " border-bottom"
               }`}
@@ -351,7 +351,7 @@ function LatestNewsStrip({ stories, hasMore, isLoadingMore, onLoadMore }) {
             return (
               <div className="col" key={`${slug}-${idx}`}>
                 <Link
-                  href={`/news/${category}/${slug}`}
+                  href={`/latest-news/${category}/${slug}`}
                   className="text-reset text-decoration-none d-block"
                 >
                   <NewsPhoto
@@ -436,7 +436,7 @@ function CategoryNewsList({
               <Fragment key={postId || `${slug}-${storyCategory}-${rawDate}`}>
                 <article className="py-3 border-top">
                   <Link
-                    href={`/news/${storyCategory || category}/${slug}`}
+                    href={`/latest-news/${storyCategory || category}/${slug}`}
                     className="d-block text-decoration-none"
                     aria-label={storyTitle}
                   >
@@ -511,7 +511,7 @@ function SidebarStory({ story }) {
   const [category, title, date, image, slug] = story;
   return (
     <Link
-      href={`/news/${category}/${slug}`}
+      href={`/latest-news/${category}/${slug}`}
       className="d-flex gap-3 align-items-start border-bottom pb-3 mb-3 text-reset text-decoration-none"
     >
       <img
@@ -542,7 +542,7 @@ function MiniStory({ story }) {
   const [category, title, , image, slug, rawDate, excerpt] = story;
   return (
     <Link
-      href={`/news/${category}/${slug}`}
+      href={`/latest-news/${category}/${slug}`}
       className="d-flex gap-2 align-items-start text-reset text-decoration-none mb-3"
     >
       <NewsPhoto
@@ -565,7 +565,7 @@ function BigImageCard({ story }) {
   const [category, title, date, image, slug, rawDate, excerpt] = story;
   return (
     <Link
-      href={`/news/${category}/${slug}`}
+      href={`/latest-news/${category}/${slug}`}
       className="text-reset text-decoration-none d-block"
     >
       <NewsPhoto
@@ -593,7 +593,7 @@ function GridImageCard({ story }) {
   const [category, title, date, image, slug, rawDate, excerpt] = story;
   return (
     <Link
-      href={`/news/${category}/${slug}`}
+      href={`/latest-news/${category}/${slug}`}
       className="text-reset text-decoration-none d-block h-100"
     >
       <NewsPhoto
@@ -621,7 +621,7 @@ function TextOnlyCard({ story }) {
   const [category, title, date, , slug, rawDate, excerpt] = story;
   return (
     <Link
-      href={`/news/${category}/${slug}`}
+      href={`/latest-news/${category}/${slug}`}
       className="text-reset text-decoration-none d-block h-100"
     >
       <CategoryTag category={category} />
@@ -669,7 +669,7 @@ function MobileCategoryStory({ story, isLast }) {
     >
       <div className="col-4">
         <Link
-          href={`/news/${category}/${slug}`}
+          href={`/latest-news/${category}/${slug}`}
           className="d-block text-decoration-none"
           aria-label={title}
         >
@@ -689,7 +689,7 @@ function MobileCategoryStory({ story, isLast }) {
 
       <div className="col">
         <Link
-          href={`/news/${category}/${slug}`}
+          href={`/latest-news/${category}/${slug}`}
           className="d-block text-reset text-decoration-none"
         >
           <h3 className="fs-6 lh-sm fw-bold my-1 text-body-emphasis title-link">
@@ -710,7 +710,7 @@ function CategorySection({ slug, layout, stories }) {
     <div className="mb-4">
       <SectionHeader
         title={`${titleFromSlug(slug)} News`}
-        href={`/news/${slug}`}
+        href={`/latest-news/${slug}`}
       />
 
       {!stories?.length && <EmptySectionNotice slug={slug} />}
@@ -825,7 +825,7 @@ export function NewsLanding({
   const breadcrumbs = selected
     ? [
         { label: "Home", href: "/" },
-        { label: "News", href: "/news" },
+        { label: "News", href: "/latest-news" },
         { label: categoryTitle, href: route.canonicalPath },
       ]
     : [
@@ -1037,7 +1037,7 @@ function DeferredNewsSection({ slug, layout }) {
     <div ref={marker} aria-busy="true" style={{ minHeight: "23rem" }}>
       <SectionHeader
         title={`${titleFromSlug(slug)} News`}
-        href={`/news/${slug}`}
+        href={`/latest-news/${slug}`}
       />
       <p className="text-muted py-3">Loading latest news…</p>
     </div>

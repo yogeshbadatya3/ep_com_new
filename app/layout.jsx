@@ -36,6 +36,10 @@ import { MarketMoversFooterVisibility } from "../components/market-movers-footer
 import { RouteProgressBar } from "../components/route-progress-bar";
 import { FixedCallbackButton } from "../components/fixed-callback-button";
 import { SHOW_IDT_OFFER } from "../components/home-ad-banner";
+// import {
+//   FestivalPageLights,
+//   FestivalTheme,
+// } from "../components/festival-theme";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -92,11 +96,11 @@ const primaryNavItems = [
     ],
   },
   {
-    href: "/news",
+    href: "/latest-news",
     label: "News",
     section: "Research",
     links: newsCategories.map((category) => [
-      `/news/${category}`,
+      `/latest-news/${category}`,
       titleFromSlug(category),
     ]),
   },
@@ -209,12 +213,14 @@ export const metadata = {
     title: "EquityPandit - Stock Market Research, News and Screeners",
     description:
       "Market data, predictions, IPOs, screeners, scans, news and user tools.",
-    images: [{
-      url: "/images/brand/og-image.webp",
-      width: 1200,
-      height: 630,
-      alt: "EquityPandit - Stock Market Updates",
-    }],
+    images: [
+      {
+        url: "/images/brand/og-image.webp",
+        width: 1200,
+        height: 630,
+        alt: "EquityPandit - Stock Market Updates",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -274,6 +280,7 @@ export default async function RootLayout({ children }) {
         </a>
         <Providers>
           <div className="min-vh-100">
+            {/* <FestivalPageLights /> */}
             <header className="site-header">
               <HeaderScrollController />
               <NavMenuCloser />
@@ -289,13 +296,18 @@ export default async function RootLayout({ children }) {
                       screenerGroups={headerScreenerColumns.flat()}
                       premium={premiumNavLink}
                     />
-                    <div className="d-flex align-items-center gap-2 gap-md-3 col-auto order-1 me-auto me-lg-0">
+                    <div className="festival-brand-group d-flex align-items-center gap-2 gap-md-3 col-auto order-1 me-auto me-lg-0">
                       <Link
                         className="brand flex-shrink-0 d-inline-flex align-items-center"
                         href="/"
                       >
-                        <EquityPanditLogo width={133} height={22} fetchPriority="high" />
+                        <EquityPanditLogo
+                          width={133}
+                          height={22}
+                          fetchPriority="high"
+                        />
                       </Link>
+                      {/* <FestivalTheme />m */}
                     </div>
                     {/* Phones: hidden until the bottom-nav search button opens
                         it (see .header-search-slot and MobileBottomNav). */}
@@ -350,7 +362,7 @@ export default async function RootLayout({ children }) {
                                 <div
                                   // position-static: the Screener menu spans the whole <nav>.
                                   className={`nav-item ${screener ? "position-static" : "position-relative"}`}
-          /*  */                        key={href}
+                                  /*  */ key={href}
                                 >
                                   <Link href={href}>{label}</Link>
                                   {links || screener ? (
@@ -475,7 +487,8 @@ export default async function RootLayout({ children }) {
                   <FooterColumn
                     title="Index Composition"
                     links={indexCompanyLists.map(({ name, path }) => [
-                      `${name} Companies & Weightage`, path,
+                      `${name} Companies & Weightage`,
+                      path,
                     ])}
                   />
                   <div className="footer-stack d-grid">
@@ -575,6 +588,11 @@ export default async function RootLayout({ children }) {
                   as a result of using this data.
                 </p>
               </BootstrapPageShell>
+              <div className="footer-copy">
+                @{new Date().getFullYear()} -{" "}
+                <Link href="/">Equitypandit Media Corp.</Link> All Right
+                Reserved.
+              </div>
             </MarketMoversFooterVisibility>
           </div>
         </Providers>

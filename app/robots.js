@@ -15,7 +15,7 @@ export default function robots() {
       host: siteUrl,
       sitemap: [
         `${siteUrl}/sitemap.xml`,
-        `${siteUrl}/news/sitemap.xml`,
+        `${siteUrl}/latest-news/sitemap.xml`,
         `${siteUrl}/share-price/sitemap.xml`,
         `${siteUrl}/historical-data/sitemap.xml`,
         `${siteUrl}/weekly-outlook/sitemap.xml`,
@@ -34,7 +34,7 @@ export default function robots() {
     host: siteUrl,
     sitemap: [
       `${siteUrl}/sitemap.xml`,
-      `${siteUrl}/news/sitemap.xml`,
+      `${siteUrl}/latest-news/sitemap.xml`,
       `${siteUrl}/share-price/sitemap.xml`,
       `${siteUrl}/historical-data/sitemap.xml`,
       `${siteUrl}/weekly-outlook/sitemap.xml`,

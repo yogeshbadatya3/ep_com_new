@@ -59,7 +59,7 @@ export function LatestIpoNews({ initialNews, loadNews }) {
         {news.map((item) => (
           <article className="border-top py-3" key={item.id}>
             <Link
-              href={`/news/ipo/${item.slug}`}
+              href={`/latest-news/ipo/${item.slug}`}
               className="text-decoration-none text-dark d-block"
             >
               <div className="row g-3">

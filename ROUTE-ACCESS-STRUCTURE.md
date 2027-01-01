@@ -19,7 +19,7 @@ Examples:
 ```txt
 app/(public)/market-today/page.jsx      -> /market-today
 app/(public)/screener/page.jsx          -> /screener
-app/(public)/news/page.jsx              -> /news
+app/(public)/latest-news/page.jsx       -> /latest-news
 ```
 
 Public pages can still include locked sections. For example, a public stock

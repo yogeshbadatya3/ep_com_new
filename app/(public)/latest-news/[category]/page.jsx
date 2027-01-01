@@ -19,7 +19,7 @@ const newsShareImage = {
 
 export async function generateMetadata({ params }) {
   const { category } = await params;
-  const routeMetadata = createRouteMetadata(`/news/${category}`);
+  const routeMetadata = createRouteMetadata(`/latest-news/${category}`);
 
   return {
     ...routeMetadata,
@@ -36,13 +36,13 @@ export async function generateMetadata({ params }) {
 
 export default async function NewsCategoryPage({ params }) {
   const { category } = await params;
-  const route = resolveRoute(["news", category]);
+  const route = resolveRoute(["latest-news", category]);
   const categoryId = route?.params?.category
     ? await getWordPressCategoryId(route.params.category, { revalidate })
     : null;
   if (!categoryId) {
     const post = await findNewsPost(category);
-    if (post?.categorySlug) permanentRedirect(`/news/${post.categorySlug}/${post.slug}`);
+    if (post?.categorySlug) permanentRedirect(`/latest-news/${post.categorySlug}/${post.slug}`);
     notFound();
   }
 

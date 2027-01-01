@@ -19,7 +19,7 @@ import { HomeSectionImage, useHomeSectionImages } from "./home-section-images";
 import { StickySidebar } from "./common/sticky-sidebar";
 import { PortfolioPromoCarousel } from "./common/common-sidebar";
 import { HomeAdBanner } from "./home-ad-banner";
-import { NewsRelatedStocks } from "../app/(public)/news/news-sidebar";
+import { NewsRelatedStocks } from "../app/(public)/latest-news/latest-news-sidebar";
 import {
   homeHeroImageProps,
   isHomeHeroPhoto,
@@ -759,11 +759,11 @@ function formatCategory(item, sectionCategory) {
 }
 
 function newsHref(item, sectionCategory) {
-  if (!item) return "/news";
+  if (!item) return "/latest-news";
   const category =
     item.categorySlug || sectionCategory || DEFAULT_NEWS_CATEGORY;
-  if (item.slug) return `/news/${category}/${item.slug}`;
-  return item.link || "/news";
+  if (item.slug) return `/latest-news/${category}/${item.slug}`;
+  return item.link || "/latest-news";
 }
 
 function MarketBreadthLoading() {
@@ -1442,7 +1442,7 @@ const LatestNews = memo(function LatestNews({ feed }) {
       <div className="d-lg-none">
         <h2 className="fs-4 fw-semibold mb-2 pb-1 text-nowrap">
           <PressableLink
-            href="/news"
+            href="/latest-news"
             className="text-decoration-none text-body-emphasis title-link"
           >
             Latest News{" "}
@@ -1502,7 +1502,7 @@ const LatestNews = memo(function LatestNews({ feed }) {
             ))}
             <div className="mt-3 text-center">
               <PressableLink
-                href="/news"
+                href="/latest-news"
                 className="text-primary text-decoration-none fw-semibold small"
               >
                 View more news{" "}
@@ -1516,7 +1516,7 @@ const LatestNews = memo(function LatestNews({ feed }) {
       <div ref={desktopRef} className="d-none d-lg-block">
         <h2 className="h4 fw-bold mb-3">
           <PressableLink
-            href="/news"
+            href="/latest-news"
             className="text-decoration-none text-body-emphasis title-link"
           >
             Latest News{" "}
@@ -1597,7 +1597,7 @@ const LatestNews = memo(function LatestNews({ feed }) {
             </div>
             <div className="mt-3 text-center">
               <PressableLink
-                href="/news"
+                href="/latest-news"
                 className="text-primary text-decoration-none fw-semibold small"
               >
                 View more news{" "}
@@ -1794,7 +1794,7 @@ export function HomeDashboard({
       homeNewsCategories.map(async ({ slug }) => {
         try {
           const params = new URLSearchParams({ category: slug, per_page: "5" });
-          const response = await fetch(`/api/news?${params}`, {
+          const response = await fetch(`/api/latest-news?${params}`, {
             priority: "low",
             cache: "no-store",
             signal: controller.signal,
@@ -3701,7 +3701,7 @@ export function HomeDashboard({
                         className="fs-5 fw-semibold mb-2 pb-2 border-bottom"
                       >
                         <PressableLink
-                          href={`/news/${slug}`}
+                          href={`/latest-news/${slug}`}
                           className="text-decoration-none text-body-emphasis title-link"
                         >
                           {name}
@@ -3812,7 +3812,7 @@ export function HomeDashboard({
                         items.length > 0 && (
                           <div className="mt-2 pt-1 text-center">
                             <PressableLink
-                              href={`/news/${slug}`}
+                              href={`/latest-news/${slug}`}
                               className="text-primary text-decoration-none fw-semibold small"
                             >
                               View more
@@ -4079,7 +4079,7 @@ export function HomeDashboard({
             >
               <div className="d-flex align-items-center justify-content-between mb-2 pb-1">
                 <PressableLink
-                  href="/news/must-reads"
+                  href="/latest-news/must-reads"
                   className="text-decoration-none d-inline-flex align-items-center"
                 >
                   <h2 className="fs-4 fw-semibold mb-0 text-body-emphasis title-link">
@@ -4174,7 +4174,7 @@ export function HomeDashboard({
               {readsItems.length > 0 && (
                 <div className="mt-3 text-center">
                   <PressableLink
-                    href="/news/must-reads"
+                    href="/latest-news/must-reads"
                     className="text-primary text-decoration-none fw-semibold small"
                   >
                     View more{" "}

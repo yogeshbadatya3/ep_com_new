@@ -94,7 +94,7 @@ export function NewsArticleStream({
         if (!nextPost) return;
 
         setActivePost(nextPost);
-        const path = `/news/${category}/${nextPost.slug}`;
+        const path = `/latest-news/${category}/${nextPost.slug}`;
         if (window.location.pathname !== path) {
           window.history.replaceState(window.history.state, "", path);
         }
@@ -166,11 +166,11 @@ export function NewsArticleStream({
 
   const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: "News", href: "/news" },
-    { label: categoryLabel, href: `/news/${category}` },
+    { label: "News", href: "/latest-news" },
+    { label: categoryLabel, href: `/latest-news/${category}` },
     {
       label: formatSlugLabel(activePost.slug),
-      href: `/news/${category}/${activePost.slug}`,
+      href: `/latest-news/${category}/${activePost.slug}`,
     },
   ];
 

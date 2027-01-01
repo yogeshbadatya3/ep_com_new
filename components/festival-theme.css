@@ -1,0 +1,290 @@
+/* Decorative layer is clipped to the logo footprint and never receives input. */
+.festival-brand-group {
+  position: relative;
+}
+
+.festival-brand-group > .brand {
+  position: relative;
+  z-index: 1;
+}
+
+/* Fixed strings frame the viewport without occupying layout or catching input. */
+.festival-page-lights {
+  position: fixed;
+  z-index: calc(var(--site-header-z-index, 1200) + 1);
+  inset: 0;
+  pointer-events: none;
+}
+
+.festival-page-lights__strand {
+  position: absolute;
+}
+
+.festival-page-lights__strand--top,
+.festival-page-lights__strand--bottom {
+  right: 0;
+  left: 0;
+  height: 22px;
+}
+
+.festival-page-lights__strand--top { top: 0; }
+.festival-page-lights__strand--bottom { bottom: 0; transform: rotate(180deg); }
+
+.festival-page-lights__strand--left,
+.festival-page-lights__strand--right {
+  top: 0;
+  bottom: 0;
+  width: 22px;
+}
+
+.festival-page-lights__strand--left { left: 0; }
+.festival-page-lights__strand--right { right: 0; transform: rotate(180deg); }
+
+.festival-page-lights__wire {
+  position: absolute;
+  display: block;
+  background: linear-gradient(90deg, rgb(35 43 56 / 76%), rgb(196 205 218 / 88%), rgb(35 43 56 / 76%));
+  box-shadow: 0 0 3px rgb(255 255 255 / 22%);
+}
+
+.festival-page-lights__strand--top .festival-page-lights__wire,
+.festival-page-lights__strand--bottom .festival-page-lights__wire {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+.festival-page-lights__strand--left .festival-page-lights__wire,
+.festival-page-lights__strand--right .festival-page-lights__wire {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+}
+
+.festival-page-lights__bulb {
+  position: absolute;
+  top: 1px;
+  left: var(--light-position);
+  width: 7px;
+  height: 17px;
+  color: var(--light-color);
+  transform: translateX(-50%);
+  animation: festival-bulb-glow 2.1s ease-in-out var(--light-delay) infinite;
+}
+
+.festival-page-lights__strand--bottom .festival-page-lights__bulb { top: 1px; }
+.festival-page-lights__strand--left .festival-page-lights__bulb,
+.festival-page-lights__strand--right .festival-page-lights__bulb {
+  top: var(--light-position);
+  left: 1px;
+  transform: rotate(-90deg) translateX(-50%);
+}
+
+.festival-page-lights__bulb::before {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  width: 2px;
+  height: 4px;
+  background: linear-gradient(90deg, #151b24, #637084 50%, #151b24);
+  content: "";
+}
+
+.festival-page-lights__bulb::after {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 7px;
+  height: 11px;
+  border: 1px solid color-mix(in srgb, var(--light-color), white 45%);
+  border-radius: 45% 45% 52% 52%;
+  background: linear-gradient(115deg, rgb(255 255 255 / 85%) 0%, var(--light-color) 28%, color-mix(in srgb, var(--light-color), #090d16 22%) 100%);
+  box-shadow: 0 0 4px 1px color-mix(in srgb, var(--light-color), transparent 18%), 0 0 9px 3px color-mix(in srgb, var(--light-color), transparent 34%);
+  content: "";
+}
+
+.festival-theme {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 0;
+  width: 133px;
+  height: 38px;
+  overflow: hidden;
+  transform: translateY(-50%);
+  border-radius: 0.4rem;
+  pointer-events: none;
+}
+
+.festival-theme::before {
+  position: absolute;
+  top: -70%;
+  left: -70%;
+  width: 42%;
+  height: 240%;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, transparent, rgb(255 215 0 / 19%), transparent);
+  content: "";
+  animation: festival-logo-shimmer 4.5s ease-in-out infinite;
+}
+
+.festival-theme__glow {
+  position: absolute;
+  inset: 3px 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(255 215 0 / 28%), rgb(245 158 11 / 13%) 38%, rgb(242 191 91 / 0%) 74%);
+  animation: festival-logo-glow 3.2s ease-in-out infinite;
+}
+
+.festival-theme__firework {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  color: #f8d991;
+}
+
+.festival-theme__firework--one {
+  --angle-step: 30deg;
+  top: 9px;
+  left: 18px;
+  animation: festival-firework 3.6s ease-out infinite;
+}
+
+.festival-theme__firework--two {
+  --angle-step: 36deg;
+  right: 19px;
+  bottom: 9px;
+  color: #f1c46b;
+  animation: festival-firework 3.6s ease-out 1.2s infinite;
+}
+
+.festival-theme__firework--three {
+  --angle-step: 45deg;
+  top: 7px;
+  right: 48px;
+  color: #fff0c6;
+  animation: festival-firework 3.6s ease-out 2.4s infinite;
+}
+
+.festival-theme__firework i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0;
+  transform: rotate(calc(var(--ray) * var(--angle-step, 30deg))) translateY(-2px) scaleY(0.2);
+  transform-origin: center 7px;
+  animation: festival-ray 3.6s ease-out infinite;
+  animation-delay: inherit;
+}
+
+.festival-theme__entry-burst {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 224 155 / 55%);
+  border-radius: 0.4rem;
+  opacity: 0;
+  animation: festival-entry-flash 1.3s ease-out both;
+}
+
+.festival-theme__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Footer ornaments are also paint only; they do not alter footer dimensions. */
+body:has(.festival-theme) .footer-grid {
+  position: relative;
+}
+
+body:has(.festival-theme) .footer-grid::before,
+body:has(.festival-theme) .footer-grid::after {
+  position: absolute;
+  top: -1.8rem;
+  color: #d5ac68;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.68;
+  pointer-events: none;
+  text-shadow: 0 0 10px rgb(213 172 104 / 45%);
+  animation: festival-footer-twinkle 2.8s ease-in-out infinite;
+}
+
+body:has(.festival-theme) .footer-grid::before { left: 0.5rem; content: "✦  ✧"; }
+body:has(.festival-theme) .footer-grid::after { right: 0.5rem; content: "✧  ✦"; animation-delay: 1.4s; }
+
+@keyframes festival-logo-glow {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes festival-logo-shimmer {
+  0%, 20% { left: -70%; opacity: 0; }
+  35% { opacity: 0.8; }
+  70%, 100% { left: 135%; opacity: 0; }
+}
+
+@keyframes festival-firework {
+  0%, 100% { opacity: 0; }
+  12%, 62% { opacity: 1; }
+  74% { opacity: 0.5; }
+}
+
+@keyframes festival-ray {
+  0%, 6% { opacity: 0; transform: rotate(calc(var(--ray) * var(--angle-step, 30deg))) translateY(-2px) scaleY(0.2); }
+  16% { opacity: 0.95; transform: rotate(calc(var(--ray) * var(--angle-step, 30deg))) translateY(-8px) scaleY(1); }
+  35%, 100% { opacity: 0; transform: rotate(calc(var(--ray) * var(--angle-step, 30deg))) translateY(-10px) scaleY(0.55); }
+}
+
+@keyframes festival-entry-flash {
+  0% { opacity: 0; box-shadow: 0 0 0 0 rgb(255 224 155 / 0%); }
+  35% { opacity: 1; box-shadow: 0 0 22px 4px rgb(255 224 155 / 38%); }
+  100% { opacity: 0; box-shadow: 0 0 28px 9px rgb(255 224 155 / 0%); }
+}
+
+@keyframes festival-footer-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0); }
+  50% { opacity: 0.9; transform: scale(1.1) rotate(8deg); }
+}
+
+@keyframes festival-bulb-glow {
+  0%, 100% { opacity: 0.48; filter: brightness(0.72) saturate(0.85); }
+  45% { opacity: 1; filter: brightness(1.45) saturate(1.3); }
+  58% { opacity: 0.78; filter: brightness(1.08) saturate(1.1); }
+}
+
+@media (max-width: 575.98px) {
+  .festival-theme { width: 112px; height: 34px; }
+  .festival-theme__firework--one { left: 13px; }
+  .festival-theme__firework--two { right: 14px; }
+  .festival-theme__firework--three { right: 38px; }
+  .festival-page-lights__strand--top,
+  .festival-page-lights__strand--bottom { height: 18px; }
+  .festival-page-lights__strand--left,
+  .festival-page-lights__strand--right { width: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festival-theme__glow,
+  .festival-theme::before,
+  .festival-theme__firework,
+  .festival-theme__firework i,
+  .festival-theme__entry-burst,
+  .festival-page-lights__bulb,
+  body:has(.festival-theme) .footer-grid::before,
+  body:has(.festival-theme) .footer-grid::after { animation: none; }
+  .festival-page-lights__bulb { opacity: 0.85; filter: none; }
+  .festival-theme__firework i { opacity: 0.35; }
+}
