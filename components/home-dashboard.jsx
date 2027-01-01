@@ -1433,11 +1433,9 @@ function LatestNewsLoading() {
 const LatestNews = memo(function LatestNews({ feed }) {
   const [desktopRef, showRelatedStocks] = useHomeSectionImages();
   const posts = Array.isArray(feed) ? feed : use(feed);
-  const desktopNews = Array.isArray(posts) ? posts.slice(0, 7) : [];
+  const desktopNews = Array.isArray(posts) ? posts.slice(0, 5) : [];
   const heroNews = desktopNews[0];
   const gridNews = desktopNews.slice(1, 5);
-  const desktopFeatureNews = desktopNews.slice(0, 2);
-  const desktopSideNews = desktopNews.slice(2);
 
   return (
     <>
@@ -1531,100 +1529,71 @@ const LatestNews = memo(function LatestNews({ feed }) {
           </p>
         ) : (
           <>
-            <div className="row g-3">
-              {desktopFeatureNews.map((item) => (
-                <article
-                  key={item.id ?? item.slug}
-                  className="col-xl d-flex flex-column"
-                >
+            <PressableLink
+              href={newsHref(heroNews)}
+              className="d-flex align-items-start gap-3 text-decoration-none text-body"
+            >
+              <span
+                className="position-relative flex-shrink-0 overflow-hidden rounded-2 border bg-body-secondary"
+                style={{ width: "40%", aspectRatio: "16 / 9" }}
+              >
+                {heroNews.image ? (
+                  <NewsListPhoto src={heroNews.image} alt={heroNews.title} sizes="38vw" />
+                ) : null}
+              </span>
+              <span className="flex-grow-1" style={{ minWidth: 0 }}>
+              <span
+                className="d-block fw-bold text-body-emphasis title-link"
+                style={{ fontSize: "26px", lineHeight: 1.12 }}
+              >
+                  {heroNews.title}
+                </span>
+                {heroNews.excerpt ? (
+                  <span
+                    className="text-secondary mt-2"
+                    style={{
+                      fontSize: "15px",
+                      lineHeight: 1.45,
+                      display: "-webkit-box",
+                      WebkitBoxOrient: "vertical",
+                      WebkitLineClamp: 3,
+                      overflow: "hidden",
+                    }}
+                  >
+                    {heroNews.excerpt}
+                  </span>
+                ) : null}
+              </span>
+            </PressableLink>
+            <div className="row g-3 mt-2">
+              {gridNews.map((item) => (
+                <article key={item.id ?? item.slug} className="col-3">
                   <PressableLink
                     href={newsHref(item)}
                     className="d-block text-decoration-none text-body"
                   >
-                    <div className="ratio ratio-16x9 overflow-hidden rounded-2 bg-body-secondary">
+                    <span
+                      className="position-relative d-block overflow-hidden rounded-2 border bg-body-secondary"
+                      style={{ aspectRatio: "16 / 9" }}
+                    >
                       {item.image ? (
-                        <HeroPhoto
-                          key={item.image}
-                          src={item.image}
-                          alt={item.title}
-                        />
+                        <NewsListPhoto src={item.image} alt={item.title} sizes="20vw" />
                       ) : null}
-                    </div>
-                    <div className="pt-2">
-                      <h3
-                        className="fs-5 fw-bold mb-2 text-body-emphasis title-link"
-                        style={{
-                          display: "-webkit-box",
-                          WebkitBoxOrient: "vertical",
-                          WebkitLineClamp: 2,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {item.title}
-                      </h3>
-                      {item.excerpt ? (
-                        <p
-                          className="small text-secondary mb-0"
-                          style={{
-                            display: "-webkit-box",
-                            WebkitLineClamp: 3,
-                            WebkitBoxOrient: "vertical",
-                            overflow: "hidden",
-                          }}
-                        >
-                          {item.excerpt}
-                        </p>
-                      ) : null}
-                    </div>
+                    </span>
+                    <span
+                      className="fw-semibold lh-sm small text-body-emphasis title-link mt-2"
+                      style={{
+                        display: "-webkit-box",
+                        WebkitBoxOrient: "vertical",
+                        WebkitLineClamp: 2,
+                        overflow: "hidden",
+                      }}
+                    >
+                      {item.title}
+                    </span>
                   </PressableLink>
-                  <div className="mt-auto pt-3">
-                    {showRelatedStocks && (
-                      <NewsRelatedStocks
-                        post={item}
-                        stockCardClassName="bg-primary bg-opacity-10 primary-hover"
-                      />
-                    )}
-                  </div>
                 </article>
               ))}
-              <aside className="col-xl-5 border-start ps-xl-3 d-flex flex-column">
-                {desktopSideNews.map((item, index) => (
-                  <PressableLink
-                    key={item.id ?? item.slug}
-                    href={newsHref(item)}
-                    className={`d-flex align-items-start gap-3 py-2 flex-grow-1 text-decoration-none text-body${index === desktopSideNews.length - 1 ? "" : " border-bottom"}`}
-                  >
-                    <span
-                      className="position-relative flex-shrink-0 overflow-hidden rounded-2 bg-body-secondary"
-                      style={{ width: 80, height: 46 }}
-                    >
-                      {item.image ? (
-                        <NewsListPhoto src={item.image} />
-                      ) : null}
-                    </span>
-                    <span
-                      className="fw-semibold lh-sm title-link"
-                      style={{ minWidth: 0, flex: 1 }}
-                    >
-                      <span
-                        style={{
-                          display: "-webkit-box",
-                          WebkitBoxOrient: "vertical",
-                          WebkitLineClamp: 2,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {item.title}
-                      </span>
-                      <small className="d-block mt-1 text-secondary fw-normal">
-                        {formatCategory(item) || "Latest"}
-                      </small>
-                    </span>
-                  </PressableLink>
-                ))}
-              </aside>
             </div>
             <div className="mt-3 text-center">
               <PressableLink
@@ -2753,12 +2722,6 @@ export function HomeDashboard({
                 : { label: "Poor", className: "text-danger" };
         return (
           <span className="d-flex flex-column align-items-end">
-            <span
-              className="small fw-semibold text-body"
-              style={{ fontSize: "12px", lineHeight: "1.25" }}
-            >
-              {formatRatingScore(score)}/{formatRatingScore(max)}
-            </span>
             <span
               className={`small ${status.className}`}
               style={{ fontSize: "12px", lineHeight: "1.25", marginTop: "4px" }}
