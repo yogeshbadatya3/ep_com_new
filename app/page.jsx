@@ -8,7 +8,7 @@ import {
 import { HomeDashboard } from "../components/home-dashboard";
 import { MarketIndexStrip } from "../components/market-index-strip";
 import { BootstrapPageShell } from "../components/bootstrap-page-shell";
-import { loadHomeSections } from "../lib/page-data/home-sections.mjs";
+import { loadHomeSections, summarizeMarketBreadth } from "../lib/page-data/home-sections.js";
 import { createRouteMetadata } from "./route-metadata";
 import { siteUrl } from "../lib/routes";
 import { getLatestNews } from "../lib/services/news";
@@ -413,6 +413,29 @@ async function getHomeMarketCalendarLatest(date) {
   };
 }
 
+async function getHomeMarketBreadthAction(index) {
+  "use server";
+
+  const indexCodes = {
+    "NIFTY 50": "20559",
+    SENSEX: "20558",
+    BANKNIFTY: "26753",
+  };
+  const selectedIndex = String(index || "").trim().toUpperCase();
+  if (!Object.hasOwn(indexCodes, selectedIndex)) return null;
+
+  const result = await safelyLoadHomeData(
+    selectedIndex + " constituents",
+    getIndexConstituents({
+      coCode: indexCodes[selectedIndex],
+      perPage: 100,
+      timeoutMs: HOME_DATA_TIMEOUT_MS,
+    }),
+    null,
+  );
+  return summarizeMarketBreadth(result?.rows);
+}
+
 // Loads one homepage section. The browser asks for each section through
 // getHomeDashboardSectionAction; the page also calls it to put the main
 // market data in the HTML.
@@ -426,6 +449,8 @@ async function getHomeDashboardSection(section) {
         loadLatestNews(preloadHomeHero),
         [],
       );
+    case "market-breadth":
+      return getHomeMarketBreadthAction("NIFTY 50");
     case "market-live":
       return safelyLoadHomeData("market live", getMarketLive(), null);
     case "market-indices": {
@@ -796,31 +821,6 @@ async function DashboardContent({ sections }) {
     return getHomeDashboardSection(section);
   }
 
-  async function getHomeMarketBreadthAction(index) {
-    "use server";
-
-    const indexCodes = {
-      "NIFTY 50": "20559",
-      SENSEX: "20558",
-      BANKNIFTY: "26753",
-    };
-    const selectedIndex = String(index || "")
-      .trim()
-      .toUpperCase();
-    const coCode = indexCodes[selectedIndex];
-    if (!coCode) return null;
-
-    return safelyLoadHomeData(
-      `${selectedIndex} constituents`,
-      getIndexConstituents({
-        coCode,
-        perPage: 100,
-        timeoutMs: HOME_DATA_TIMEOUT_MS,
-      }),
-      { rows: [] },
-    );
-  }
-
   /* ========================================================================
      JSON-LD
   ======================================================================== */
@@ -868,7 +868,7 @@ async function DashboardContent({ sections }) {
         marketLive={ready["market-live"] ?? null}
         mustReadsNews={ready["must-reads"] ?? []}
         fiiDiiData={null}
-        marketBreadthData={null}
+        marketBreadthData={pending["market-breadth"] ?? ready["market-breadth"] ?? null}
         openIpoRows={ready.ipo ?? []}
         marketActionTabData={{
           nse: ready["market-action-tabs"] ?? {},

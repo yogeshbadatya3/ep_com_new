@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -663,7 +663,6 @@ const marketScanTabs = marketScanTableGroups.flatMap((group) => group.tabs);
 // Mobile shows both scan groups as one tabbed table.
 const marketScanMergedGroup = { title: "Stock Insights", tabs: marketScanTabs };
 
-const FALLBACK_UPDATED_LABEL = "--";
 const DEFAULT_NEWS_CATEGORY = "markets";
 const MUST_READS_CATEGORY = "must-reads";
 
@@ -741,17 +740,6 @@ const screenerPills = [
   },
 ];
 
-function formatUpdatedAt(value) {
-  if (!value) return FALLBACK_UPDATED_LABEL;
-  const date = new Date(value);
-  if (Number.isNaN(date.valueOf())) return FALLBACK_UPDATED_LABEL;
-  return date.toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kolkata",
-  });
-}
-
 function formatCategory(item, sectionCategory) {
   const slug = item?.categorySlug || sectionCategory;
   if (!slug) return null;
@@ -766,13 +754,204 @@ function newsHref(item, sectionCategory) {
   return item.link || "/news";
 }
 
-function hasUsableBreadth(source) {
-  if (!source) return false;
-  const total =
-    Number(source.advances ?? 0) +
-    Number(source.declines ?? 0) +
-    Number(source.unchanged ?? 0);
-  return total > 0;
+function MarketBreadthLoading() {
+  return (
+    <div
+      className="d-flex flex-column justify-content-center flex-grow-1 gap-3 pt-2 placeholder-glow"
+      role="status"
+      aria-label="Loading market breadth"
+    >
+      <div className="d-flex align-items-center gap-3" aria-hidden="true">
+        <svg viewBox="0 0 240 145" className="w-100" style={{ maxWidth: 300 }}>
+          <path d="M25 132 A95 95 0 0 1 215 132" fill="none"
+            stroke="var(--bs-secondary-bg)" strokeWidth={16} strokeLinecap="round" />
+        </svg>
+        <span className="placeholder rounded col-3 py-4" />
+      </div>
+      <div className="d-flex gap-2" aria-hidden="true">
+        {["Advancing", "Declining", "Flat"].map((label) => (
+          <span key={label} className="placeholder rounded-3 flex-fill" style={{ height: 88 }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MarketBreadthReadings({ data, onRetry }) {
+  // The server streams the first reading if it is still pending when news is ready.
+  const breadthSource = typeof data?.then === "function" ? use(data) : data;
+  if (!breadthSource) {
+    return (
+      <div className="flex-grow-1 text-center text-secondary py-5" role="status">
+        <p className="mb-2">Market breadth is currently unavailable.</p>
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onRetry}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  const breadth = [
+    { label: "Advancing", value: breadthSource.advances },
+    { label: "Declining", value: breadthSource.declines },
+    { label: "Flat", value: breadthSource.unchanged },
+  ];
+
+  const breadthTotal = breadth.reduce((sum, item) => sum + item.value, 0);
+  const breadthPercent = (value) => (value / breadthTotal) * 100;
+
+  // Half-circle gauge: 0 = all declining (left), 1 = all advancing (right).
+  const gaugeShare = breadthPercent(breadth[0].value) / 100;
+  const gaugePoint = (t, r = 95) => {
+    const angle = Math.PI * (1 - t);
+    return [120 + r * Math.cos(angle), 132 - r * Math.sin(angle)];
+  };
+  const gaugeArc = (t0, t1) => {
+    const [x0, y0] = gaugePoint(t0);
+    const [x1, y1] = gaugePoint(t1);
+    return `M${x0.toFixed(1)} ${y0.toFixed(1)} A95 95 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  };
+  const gaugeKnob = gaugePoint(gaugeShare);
+
+  return (
+    <>
+      {/* Gauge */}
+      <div className="row g-0 align-items-center flex-grow-1 pt-1 pb-0">
+        <div className="col-8 pe-2">
+          <div className="d-flex flex-column align-items-center">
+            <svg
+              viewBox="0 0 240 145"
+              className="w-100 d-block"
+              style={{ maxWidth: 300 }}
+              role="img"
+              aria-label={`Breadth gauge: ${(gaugeShare * 100).toFixed(1)}% of stocks are advancing`}
+            >
+              <path
+                d={gaugeArc(0, 1)}
+                fill="none"
+                stroke="var(--bs-danger)"
+                strokeWidth={16}
+                strokeLinecap="round"
+              />
+              {/* Zone ticks at 40% and 60% */}
+              {[0.4, 0.6].map((t) => {
+                const [x1, y1] = gaugePoint(t, 86);
+                const [x2, y2] = gaugePoint(t, 104);
+                return (
+                  <line
+                    key={t}
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke="var(--bs-body-bg)"
+                    strokeWidth={3}
+                  />
+                );
+              })}
+              <path
+                d={gaugeArc(0, Math.max(0.001, gaugeShare))}
+                fill="none"
+                stroke="var(--bs-success)"
+                strokeWidth={16}
+                strokeLinecap="round"
+              />
+              <circle
+                cx={gaugeKnob[0].toFixed(1)}
+                cy={gaugeKnob[1].toFixed(1)}
+                r={10}
+                fill="var(--bs-body-bg)"
+                stroke="var(--bs-emphasis-color)"
+                strokeWidth={4}
+              />
+              <text
+                x="120"
+                y="104"
+                textAnchor="middle"
+                fill="var(--bs-emphasis-color)"
+                fontSize="30"
+                fontWeight="600"
+              >
+                {(gaugeShare * 100).toFixed(1)}%
+              </text>
+              <text
+                x="120"
+                y="124"
+                textAnchor="middle"
+                fill="var(--bs-secondary-color)"
+                fontSize="12"
+              >
+                advancing
+              </text>
+            </svg>
+          </div>
+        </div>
+        <div className="col-4 border-start ps-2">
+          <div className="d-flex flex-column gap-3">
+            <div>
+              <div className="small fw-semibold mb-1">
+                Breadth gauge
+              </div>
+              <div className="fs-6 fw-semibold text-success lh-sm">
+                {(gaugeShare * 100).toFixed(1)}%{" "}
+                <span className="small fw-normal text-body">
+                  of stocks
+                </span>
+              </div>
+              <div className="small text-body">
+                are advancing
+              </div>
+            </div>
+            <div className="border-top pt-3">
+              <div className="d-flex align-items-center gap-2">
+                <i
+                  className="fa-solid fa-chart-simple fs-5 text-secondary"
+                  aria-hidden="true"
+                />
+                <div>
+                  <div className="small fw-semibold">
+                    {formatBreadthCount(breadthTotal)}
+                  </div>
+                  <div className="small text-secondary">
+                    Stocks traded
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Advancing / Declining / Flat */}
+      <div className="row g-2 mt-auto pt-2">
+        {breadth.map((b) => (
+          <div key={b.label} className="col-4">
+            <div
+              className={`h-100 rounded-3 p-2 ${b.label === "Advancing" ? "bg-success bg-opacity-10" : b.label === "Declining" ? "bg-danger bg-opacity-10" : "bg-secondary bg-opacity-10"}`}
+            >
+              <div className="small text-secondary text-truncate">
+                {b.label}
+              </div>
+              <div className="fw-semibold fs-5 text-body-emphasis mt-1">
+                {formatBreadthCount(b.value)}
+              </div>
+              <div
+                className={`fw-semibold ${b.label === "Advancing"
+                  ? "text-success"
+                  : b.label === "Declining"
+                    ? "text-danger"
+                    : "text-secondary"
+                  }`}
+                style={{ fontSize: "12px" }}
+              >
+                {breadthPercent(b.value).toFixed(1)}%
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
 
 function getLatestDatedRow(payload) {
@@ -1281,11 +1460,9 @@ export function HomeDashboard({
   );
   const isDashboardMountedRef = useRef(false);
   const isNavigatingAwayRef = useRef(false);
-  const [mounted, setMounted] = useState(false);
   useEffect(() => {
     isDashboardMountedRef.current = true;
     isNavigatingAwayRef.current = false;
-    setMounted(true);
 
     function onLinkClick(e) {
       const a = e.target?.closest?.("a");
@@ -1936,85 +2113,18 @@ export function HomeDashboard({
 
   // ---------- Market Breadth ----------
   const [breadthIndex, setBreadthIndex] = useState("NIFTY 50");
-  const [breadthLoading, setBreadthLoading] = useState(false);
-  const [selectedMarketBreadth, setSelectedMarketBreadth] = useState(
-    initialMarketBreadthData?.[breadthIndex],
-  );
-  useEffect(() => {
-    if (!getHomeMarketBreadthAction) return;
-    let cancelled = false;
-    setSelectedMarketBreadth(null);
-    setBreadthLoading(true);
-    getHomeMarketBreadthAction(breadthIndex)
-      .then((data) => {
-        if (!cancelled) setSelectedMarketBreadth(data);
-      })
-      .catch((error) => {
-        if (!cancelled) logLoadError("Failed to load market breadth:", error);
-      })
-      .finally(() => {
-        if (!cancelled) setBreadthLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [breadthIndex, getHomeMarketBreadthAction]);
+  const [marketBreadth, setMarketBreadth] = useState(initialMarketBreadthData);
 
-  const apiBreadth = (selectedMarketBreadth?.rows || []).reduce(
-    (totals, stock) => {
-      const change = Number(stock?.change ?? stock?.percent ?? 0);
-      if (change > 0) totals.advances += 1;
-      else if (change < 0) totals.declines += 1;
-      else totals.unchanged += 1;
-      return totals;
-    },
-    { advances: 0, declines: 0, unchanged: 0 },
-  );
-  const breadthSource = hasUsableBreadth(apiBreadth)
-    ? apiBreadth
-    : { advances: 0, declines: 0, unchanged: 0 };
-
-  const breadth = [
-    {
-      label: "Advancing",
-      value: breadthSource.advances ?? 0,
-      color: "#16a34a",
-    },
-    {
-      label: "Declining",
-      value: breadthSource.declines ?? 0,
-      color: "#e11d3c",
-    },
-    {
-      label: "Flat",
-      value: breadthSource.unchanged ?? 0,
-      color: "var(--bs-secondary)",
-    },
-  ];
-
-  const breadthTotal = breadth.reduce(
-    (sum, b) => sum + Number(b.value || 0),
-    0,
-  );
-  const breadthPercent = (value) =>
-    breadthTotal ? (Number(value || 0) / breadthTotal) * 100 : 0;
-
-  // Half-circle gauge: 0 = all declining (left), 1 = all advancing (right).
-  const gaugeShare = breadthPercent(breadth[0].value) / 100;
-  const gaugePoint = (t, r = 95) => {
-    const angle = Math.PI * (1 - t);
-    return [120 + r * Math.cos(angle), 132 - r * Math.sin(angle)];
-  };
-  const gaugeArc = (t0, t1) => {
-    const [x0, y0] = gaugePoint(t0);
-    const [x1, y1] = gaugePoint(t1);
-    return `M${x0.toFixed(1)} ${y0.toFixed(1)} A95 95 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  };
-  const gaugeKnob = gaugePoint(gaugeShare);
-
-  const breadthUpdatedLabel = mounted
-    ? formatUpdatedAt(new Date().toISOString())
-    : FALLBACK_UPDATED_LABEL;
+  function selectBreadthIndex(index) {
+    setBreadthIndex(index);
+    // A new selection replaces the previous request, even when revisiting a tab.
+    setMarketBreadth(
+      getHomeMarketBreadthAction(index).catch((error) => {
+        logLoadError("Failed to load market breadth:", error);
+        return null;
+      }),
+    );
+  }
 
   // ---------- Market Action ----------
   const [marketActionExchange, setMarketActionExchange] = useState("nse");
@@ -2979,7 +3089,9 @@ export function HomeDashboard({
                                   key={key}
                                   type="button"
                                   aria-pressed={isActive}
-                                  onClick={() => setBreadthIndex(key)}
+                                  onClick={() => {
+                                    if (!isActive) selectBreadthIndex(key);
+                                  }}
                                   style={{
                                     fontSize: "12px",
                                     border: 0,
@@ -2996,145 +3108,12 @@ export function HomeDashboard({
                           </div>
                         </div>
 
-                        {/* Gauge */}
-                        <div className="row g-0 align-items-center flex-grow-1 pt-1 pb-0">
-                          <div className="col-8 pe-2">
-                            <div className="d-flex flex-column align-items-center">
-                              <svg
-                                viewBox="0 0 240 145"
-                                className="w-100 d-block"
-                                style={{ maxWidth: 300 }}
-                                role="img"
-                                aria-label={`Breadth gauge: ${(gaugeShare * 100).toFixed(1)}% of stocks are advancing`}
-                              >
-                                <path
-                                  d={gaugeArc(0, 1)}
-                                  fill="none"
-                                  stroke="var(--bs-danger)"
-                                  strokeWidth={16}
-                                  strokeLinecap="round"
-                                />
-                                {/* Zone ticks at 40% and 60% */}
-                                {[0.4, 0.6].map((t) => {
-                                  const [x1, y1] = gaugePoint(t, 86);
-                                  const [x2, y2] = gaugePoint(t, 104);
-                                  return (
-                                    <line
-                                      key={t}
-                                      x1={x1}
-                                      y1={y1}
-                                      x2={x2}
-                                      y2={y2}
-                                      stroke="var(--bs-body-bg)"
-                                      strokeWidth={3}
-                                    />
-                                  );
-                                })}
-                                <path
-                                  d={gaugeArc(0, Math.max(0.001, gaugeShare))}
-                                  fill="none"
-                                  stroke="var(--bs-success)"
-                                  strokeWidth={16}
-                                  strokeLinecap="round"
-                                />
-                                <circle
-                                  cx={gaugeKnob[0].toFixed(1)}
-                                  cy={gaugeKnob[1].toFixed(1)}
-                                  r={10}
-                                  fill="var(--bs-body-bg)"
-                                  stroke="var(--bs-emphasis-color)"
-                                  strokeWidth={4}
-                                />
-                                <text
-                                  x="120"
-                                  y="104"
-                                  textAnchor="middle"
-                                  fill="var(--bs-emphasis-color)"
-                                  fontSize="30"
-                                  fontWeight="600"
-                                >
-                                  {(gaugeShare * 100).toFixed(1)}%
-                                </text>
-                                <text
-                                  x="120"
-                                  y="124"
-                                  textAnchor="middle"
-                                  fill="var(--bs-secondary-color)"
-                                  fontSize="12"
-                                >
-                                  advancing
-                                </text>
-                              </svg>
-                            </div>
-                          </div>
-                          <div className="col-4 border-start ps-2">
-                            <div className="d-flex flex-column gap-3">
-                              <div>
-                                <div className="small fw-semibold mb-1">
-                                  Breadth gauge
-                                </div>
-                                <div className="fs-6 fw-semibold text-success lh-sm">
-                                  {(gaugeShare * 100).toFixed(1)}%{" "}
-                                  <span className="small fw-normal text-body">
-                                    of stocks
-                                  </span>
-                                </div>
-                                <div className="small text-body">
-                                  are advancing
-                                </div>
-                              </div>
-                              <div className="border-top pt-3">
-                                <div className="d-flex align-items-center gap-2">
-                                  <i
-                                    className="fa-solid fa-chart-simple fs-5 text-secondary"
-                                    aria-hidden="true"
-                                  />
-                                  <div>
-                                    <div className="small fw-semibold">
-                                      {breadthLoading && !selectedMarketBreadth
-                                        ? "..."
-                                        : formatBreadthCount(breadthTotal)}
-                                    </div>
-                                    <div className="small text-secondary">
-                                      Stocks traded
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Advancing / Declining / Flat */}
-                        <div className="row g-2 mt-auto pt-2">
-                          {breadth.map((b) => (
-                            <div key={b.label} className="col-4">
-                              <div
-                                className={`h-100 rounded-3 p-2 ${b.label === "Advancing" ? "bg-success bg-opacity-10" : b.label === "Declining" ? "bg-danger bg-opacity-10" : "bg-secondary bg-opacity-10"}`}
-                              >
-                                <div className="small text-secondary text-truncate">
-                                  {b.label}
-                                </div>
-                                <div className="fw-semibold fs-5 text-body-emphasis mt-1">
-                                  {breadthLoading && !selectedMarketBreadth
-                                    ? "..."
-                                    : formatBreadthCount(b.value)}
-                                </div>
-                                <div
-                                  className={`fw-semibold ${b.label === "Advancing"
-                                    ? "text-success"
-                                    : b.label === "Declining"
-                                      ? "text-danger"
-                                      : "text-secondary"
-                                    }`}
-                                  style={{ fontSize: "12px" }}
-                                >
-                                  {breadthPercent(b.value).toFixed(1)}%
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                        <Suspense key={breadthIndex} fallback={<MarketBreadthLoading />}>
+                          <MarketBreadthReadings
+                            data={marketBreadth}
+                            onRetry={() => selectBreadthIndex(breadthIndex)}
+                          />
+                        </Suspense>
                       </div>
 
                       {/* Sector advance and decline rows */}
