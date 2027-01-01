@@ -57,7 +57,7 @@ const sections = [
     caption: "Top technical rating stocks",
     href: "/screener/top-technical-rating",
   },
-  // Gap tabs load from /api/market-scans when first opened
+  // Gap tabs load from /api/market-scans when opened
   {
     key: "gap-up",
     title: "Gap Up",
@@ -225,13 +225,13 @@ function TabbedStockTable({
   loading,
   id,
 }) {
-  const [activeTab, setActiveTab] = useState(tabs[0].key);
+  const [activeTab, setActiveTab] = useState(null);
   const [metricIndex, setMetricIndex] = useState(0);
   const activeSection = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
   const selectTab = (tab) => setActiveTab(tab.key);
-  const isDefault = activeSection.key === tabs[0].key;
-  const tabRows = useMarketTab(isDefault ? null : activeSection.key);
-  const pending = isDefault ? loading : tabRows === undefined;
+  // Use the initial batch only until the first selection.
+  const tabRows = useMarketTab(activeTab);
+  const pending = activeTab ? tabRows === undefined : loading;
 
   // A tab with a matching `anchor` opens when the page loads at #anchor
   useEffect(() => {
@@ -265,7 +265,7 @@ function TabbedStockTable({
           : `d-none d-md-table-cell ${column.cellClassName || ""}`,
     })),
   ];
-  const rows = ((isDefault ? rowsBySection[activeSection.key] : tabRows) ?? []).map((row, index) => {
+  const rows = ((activeTab ? tabRows : rowsBySection[activeSection.key]) ?? []).map((row, index) => {
     const stock = normalizeMarketRow(row, activeSection.key);
 
     return {
@@ -377,15 +377,13 @@ function moverRows(data) {
   };
 }
 
-// Load non-default tabs only when opened. A manual refresh invalidates
-// previous results and reloads the active tab without fetching hidden tabs.
+// Keep only the active result. Returning to any tab starts a new request.
 function useMarketTab(key) {
   const refreshCount = useMarketRefreshCount();
-  const [results, setResults] = useState({});
-  const result = results[key];
-  const current = result?.refreshCount === refreshCount;
+  const [result, setResult] = useState(null);
   useEffect(() => {
-    if (!key || current) return;
+    if (!key) return;
+    setResult(null);
     const tab = sections.find((item) => item.key === key);
     const url = tab.params
       ? "/api/market-scans?" + new URLSearchParams(tab.params)
@@ -398,14 +396,13 @@ function useMarketTab(key) {
       .then((payload) => {
         if (signal.aborted) return;
         const rows = tab.params ? payload?.data : moverRows(payload?.data || {})[key];
-        setResults((prev) => ({
-          ...prev,
-          [key]: { refreshCount, rows: rows || [] },
-        }));
+        setResult({ key, refreshCount, rows: rows || [] });
       });
     return () => controller.abort();
-  }, [key, current, refreshCount]);
-  return current ? result.rows : undefined;
+  }, [key, refreshCount]);
+  return result?.key === key && result.refreshCount === refreshCount
+    ? result.rows
+    : undefined;
 }
 
 export function MarketTodayMoversTable({ children }) {
@@ -422,6 +419,7 @@ export function MarketTodayMoversTable({ children }) {
     const { signal } = controller;
     async function loadMovers() {
       setLoading(true);
+      setData(moverRows({}));
       try {
         const response = await fetch("/api/market-today/movers?section=initial", {
           cache: "no-store",
@@ -431,7 +429,7 @@ export function MarketTodayMoversTable({ children }) {
         const payload = await response.json();
         if (!signal.aborted) setData(moverRows(payload.data || {}));
       } catch {
-        // Keep the previous rows if a refresh fails.
+        // The tables stay empty if the request fails.
       } finally {
         if (!signal.aborted) setLoading(false);
       }

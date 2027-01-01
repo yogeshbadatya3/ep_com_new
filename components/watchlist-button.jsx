@@ -150,18 +150,24 @@ async function fetchWatchlist() {
   return result;
 }
 
-export function loadWatchlistOnce() {
-  loadPromise ||= fetchWatchlist().catch((error) => {
-    setStore({ loadError: error?.message || "Unable to load your watchlist." });
-    loadPromise = null;
-  });
-  return loadPromise;
+// Buttons mounting together share only the pending request.
+function loadWatchlist() {
+  if (loadPromise) return loadPromise;
+  const request = fetchWatchlist()
+    .catch((error) => {
+      setStore({ loadError: error?.message || "Unable to load your watchlist." });
+    })
+    .finally(() => {
+      if (loadPromise === request) loadPromise = null;
+    });
+  loadPromise = request;
+  return request;
 }
 
 export function retryWatchlistLoad() {
   loadPromise = null;
   setStore({ loadError: "" });
-  return loadWatchlistOnce();
+  return loadWatchlist();
 }
 
 function resetWatchlist() {
@@ -301,7 +307,7 @@ export function useWatchlistSession() {
   const clientOnly = useSelector((state) => state.auth.user?.clientOnly);
 
   useEffect(() => {
-    if (isLoginDone === true) loadWatchlistOnce();
+    if (isLoginDone === true) loadWatchlist();
     if (isLoginDone === false) resetWatchlist();
   }, [isLoginDone, clientOnly]);
 

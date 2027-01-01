@@ -306,7 +306,7 @@ function MarketActionTabbedTable({
       <CommonTable
         columns={resolvedColumns}
         mobileColumns={resolvedMobileColumns}
-        data={rowsByTab[active.key] || []}
+        data={loading ? [] : rowsByTab[active.key] || []}
         caption={`${active.label} stocks`}
         // emptyTitle="No data"
         emptyTitle="Loading market data…"
@@ -1244,9 +1244,6 @@ export function HomeDashboard({
   // Passed down from the page's Server Component instead of being
   // imported from a standalone "home-actions.js" file.
 }) {
-  const [marketBreadthData, setMarketBreadthData] = useState(
-    initialMarketBreadthData,
-  );
   const [marketIndexQuotes, setMarketIndexQuotes] = useState(
     initialMarketIndexQuotes,
   );
@@ -1263,18 +1260,15 @@ export function HomeDashboard({
   const [mustReadsLoaded, setMustReadsLoaded] = useState(
     initialMustReadsNews.length > 0,
   );
-  const [loadedNewsCategories, setLoadedNewsCategories] = useState(
-    () =>
-      new Set(initialMarketNews && initialMarketNews.length > 0 ? ["all"] : []),
-  );
-  const [loadingNewsCategory, setLoadingNewsCategory] = useState("");
-  const [newsCategoryError, setNewsCategoryError] = useState("");
+  const [latestNewsLoaded, setLatestNewsLoaded] = useState(hasInitialMarketNews);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [newsCategoryErrors, setNewsCategoryErrors] = useState({});
   const [newsRetryCount, setNewsRetryCount] = useState(0);
   const [marketActionTabData, setMarketActionTabData] = useState(
     initialMarketActionTabData,
   );
   const [marketActionLoading, setMarketActionLoading] = useState({});
+  const marketActionRequest = useRef(0);
   const [fiiDiiData, setFiiDiiData] = useState(initialFiiDiiData);
   const [fiiDiiLoading, setFiiDiiLoading] = useState(
     !initialFiiDiiData && Boolean(getHomeDashboardSectionAction),
@@ -1400,9 +1394,7 @@ export function HomeDashboard({
             "market-news",
             (data) => {
               setMarketNews(Array.isArray(data) ? data : []);
-              setLoadedNewsCategories((current) =>
-                new Set(current).add("all"),
-              );
+              setLatestNewsLoaded(true);
             },
           ],
         ]),
@@ -1417,11 +1409,9 @@ export function HomeDashboard({
       ],
       [
         "market-action-tabs",
-        (data) =>
-          setMarketActionTabData((current) => ({
-            ...current,
-            nse: { ...(current.nse || {}), ...(data || {}) },
-          })),
+        (data) => {
+          if (!marketActionRequest.current) setMarketActionTabData({ nse: data || {} });
+        },
       ],
       [
         "must-reads",
@@ -1500,18 +1490,16 @@ export function HomeDashboard({
   ]);
 
   useEffect(() => {
-    const categoriesToLoad = homeNewsCategories.filter(
-      ({ slug }) => !loadedNewsCategories.has(slug),
-    );
-    if (categoriesToLoad.length === 0) return;
-
     const controller = new AbortController();
-    setLoadingNewsCategory("home-categories");
+    setCategoriesLoading(true);
+    setMarketNewsByCategory({});
+    setNewsCategoryErrors({});
     Promise.all(
-      categoriesToLoad.map(async ({ slug }) => {
+      homeNewsCategories.map(async ({ slug }) => {
         try {
           const params = new URLSearchParams({ category: slug, per_page: "5" });
           const response = await fetch(`/api/news?${params}`, {
+            cache: "no-store",
             signal: controller.signal,
           });
           if (!response.ok) {
@@ -1520,6 +1508,7 @@ export function HomeDashboard({
             );
           }
           const payload = await response.json();
+          if (controller.signal.aborted) return;
           if (!Array.isArray(payload?.data)) {
             throw new Error("News response did not contain a data list");
           }
@@ -1530,8 +1519,6 @@ export function HomeDashboard({
               categorySlug: slug,
             })),
           }));
-          setLoadedNewsCategories((current) => new Set(current).add(slug));
-          setNewsCategoryErrors((current) => ({ ...current, [slug]: "" }));
         } catch (error) {
           if (!controller.signal.aborted && !isNavigatingAwayRef.current) {
             logLoadError(`Failed to load homepage ${slug} news:`, error);
@@ -1543,7 +1530,7 @@ export function HomeDashboard({
         }
       }),
     ).finally(() => {
-      if (!controller.signal.aborted) setLoadingNewsCategory("");
+      if (!controller.signal.aborted) setCategoriesLoading(false);
     });
 
     return () => controller.abort();
@@ -1950,37 +1937,28 @@ export function HomeDashboard({
   // ---------- Market Breadth ----------
   const [breadthIndex, setBreadthIndex] = useState("NIFTY 50");
   const [breadthLoading, setBreadthLoading] = useState(false);
-  const breadthRequestsRef = useRef(new Set());
-  const selectedMarketBreadth = marketBreadthData?.[breadthIndex];
-  const loadMarketBreadth = useCallback(
-    async (index) => {
-      if (!getHomeMarketBreadthAction || breadthRequestsRef.current.has(index))
-        return;
-      breadthRequestsRef.current.add(index);
-      setBreadthLoading(true);
-      try {
-        const data = await getHomeMarketBreadthAction(index);
-        if (isDashboardMountedRef.current && !isNavigatingAwayRef.current) {
-          setMarketBreadthData((current) => ({
-            ...(current || {}),
-            [index]: data,
-          }));
-        }
-      } catch (error) {
-        logLoadError(`Failed to load ${index} market breadth:`, error);
-      } finally {
-        breadthRequestsRef.current.delete(index);
-        if (isDashboardMountedRef.current) {
-          setBreadthLoading(breadthRequestsRef.current.size > 0);
-        }
-      }
-    },
-    [getHomeMarketBreadthAction],
+  const [selectedMarketBreadth, setSelectedMarketBreadth] = useState(
+    initialMarketBreadthData?.[breadthIndex],
   );
-
   useEffect(() => {
-    if (!selectedMarketBreadth) loadMarketBreadth(breadthIndex);
-  }, [breadthIndex, selectedMarketBreadth, loadMarketBreadth]);
+    if (!getHomeMarketBreadthAction) return;
+    let cancelled = false;
+    setSelectedMarketBreadth(null);
+    setBreadthLoading(true);
+    getHomeMarketBreadthAction(breadthIndex)
+      .then((data) => {
+        if (!cancelled) setSelectedMarketBreadth(data);
+      })
+      .catch((error) => {
+        if (!cancelled) logLoadError("Failed to load market breadth:", error);
+      })
+      .finally(() => {
+        if (!cancelled) setBreadthLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [breadthIndex, getHomeMarketBreadthAction]);
 
   const apiBreadth = (selectedMarketBreadth?.rows || []).reduce(
     (totals, stock) => {
@@ -2045,33 +2023,23 @@ export function HomeDashboard({
     async (tab) => {
       if (!getMarketActionDataAction) return;
 
-      setMarketActionLoading((current) => ({ ...current, [tab]: true }));
+      const request = ++marketActionRequest.current;
+      setMarketActionLoading({ [tab]: true });
+      setMarketActionTabData({});
       try {
         const rows = await getMarketActionDataAction({
           tab,
           exchange: marketActionExchange,
         });
-        if (!isDashboardMountedRef.current) return;
-        setMarketActionTabData((current) => ({
-          ...current,
-          [marketActionExchange]: {
-            ...(current[marketActionExchange] || {}),
-            [tab]: Array.isArray(rows) ? rows : [],
-          },
-        }));
+        if (!isDashboardMountedRef.current || request !== marketActionRequest.current) return;
+        setMarketActionTabData({
+          [marketActionExchange]: { [tab]: Array.isArray(rows) ? rows : [] },
+        });
       } catch (error) {
-        if (!isDashboardMountedRef.current) return;
-        logLoadError(`Failed to load homepage ${tab}:`, error);
-        setMarketActionTabData((current) => ({
-          ...current,
-          [marketActionExchange]: {
-            ...(current[marketActionExchange] || {}),
-            [tab]: [],
-          },
-        }));
+        logLoadError("Failed to load homepage market action:", error);
       } finally {
-        if (isDashboardMountedRef.current) {
-          setMarketActionLoading((current) => ({ ...current, [tab]: false }));
+        if (isDashboardMountedRef.current && request === marketActionRequest.current) {
+          setMarketActionLoading({});
         }
       }
     },
@@ -2081,49 +2049,44 @@ export function HomeDashboard({
   // ---------- Top Rating / Near 52 Week (market scans) ----------
   const [marketScanRows, setMarketScanRows] = useState({});
   const [marketScanLoading, setMarketScanLoading] = useState({});
-  const marketScanRequestedRef = useRef(new Set());
+  const marketScanRequest = useRef(0);
   const marketScanSectionRef = useRef(null);
 
   const loadMarketScanTab = useCallback(
     async (key) => {
       const tab = marketScanTabs.find((item) => item.key === key);
-      if (!tab || marketScanRequestedRef.current.has(key)) return;
-
-      marketScanRequestedRef.current.add(key);
-      setMarketScanLoading((current) => ({ ...current, [key]: true }));
+      if (!tab) return;
+      const request = ++marketScanRequest.current;
+      setMarketScanRows({});
+      setMarketScanLoading({ [key]: true });
       try {
         const rows = await getMarketScanDataAction?.(tab.params);
-        if (!isDashboardMountedRef.current) return;
-        const scanRows = Array.isArray(rows) ? rows : [];
-        if (!scanRows.length) marketScanRequestedRef.current.delete(key);
-        setMarketScanRows((current) => ({
-          ...current,
-          [key]: scanRows.map((row) => ({
+        if (!isDashboardMountedRef.current || request !== marketScanRequest.current) return;
+        setMarketScanRows({
+          [key]: (Array.isArray(rows) ? rows : []).map((row) => ({
             ...row,
             changePercent: row.percent,
           })),
-        }));
+        });
       } catch (error) {
-        marketScanRequestedRef.current.delete(key);
-        logLoadError(`Failed to load homepage ${key} scan:`, error);
+        logLoadError("Failed to load homepage scan:", error);
       } finally {
-        if (isDashboardMountedRef.current) {
-          setMarketScanLoading((current) => ({ ...current, [key]: false }));
+        if (isDashboardMountedRef.current && request === marketScanRequest.current) {
+          setMarketScanLoading({});
         }
       }
     },
     [getMarketScanDataAction],
   );
 
-  // Load the first tab of each table once the section is near the viewport.
+  // Only the first tab of the merged table is visible initially.
   useEffect(() => {
     const element = marketScanSectionRef.current;
     if (!element) return undefined;
 
-    const loadInitialScans = () =>
-      marketScanTableGroups.forEach((group) =>
-        loadMarketScanTab(group.tabs[0].key),
-      );
+    const loadInitialScans = () => {
+      if (!marketScanRequest.current) loadMarketScanTab(marketScanTabs[0].key);
+    };
 
     if (!("IntersectionObserver" in window)) {
       loadInitialScans();
@@ -2754,24 +2717,12 @@ export function HomeDashboard({
                       <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
                     </PressableLink>
                   </h2>
-                  {!loadedNewsCategories.has(activeNewsTab) ||
-                    loadingNewsCategory === activeNewsTab ? (
+                  {!latestNewsLoaded ? (
                     <div
                       className="text-secondary small py-5 text-center"
                       role="status"
                     >
                       Loading latest news...
-                    </div>
-                  ) : activeNewsTab !== "all" && newsCategoryError ? (
-                    <div className="text-secondary small py-4 text-center">
-                      <p className="mb-2">{newsCategoryError}</p>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-secondary"
-                        onClick={() => setNewsRetryCount((count) => count + 1)}
-                      >
-                        Retry
-                      </button>
                     </div>
                   ) : !heroNews ? (
                     <div className="text-secondary small py-4 text-center">
@@ -2853,24 +2804,12 @@ export function HomeDashboard({
                       <i className="fa-solid fa-chevron-right ms-1 fa-xs text-muted" />
                     </PressableLink>
                   </h2>
-                  {!loadedNewsCategories.has(activeNewsTab) ||
-                    loadingNewsCategory === activeNewsTab ? (
+                  {!latestNewsLoaded ? (
                     <div
                       className="text-secondary small py-5 text-center"
                       role="status"
                     >
                       Loading latest news...
-                    </div>
-                  ) : activeNewsTab !== "all" && newsCategoryError ? (
-                    <div className="text-secondary small py-4 text-center">
-                      <p className="mb-2">{newsCategoryError}</p>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-secondary"
-                        onClick={() => setNewsRetryCount((count) => count + 1)}
-                      >
-                        Retry
-                      </button>
                     </div>
                   ) : !desktopNews.length ? (
                     <p className="text-secondary small py-4 mb-0">
@@ -3895,8 +3834,7 @@ export function HomeDashboard({
               {homeNewsCategories.map(({ name, slug }) => {
                 const items = (marketNewsByCategory[slug] ?? []).slice(0, 5);
                 const isLoading =
-                  !loadedNewsCategories.has(slug) &&
-                  loadingNewsCategory === "home-categories";
+                  categoriesLoading && !marketNewsByCategory[slug] && !newsCategoryErrors[slug];
 
                 return (
                   <section

@@ -1,4 +1,3 @@
-import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, MessagesSquare } from "lucide-react";
@@ -16,7 +15,7 @@ import styles from "./technical-chart.module.css";
 
 export const dynamic = "force-dynamic";
 
-const getStock = cache(async (slug) => {
+async function getStock(slug) {
   const company = await getCompanyBySlug(slug);
   const coCode = Number(company?.Co_Code ?? company?.co_code ?? company?.coCode);
   if (!Number.isInteger(coCode) || coCode <= 0) notFound();
@@ -29,7 +28,7 @@ const getStock = cache(async (slug) => {
     sector: company.sect_name || company.sectorName,
     bseCode: company.Sc_Code || company.BSECode,
   };
-});
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

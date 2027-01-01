@@ -1,4 +1,4 @@
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -49,16 +49,14 @@ export const revalidate = 0;
 // only needs to stick below the site header.
 const WATCHLIST_OFFSET_SELECTORS = [".site-header"];
 
-// Per-request dedupe only (not a data cache): generateMetadata and the page
-// both need the company, so the CompanySearch call runs once per request.
-const getCompany = cache(async (slug) => {
+async function getCompany(slug) {
   const company = await getCompanyBySlug(slug);
   const coCode = Number(getValue(company, ["Co_Code", "co_code", "coCode"]));
   if (!company || !Number.isFinite(coCode) || coCode <= 0) {
     redirect("/share-price");
   }
   return { company, coCode };
-});
+}
 
 async function getStockCoreData(coCode) {
   const quotesPromise = settle(getStockQuote(coCode, "nse"), null).then(
