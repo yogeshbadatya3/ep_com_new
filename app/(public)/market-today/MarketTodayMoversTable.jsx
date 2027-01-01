@@ -613,10 +613,10 @@ export function MarketTodayMoversTable({ children }) {
               </Link>
             )}
             tabs={[
-              { ...sections[5], label: "Top Fundamental" },
               { ...sections[6], label: "Top Technical" },
-              { ...sections[7], label: "Gap Up" },
-              { ...sections[8], label: "Gap Down" },
+              { ...sections[5], label: "Top Fundamental" },
+              { ...sections[2], label: "52W High" },
+              { ...sections[3], label: "52W Low" },
             ]}
             tabVariant="underline"
             columns={[...columns, ...detailColumns, watchlistColumn]}

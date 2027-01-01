@@ -232,9 +232,8 @@ export function LoginModal({ GoogleAuth }) {
     (user) => {
       dispatch(completeLogin(user));
       closeLoginModal();
-      window.location.reload();
     },
-    [closeLoginModal, dispatch, router],
+    [closeLoginModal, dispatch],
   );
   const [step, setStep] = useState(STEP_MOBILE);
   const [mobile, setMobile] = useState("");
