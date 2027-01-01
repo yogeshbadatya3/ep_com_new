@@ -421,33 +421,46 @@ export function MarketScanTables({ initialData = {} }) {
   const [metricIndexes, setMetricIndexes] = useState({});
   const sectionRef = useRef(null);
   const initialLoadStartedRef = useRef(false);
-  const requestedRef = useRef(new Set());
+  const requests = useRef(new Map());
 
-  // Rows are stored per tab, and per duration for performer tabs
-  function dataKey(tab, tabDuration = duration) {
-    return tab.withDuration ? `${tab.key}-${tabDuration}` : tab.key;
-  }
+  useEffect(() => {
+    const pending = requests.current;
+    return () => {
+      pending.forEach((controller) => controller.abort());
+      pending.clear();
+      initialLoadStartedRef.current = false;
+    };
+  }, []);
 
   async function loadTab(tab, tabDuration = duration) {
-    const key = dataKey(tab, tabDuration);
-    if (requestedRef.current.has(key)) return;
-    requestedRef.current.add(key);
+    const group = tableGroups.find((item) => item.tabs.includes(tab));
+    const key = group.key;
+    requests.current.get(key)?.abort();
+    const controller = new AbortController();
+    requests.current.set(key, controller);
     setLoading((current) => ({ ...current, [key]: true }));
+    setData((current) => ({ ...current, [key]: [] }));
     try {
       const query = new URLSearchParams({
         scan: tab.scan,
         ...tab.params,
         ...(tab.withDuration ? { duration: tabDuration } : {}),
       });
-      const response = await fetch(`/api/market-scans?${query}`, {
+      const response = await fetch("/api/market-scans?" + query, {
         cache: "no-store",
+        signal: controller.signal,
       });
       const payload = response.ok ? await response.json() : { data: [] };
-      setData((current) => ({ ...current, [key]: payload.data || [] }));
+      if (!controller.signal.aborted) {
+        setData((current) => ({ ...current, [key]: payload.data || [] }));
+      }
     } catch {
-      requestedRef.current.delete(key);
+      // The current table remains empty on failure.
     } finally {
-      setLoading((current) => ({ ...current, [key]: false }));
+      if (!controller.signal.aborted) {
+        requests.current.delete(key);
+        setLoading((current) => ({ ...current, [key]: false }));
+      }
     }
   }
 
@@ -501,7 +514,6 @@ export function MarketScanTables({ initialData = {} }) {
   // A refresh reloads the open tabs; other tabs reload when next selected
   useEffect(() => {
     if (!refreshCount || !initialLoadStartedRef.current) return;
-    requestedRef.current.clear();
     tableGroups.forEach((group) =>
       loadTab(
         group.tabs.find((tab) => tab.key === activeTabs[group.key]) ??
@@ -510,7 +522,7 @@ export function MarketScanTables({ initialData = {} }) {
     );
   }, [refreshCount]);
 
-  function renderDurations(tab, className) {
+  function renderDurations(group, tab, className) {
     return (
       <div
         className={`btn-group btn-group-sm flex-shrink-0 ${className}`}
@@ -526,7 +538,7 @@ export function MarketScanTables({ initialData = {} }) {
               type="button"
               className={`btn ${active ? "btn-secondary" : "btn-outline-secondary"}`}
               aria-pressed={active}
-              disabled={Boolean(loading[dataKey(tab)])}
+              disabled={Boolean(loading[group.key])}
               onClick={() => selectDuration(tab, option.value)}
             >
               {option.label}
@@ -546,13 +558,12 @@ export function MarketScanTables({ initialData = {} }) {
     );
   }
 
-  function renderTable(tab, columns) {
-    const key = dataKey(tab);
+  function renderTable(group, tab, columns) {
 
     return (
       <CommonTable
         columns={columns}
-        data={data[key] || []}
+        data={data[group.key] || []}
         caption={tab.label}
         emptyTitle="Loading market data…"
         emptyMessage="Please try again shortly."
@@ -641,28 +652,28 @@ export function MarketScanTables({ initialData = {} }) {
                 </nav>
 
                 {activeTab.withDuration
-                  ? renderDurations(activeTab, "d-none d-md-inline-flex")
+                  ? renderDurations(group, activeTab, "d-none d-md-inline-flex")
                   : null}
               </div>
 
               {activeTab.withDuration
-                ? renderDurations(activeTab, "d-md-none mb-2")
+                ? renderDurations(group, activeTab, "d-md-none mb-2")
                 : null}
 
-              {/* {group.locked && (data[dataKey(activeTab)] || []).length > 0 ? (
+              {/* {group.locked && (data[group.key] || []).length > 0 ? (
                 <LoginRequiredSection
                   centerLock
                   label={`Sign in to view ${group.title}`}
                   message={`Sign in to view ${group.title.toLowerCase()}.`}
                   preview={renderTable(
-                    activeTab,
+                    group, activeTab,
                     lockedTableColumns(groupColumns(group)),
                   )}
                 >
-                  {renderTable(activeTab, groupColumns(group))}
+                  {renderTable(group, activeTab, groupColumns(group))}
                 </LoginRequiredSection>
               ) : ( */}
-                {renderTable(activeTab, groupColumns(group))}
+                {renderTable(group, activeTab, groupColumns(group))}
               {/* )} */}
             </article>
           );

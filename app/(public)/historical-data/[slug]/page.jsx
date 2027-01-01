@@ -1,4 +1,4 @@
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 import { historicalRows } from "../../../../lib/page-data/historical-data.mjs";
 import { notFound } from "next/navigation";
 
@@ -35,14 +35,11 @@ const BANNER_SLUGS = new Set(["tmcv", "reliance", "sbin", "suzlon", "wipro"]);
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Metadata and the page share a lookup only within this server render.
-const getCompany = cache(getCompanyBySlug);
-
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const routeMetadata = createRouteMetadata(`/historical-data/${slug}`);
 
-  const company = await getCompany(slug);
+  const company = await getCompanyBySlug(slug);
 
   if (!company) notFound();
 
@@ -168,7 +165,7 @@ export default async function HistoricalDataPage({ params, searchParams }) {
   const { slug } = await params;
   const query = await searchParams;
 
-  const company = await getCompany(slug);
+  const company = await getCompanyBySlug(slug);
 
   if (!company) {
     notFound();

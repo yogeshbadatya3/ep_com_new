@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CommonAside } from "../../../components/common/common-aside";
 import {
   CommonSidebarPanel,
@@ -32,7 +32,6 @@ export default function NewsSidebar({
 
 // Stocks named in the article title or description.
 export function NewsRelatedStocks({ post, stockCardClassName = "" }) {
-  const cacheRef = useRef(new Map()); // post id -> { source, stocks }
   const [result, setResult] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const postId = post?.id;
@@ -40,17 +39,13 @@ export function NewsRelatedStocks({ post, stockCardClassName = "" }) {
   useEffect(() => {
     if (!post) return undefined;
 
-    const cached = cacheRef.current.get(postId);
-    if (cached) {
-      setResult(cached);
-      return undefined;
-    }
-
+    setResult(null);
     const controller = new AbortController();
     setIsLoading(true);
 
     fetch("/api/news", {
       method: "POST",
+      cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: post.title,
@@ -61,7 +56,7 @@ export function NewsRelatedStocks({ post, stockCardClassName = "" }) {
       .then((response) => response.json())
       .then((json) => {
         const data = json?.data ?? { source: "most-active", stocks: [] };
-        cacheRef.current.set(postId, data);
+        if (controller.signal.aborted) return;
         setResult(data);
       })
       .catch(() => {

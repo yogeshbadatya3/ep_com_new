@@ -25,6 +25,7 @@ const nextConfig = {
   devIndicators: false,
 allowedDevOrigins: ["*"],
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
@@ -85,6 +86,10 @@ allowedDevOrigins: ["*"],
         source: "/:path*",
         headers: [
           {
+            key: "Cache-Control",
+            value: "private, no-store, no-cache, must-revalidate",
+          },
+          {
             key: "Cross-Origin-Opener-Policy",
             value: "same-origin-allow-popups",
           },
@@ -107,8 +112,6 @@ allowedDevOrigins: ["*"],
         ],
       },
 
-      // Production only: in dev the chunk names (e.g. app/layout.js) never
-      // change, so an immutable header makes the browser keep stale code.
       ...(process.env.NODE_ENV === "production"
         ? [
             {
@@ -120,88 +123,8 @@ allowedDevOrigins: ["*"],
                 },
               ],
             },
-            {
-              source: "/_next/static/:path*",
-              headers: [
-                {
-                  key: "Cache-Control",
-                  value: "public, max-age=31536000, immutable",
-                },
-              ],
-            },
           ]
         : []),
-
-      {
-        source: "/images/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=2592000",
-          },
-        ],
-      },
-
-      {
-        source: "/favicon.ico",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=86400",
-          },
-        ],
-      },
-
-      {
-        source: "/api/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "no-store, no-cache, must-revalidate",
-          },
-        ],
-      },
-
-      {
-        source:
-          "/(giftnifty|sgxnifty|ipo|indices|share-price|screener|markets|nifty|sensex|gold|crude|currency)/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=60, stale-while-revalidate=300",
-          },
-        ],
-      },
-
-      {
-        source: "/(news|blog|articles)/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=300, stale-while-revalidate=3600",
-          },
-        ],
-      },
-
-      {
-        source: "/(premium|account|dashboard|login|register|profile)/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "private, no-store",
-          },
-        ],
-      },
-
-      {
-        source: "/",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "no-store, no-cache, must-revalidate",
-          },
-        ],
-      },
     ];
   },
 };

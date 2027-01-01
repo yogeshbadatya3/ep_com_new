@@ -70,34 +70,10 @@ function formatNumber(value) {
 async function fetchQuote(coCode, exchange) {
   const response = await fetch(
     `${QUOTE_API}?coCode=${encodeURIComponent(coCode)}&exchange=${exchange}`,
-    { headers: { Accept: "application/json" } },
+    { cache: "no-store", headers: { Accept: "application/json" } },
   );
   const payload = await response.json().catch(() => ({}));
   return response.ok ? payload?.data || null : null;
-}
-
-// Quotes kept across stock pages, so the sidebar shows prices at once when it
-// remounts; ones older than QUOTE_TTL are fetched again in the background.
-const QUOTE_TTL = 60 * 1000;
-const quoteCache = {};
-const quoteFetchedAt = {};
-const quoteRequests = new Map();
-
-// One request per stock at a time, shared by every sidebar waiting on it.
-function loadQuote(coCode) {
-  if (!quoteRequests.has(coCode)) {
-    const request = fetchStockQuote(coCode)
-      .catch(() => null)
-      .then((quote) => {
-        // A failed refresh keeps the last price.
-        if (quote || !(coCode in quoteCache)) quoteCache[coCode] = quote;
-        quoteFetchedAt[coCode] = Date.now();
-        quoteRequests.delete(coCode);
-        return quoteCache[coCode];
-      });
-    quoteRequests.set(coCode, request);
-  }
-  return quoteRequests.get(coCode);
 }
 
 // NSE first; BSE-only stocks have no NSE price.
@@ -278,7 +254,7 @@ export function WatchlistSidebar({ activeCoCode = "", onClose, fill = false }) {
   useEffect(() => () => setActiveWatchlistTab(null), []);
   // Tabs added here stay local until a stock is saved to them.
   const [extraTabs, setExtraTabs] = useState([]);
-  const [quotes, setQuotes] = useState(() => ({ ...quoteCache }));
+  const [quotes, setQuotes] = useState({});
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -368,28 +344,21 @@ export function WatchlistSidebar({ activeCoCode = "", onClose, fill = false }) {
     };
   }, [moveMenu]);
 
-  // Quotes for the open tab: new stocks and ones past QUOTE_TTL. Each quote
-  // shows as soon as it arrives instead of waiting for the slowest one.
+  // Only display quotes fetched for the current selection.
   useEffect(() => {
-    const now = Date.now();
-    const missing = quoteCoCodes.filter(
-      (coCode) =>
-        !(coCode in quoteCache) || now - quoteFetchedAt[coCode] > QUOTE_TTL,
-    );
-    if (!missing.length) return undefined;
-
     let cancelled = false;
-    missing.forEach((coCode) => {
-      loadQuote(coCode).then((quote) => {
+    setQuotes({});
+    for (const coCode of new Set(quoteCoCodes)) {
+      fetchStockQuote(coCode).catch(() => null).then((quote) => {
         if (!cancelled) {
           setQuotes((existing) => ({ ...existing, [coCode]: quote }));
         }
       });
-    });
+    }
     return () => {
       cancelled = true;
     };
-  }, [quoteCoCodes.join(",")]);
+  }, [activeTab, managing, quoteCoCodes.join(",")]);
 
   useEffect(() => {
     const text = query.trim();

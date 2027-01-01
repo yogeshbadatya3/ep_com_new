@@ -21,24 +21,19 @@ export function MarketTodayIndexChart({ indices }) {
   );
   const [activeKey, setActiveKey] = useState(cleanIndices[0]?.coCode || "");
   const [activeRange, setActiveRange] = useState(defaultRange);
-  const [chartCache, setChartCache] = useState({});
-  const [loadingKey, setLoadingKey] = useState("");
-  const [errorKey, setErrorKey] = useState("");
+  const [series, setSeries] = useState(null);
   const activeIndex =
     cleanIndices.find((index) => index.coCode === activeKey) || cleanIndices[0];
-  const cacheKey = activeIndex
-    ? `${activeIndex.coCode}-${activeIndex.exchange}-${activeRange.days}`
-    : "";
-  const chartRows = chartCache[cacheKey] || [];
+  const coCode = activeIndex?.coCode;
+  const exchange = activeIndex?.exchange;
+  const days = activeRange.days;
+  const current = series?.coCode === coCode && series?.exchange === exchange &&
+    series?.days === days ? series : null;
   const chartPoints = useMemo(
-    () => mergeCurrentPoint(chartRows, activeIndex),
-    [activeIndex, chartRows],
+    () => mergeCurrentPoint(current?.rows ?? [], activeIndex),
+    [activeIndex, current],
   );
   const stats = useMemo(() => getRangeStats(chartPoints), [chartPoints]);
-  const rangeSummaries = useMemo(
-    () => getRangeSummaries({ activeIndex, chartCache }),
-    [activeIndex, chartCache],
-  );
   const dayPosition = getDayPosition(activeIndex);
 
   useEffect(() => {
@@ -54,44 +49,30 @@ export function MarketTodayIndexChart({ indices }) {
   }, [cleanIndices]);
 
   useEffect(() => {
-    if (!activeIndex || chartCache[cacheKey]) {
-      return;
-    }
-
+    if (!coCode || !exchange) return;
     const controller = new AbortController();
-    setLoadingKey(cacheKey);
-    setErrorKey("");
-
-    fetch(
-      `/api/indices/chart?coCode=${encodeURIComponent(activeIndex.coCode)}&exchange=${encodeURIComponent(activeIndex.exchange)}&days=${activeRange.days}`,
-      { signal: controller.signal },
-    )
+    setSeries(null);
+    const params = new URLSearchParams({ coCode, exchange, days });
+    fetch("/api/indices/chart?" + params, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
       .then((response) => {
-        if (!response.ok) {
-          throw new Error("Chart request failed");
-        }
-
+        if (!response.ok) throw new Error("Chart request failed");
         return response.json();
       })
       .then((payload) => {
-        setChartCache((cache) => ({
-          ...cache,
-          [cacheKey]: Array.isArray(payload.data) ? payload.data : [],
-        }));
+        if (controller.signal.aborted) return;
+        const rows = Array.isArray(payload.data) ? payload.data : [];
+        setSeries({ coCode, exchange, days, rows });
       })
-      .catch((error) => {
-        if (error.name !== "AbortError") {
-          setErrorKey(cacheKey);
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setSeries({ coCode, exchange, days, error: true, rows: [] });
         }
-      })
-      .finally(() => {
-        setLoadingKey((currentKey) =>
-          currentKey === cacheKey ? "" : currentKey,
-        );
       });
-
     return () => controller.abort();
-  }, [activeIndex, activeRange.days, cacheKey, chartCache]);
+  }, [coCode, exchange, days]);
 
   if (!cleanIndices.length || !activeIndex) {
     return (
@@ -184,7 +165,7 @@ export function MarketTodayIndexChart({ indices }) {
 
           <div className="col-lg-8">
             <div className="position-relative py-4 ps-md-3 ps-0">
-              {loadingKey === cacheKey ? (
+              {!current ? (
                 <div
                   className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-75 text-secondary fw-bold"
                   style={{ zIndex: 2 }}
@@ -192,7 +173,7 @@ export function MarketTodayIndexChart({ indices }) {
                   Loading chart...
                 </div>
               ) : null}
-              {errorKey === cacheKey ? (
+              {current?.error ? (
                 <div
                   className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-75 text-danger fw-bold"
                   style={{ zIndex: 2 }}
@@ -214,13 +195,9 @@ export function MarketTodayIndexChart({ indices }) {
                   key={range.label}
                 >
                   <span>{range.label}</span>
-                  {rangeSummaries[range.days] ? (
-                    <small
-                      className={trendClass(
-                        rangeSummaries[range.days].changePercent,
-                      )}
-                    >
-                      {formatPercent(rangeSummaries[range.days].changePercent)}
+                  {range.days === days && current && !current.error ? (
+                    <small className={trendClass(stats.changePercent)}>
+                      {formatPercent(stats.changePercent)}
                     </small>
                   ) : null}
                 </button>
@@ -467,25 +444,6 @@ function getLineChartData(points) {
     firstLabel: formatShortDate(first.date),
     lastLabel: formatShortDate(last.date),
   };
-}
-
-function getRangeSummaries({ activeIndex, chartCache }) {
-  if (!activeIndex) {
-    return {};
-  }
-
-  return ranges.reduce((summaries, range) => {
-    const cacheKey = `${activeIndex.coCode}-${activeIndex.exchange}-${range.days}`;
-    const rows = chartCache[cacheKey];
-
-    if (rows) {
-      summaries[range.days] = getRangeStats(
-        mergeCurrentPoint(rows, activeIndex),
-      );
-    }
-
-    return summaries;
-  }, {});
 }
 
 function getRangeStats(points) {

@@ -195,9 +195,6 @@ export async function POST(request) {
 
 const MAX_STOCKS = 5;
 const QUOTE_TIMEOUT_MS = 5000;
-// CompanyMaster is a 3.5 MB, uncached response, so the name index built from
-// it is kept in memory and rebuilt twice a day.
-const INDEX_TTL_MS = 12 * 60 * 60 * 1000;
 
 // Legal suffixes dropped from company names: "Infosys Ltd" -> "Infosys"
 const NAME_SUFFIX_PATTERN =
@@ -250,9 +247,6 @@ const GENERIC_WORDS = new Set(
     "global", "asian", "western", "eastern", "southern", "northern",
   ],
 );
-
-let indexCache = null; // { builtAt, entries }
-let indexPromise = null;
 
 /**
  * @param {{ title?: string, description?: string }} post
@@ -315,27 +309,8 @@ function findCompaniesInText(text, index) {
 }
 
 async function getCompanyIndex() {
-  if (indexCache && Date.now() - indexCache.builtAt < INDEX_TTL_MS) {
-    return indexCache.entries;
-  }
-
-  if (!indexPromise) {
-    indexPromise = getCompanyMaster()
-      .then((rows) => {
-        const entries = buildCompanyIndex(rows);
-        // An empty list means the upstream call failed: keep the old index
-        if (entries.length) {
-          indexCache = { builtAt: Date.now(), entries };
-        }
-        return entries.length ? entries : (indexCache?.entries ?? []);
-      })
-      .catch(() => indexCache?.entries ?? [])
-      .finally(() => {
-        indexPromise = null;
-      });
-  }
-
-  return indexPromise;
+  const rows = await getCompanyMaster().catch(() => []);
+  return buildCompanyIndex(rows);
 }
 
 function buildCompanyIndex(rows = []) {

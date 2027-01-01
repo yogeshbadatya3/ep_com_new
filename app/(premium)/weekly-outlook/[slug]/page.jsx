@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { notFound } from "next/navigation";
 
 import {
@@ -13,13 +12,6 @@ import { WeeklyOutlookDetail } from "./weekly-outlook-detail";
 export const dynamicParams = true;
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-// Resolve the stock once across metadata and render, without making metadata
-// wait for the chart prediction request.
-const getCachedWeeklyOutlookStock = cache((slug) => getWeeklyOutlookStock(slug));
-const getCachedWeeklyOutlook = cache(async (slug) =>
-  getWeeklyOutlookForStock(await getCachedWeeklyOutlookStock(slug)),
-);
 
 function getStockSeoCopy(outlook, slug) {
   const fallbackSymbol = String(slug || "").trim().toUpperCase();
@@ -39,7 +31,7 @@ function getStockSeoCopy(outlook, slug) {
 ========================================================================== */
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const stock = await getCachedWeeklyOutlookStock(slug);
+  const stock = await getWeeklyOutlookStock(slug);
 
   if (!stock) {
     return {
@@ -102,7 +94,7 @@ export async function generateMetadata({ params }) {
 export default async function WeeklyOutlookStockPage({ params }) {
   const { slug } = await params;
 
-  const outlook = await getCachedWeeklyOutlook(slug);
+  const outlook = await getWeeklyOutlookForStock(await getWeeklyOutlookStock(slug));
 
   if (!outlook) {
     notFound();

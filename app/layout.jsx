@@ -37,8 +37,8 @@ import { RouteProgressBar } from "../components/route-progress-bar";
 import { FixedCallbackButton } from "../components/fixed-callback-button";
 import { SHOW_IDT_OFFER } from "../components/home-ad-banner";
 
-// export const dynamic = "force-dynamic";
-// export const revalidate = 0;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const inter = Inter({
   subsets: ["latin"],
